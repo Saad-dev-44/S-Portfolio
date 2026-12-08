@@ -1,4 +1,5 @@
 import { useRef, type PointerEvent } from 'react'
+import { Frieze } from '../zellige/ornament'
 import { mastery } from '../content/profile'
 import { SectionHead } from '../components/SectionHead'
 import { X } from '../components/XRay'
@@ -51,6 +52,8 @@ export function Mastery() {
         <div className="transcript__copy">
           <SectionHead
             n="04"
+            ar="الإتقان"
+            fold={10}
             kicker="Mastery"
             title={
               <>
@@ -66,7 +69,7 @@ export function Mastery() {
             place="tr"
           >
             <p className="transcript__lead" data-rv>
-              In the guilds of Fès, a maâlem’s rank was read in the walls they left behind. Mine are on this page: eight
+              In the guilds of Fès, a maâlem’s rank was read in the walls they left behind. Mine are on this page: nine
               disciplines, each one linked to a working system you can open, stress and judge for yourself.
             </p>
           </X>
@@ -78,6 +81,7 @@ export function Mastery() {
         <div className="transcript__stage" onPointerMove={tilt} onPointerLeave={untilt}>
           <div className="paper" ref={paper} data-rv>
             <div className="paper__glare" />
+            <Frieze height={16} className="paper__frieze" />
             <header className="paper__head">
               <div>
                 <span className="paper__k">{mastery.issuer}</span>
@@ -137,9 +141,10 @@ export function Mastery() {
               </div>
               <div className="paper__sign">
                 <span className="paper__signature">{mastery.holder}</span>
-                <span className="paper__k">Countersigned by seven running systems</span>
+                <span className="paper__k">Countersigned by eight running systems</span>
               </div>
             </footer>
+            <Frieze height={16} className="paper__frieze paper__frieze--b" />
           </div>
         </div>
       </div>

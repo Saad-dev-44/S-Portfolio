@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { unlock } from '../lib/achievements'
 import { buildMesh, PALETTES, TILINGS, type Palette, type TilingId } from './geometry'
 import { archFor, archPath, drawFallback, ZelligeGL, type Arch, type Lighting } from './gl'
 import { ui, useStore } from '../lib/store'
@@ -106,6 +107,8 @@ export function ZelligeWall({ tiling = '488', theta, palette = PALETTES[0], dens
       py = Math.min(Math.max(py, st.h - (a.yc + a.ra * 0.55)), st.h - 24)
       ;[st.tx, st.ty] = toWorld(px, py)
       st.hasPointer = true
+      // over the doorway itself → the visitor is carrying the lantern
+      if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) unlock('lantern')
     }
 
     const draw = (now: number) => {

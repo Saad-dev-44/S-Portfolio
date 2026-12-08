@@ -2,21 +2,38 @@ import { useMemo, useState } from 'react'
 import { skills } from '../content/profile'
 import { SectionHead } from '../components/SectionHead'
 import { X } from '../components/XRay'
+import { hankin, pathOf } from '../zellige/ornament'
 
 const GROUPS = {
   arch: { label: 'Architecture', cls: 'g-arch' },
   eng: { label: 'Engineering', cls: 'g-eng' },
   growth: { label: 'Growth', cls: 'g-growth' },
   sales: { label: 'Sales', cls: 'g-sales' },
+  data: { label: 'Data', cls: 'g-data' },
 } as const
 type G = keyof typeof GROUPS
 
-const W = 960
-const H = 560
+/** Each discipline is drawn as its own star — the bench is one pattern, four symmetries. */
+const FOLDS: Record<G, number> = { arch: 8, eng: 6, growth: 5, sales: 4, data: 12 }
+const NODE = Object.fromEntries(
+  (Object.keys(FOLDS) as G[]).map((g) => [g, pathOf(hankin(FOLDS[g], 8.5).star)]),
+) as Record<G, string>
+const ROSE = Object.fromEntries(
+  (Object.keys(FOLDS) as G[]).map((g) => {
+    const h = hankin(FOLDS[g], g === 'data' ? 150 : 132)
+    return [g, `${pathOf(h.V)}${pathOf(h.star)}`]
+  }),
+) as Record<G, string>
+
+const W = 1000
+const H = 780
+const CORE_IN = 118 // data nodes live inside the r=170 ring
+const CORE_OUT = 214 // everything else stays clear of it
+const ANCHORS: Record<G, [number, number]> = { arch: [200, 165], eng: [200, 615], growth: [800, 165], sales: [800, 615], data: [500, 390] }
 
 /** Deterministic force layout — computed once, rendered as static SVG. */
 function layout() {
-  const anchors: Record<G, [number, number]> = { arch: [250, 160], eng: [250, 400], growth: [710, 160], sales: [710, 400] }
+  const anchors = ANCHORS
   let seed = 7
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
   const nodes = skills.nodes.map((n) => {
@@ -33,7 +50,7 @@ function layout() {
         let dx = a.x - b.x
         let dy = a.y - b.y
         const d2 = dx * dx + dy * dy || 0.01
-        const f = (5200 / d2) * alpha
+        const f = (6400 / d2) * alpha
         const d = Math.sqrt(d2)
         dx /= d
         dy /= d
@@ -65,6 +82,18 @@ function layout() {
       n.vy *= 0.55
       n.x = Math.max(70, Math.min(W - 70, n.x))
       n.y = Math.max(40, Math.min(H - 40, n.y))
+      // the core stays inside its ring; every other discipline stays outside it
+      const cx = n.x - W / 2
+      const cy = n.y - H / 2
+      const r = Math.hypot(cx, cy) || 1
+      const lim = n.group === 'data' ? CORE_IN : CORE_OUT
+      if (n.group === 'data' ? r > lim : r < lim) {
+        // soft while the layout is hot, hard once it settles
+        const k = it > 300 ? 1 : 0.35
+        const to = r + (lim - r) * k
+        n.x = W / 2 + (cx / r) * to
+        n.y = H / 2 + (cy / r) * to
+      }
     }
   }
   return { nodes, idx }
@@ -89,15 +118,17 @@ export function Arsenal() {
       <div className="wrap">
         <SectionHead
           n="03"
+          ar="العُدّة"
+          fold={6}
           kicker="The arsenal"
           title={
             <>
-              Not a list of skills.
+              Not a list of tools.
               <br />
-              <em>A system of them.</em>
+              <em>A bench of them.</em>
             </>
           }
-          sub="Every skill is connected to one in another discipline. That’s the architect’s advantage: knowing how a database schema changes a funnel, or how a headline changes server load. Hover any node."
+          sub="A maâlem’s tools are few, sharp and connected. Five disciplines, with data at the core — every skill here is wired to one in another discipline. Knowing how a stream changes a funnel, or how a headline changes server load, is the whole advantage. Hover any node."
         />
         <X
           title="Show, don't list"
@@ -106,15 +137,25 @@ export function Arsenal() {
         >
           <div className="graph" data-rv>
             <div className="graph__scroll">
-            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Skill graph connecting architecture, engineering, growth and sales">
+            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Skill graph: data at the core, wired to architecture, engineering, growth and sales">
               <g className="graph__quad">
-                <line x1={W / 2} x2={W / 2} y1={20} y2={H - 20} />
-                <line x1={20} x2={W - 20} y1={H / 2} y2={H / 2} />
+                <line x1={W / 2} x2={W / 2} y1={20} y2={H / 2 - 178} />
+                <line x1={W / 2} x2={W / 2} y1={H / 2 + 178} y2={H - 20} />
+                <line x1={20} x2={W / 2 - 178} y1={H / 2} y2={H / 2} />
+                <line x1={W / 2 + 178} x2={W - 20} y1={H / 2} y2={H / 2} />
+                <circle cx={W / 2} cy={H / 2} r={170} />
+                <text x={W / 2} y={H / 2 - 150} textAnchor="middle">
+                  E · DATA — THE CORE
+                </text>
                 <text x={30} y={34}>A · ARCHITECTURE</text>
                 <text x={30} y={H - 22}>B · ENGINEERING</text>
                 <text x={W - 30} y={34} textAnchor="end">C · GROWTH</text>
                 <text x={W - 30} y={H - 22} textAnchor="end">D · SALES</text>
               </g>
+              {(Object.keys(FOLDS) as G[]).map((g) => {
+                const at = ANCHORS[g]
+                return <path key={g} className={`graph__rose ${GROUPS[g].cls}`} d={ROSE[g]} transform={`translate(${at[0]},${at[1]})`} />
+              })}
               {skills.links.map(([a, b]) => {
                 const A = nodes[idx[a]]
                 const B = nodes[idx[b]]
@@ -143,7 +184,7 @@ export function Arsenal() {
                   tabIndex={0}
                   data-cursor="connections"
                 >
-                  <circle r={active === n.id ? 9 : 6} />
+                  <path className="graph__star" d={NODE[n.group as G]} />
                   <text y={-14} textAnchor="middle">
                     {n.label}
                   </text>

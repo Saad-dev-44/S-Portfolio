@@ -1,9 +1,39 @@
 import { useEffect, useMemo, useState } from 'react'
+import { unlock } from '../lib/achievements'
 import { contact, offers, profile } from '../content/profile'
 import { SectionHead } from '../components/SectionHead'
 import { X } from '../components/XRay'
 import { leads, computeScore, stageOf, track } from '../lib/leads'
 import { toast } from '../components/toast'
+import { hankin, pathOf } from '../zellige/ornament'
+
+/** The brief as a star: every answer sets one quarter of it. Four answers, one finished piece. */
+function BriefStar({ step }: { step: number }) {
+  const h = useMemo(() => hankin(8, 1, 67.5), [])
+  const quads = useMemo(
+    () =>
+      [0, 1, 2, 3].map((q) => {
+        const a = 2 * q
+        const sector = [[0, 0] as [number, number], h.M[a], h.Q[(a + 1) % 8], h.M[(a + 1) % 8], h.Q[(a + 2) % 8], h.M[(a + 2) % 8]]
+        return { star: pathOf(sector), kites: [pathOf(h.kites[(a + 1) % 8]), pathOf(h.kites[(a + 2) % 8])] }
+      }),
+    [h],
+  )
+  return (
+    <svg className={`bstar ${step >= 4 ? 'is-done' : ''}`} viewBox="-1.25 -1.25 2.5 2.5" aria-hidden="true">
+      <circle className="bstar__ring" r="1.2" />
+      <path className="bstar__poly" d={pathOf(h.V)} />
+      {quads.map((q, i) => (
+        <g key={i} className={`bstar__q ${i < step ? 'is-set' : i === step ? 'is-on' : ''}`}>
+          <path className="bstar__k bstar__k--0" d={q.kites[0]} />
+          <path className="bstar__k bstar__k--1" d={q.kites[1]} />
+          <path className="bstar__s" d={q.star} />
+        </g>
+      ))}
+      <path className="bstar__line" d={pathOf(h.star)} />
+    </svg>
+  )
+}
 
 type Step = 0 | 1 | 2 | 3 | 4
 
@@ -85,18 +115,20 @@ export function Contact() {
         <div className="contact__left">
           <SectionHead
             n="07"
+            ar="الطلب"
+            fold={8}
             kicker="The close"
             title={
               <>
-                You’ve seen the proof.
+                You’ve seen the work.
                 <br />
-                <em>Let’s build the machine.</em>
+                <em>Commission yours.</em>
               </>
             }
           />
           <p className="contact__lead" data-rv>
-            Four questions, thirty seconds. You’ll get a scoped plan back — architecture, the revenue angle, timeline and a fixed price.
-            I read every brief personally.
+            Four questions, thirty seconds. Each answer sets one piece of your brief; you get back a scoped plan — the architecture,
+            the revenue angle, a timeline and a fixed price. I read every brief myself.
           </p>
           <div className="contact__direct" data-rv>
             <button className="contact__email" onClick={copyEmail} data-cursor="copy">
@@ -134,7 +166,8 @@ export function Contact() {
                   <span key={i} className={i < step ? 'is-done' : i === step ? 'is-on' : ''} />
                 ))}
               </div>
-              <span className="brief__count">{step < 4 ? `${step + 1} / 4` : 'ready'}</span>
+              <span className="brief__count">{step < 4 ? `piece ${step + 1} / 4` : 'sealed'}</span>
+              <BriefStar step={step} />
             </div>
 
             {step < 4 && (
@@ -172,7 +205,10 @@ export function Contact() {
                     className="brief__form"
                     onSubmit={(e) => {
                       e.preventDefault()
-                      if (validEmail) setStep(4)
+                      if (validEmail) {
+                        setStep(4)
+                        unlock('commission')
+                      }
                     }}
                   >
                     <label className="field">
@@ -209,6 +245,9 @@ export function Contact() {
 
             {step === 4 && (
               <div className="brief__done">
+                <p className="brief__sealed">
+                  <b>Every piece is set.</b> Your brief is cut and sealed — send it, and the plan comes back from me, not a bot.
+                </p>
                 <pre className="brief__pre">{brief}</pre>
                 <div className="btnrow">
                   <button className="btn btn--primary" onClick={send} data-cursor="send">

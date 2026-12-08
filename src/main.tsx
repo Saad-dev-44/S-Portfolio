@@ -10,6 +10,7 @@ import './styles/base.css'
 import './styles/shell.css'
 import './styles/sections.css'
 import './styles/systems.css'
+import './styles/ornament.css'
 import App from './App'
 import { scrollToId } from './lib/scroll'
 

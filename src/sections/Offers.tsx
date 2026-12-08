@@ -3,6 +3,14 @@ import { SectionHead } from '../components/SectionHead'
 import { X } from '../components/XRay'
 import { track } from '../lib/leads'
 import { usePersona } from '../lib/persona'
+import { Emblem } from '../zellige/ornament'
+
+/** Each commission is a piece of rising complexity — the same rule, more folds. */
+const PIECE: Record<string, { fold: number; label: string }> = {
+  teardown: { fold: 4, label: '4-fold · the first cut' },
+  build: { fold: 8, label: '8-fold · the full piece' },
+  fractional: { fold: 12, label: '12-fold · the whole wall' },
+}
 
 const NOTES: Record<string, { title: string; note: string }> = {
   teardown: {
@@ -27,15 +35,17 @@ export function Offers() {
       <div className="wrap">
         <SectionHead
           n="06"
+          ar="العروض"
+          fold={9}
           kicker="Engagements"
           title={
             <>
-              Three ways in.
+              Three commissions.
               <br />
-              <em>Pick your altitude.</em>
+              <em>One standard.</em>
             </>
           }
-          sub="Clear scopes, clear prices. Every engagement includes the architecture and the revenue side — that’s the whole point of hiring one person who does both."
+          sub="Clear scopes, fixed prices. Every commission carries the architecture and the revenue side — the whole point of hiring one person who masters both."
         />
         <div className="offers__grid">
           {offers.map((o, i) => {
@@ -43,9 +53,16 @@ export function Offers() {
             return (
             <X key={o.id} title={NOTES[o.id].title} note={NOTES[o.id].note} place="in" className={`offer ${featured ? 'offer--featured' : ''}`}>
               <div className="offer__inner" data-rv style={{ ['--d' as string]: `${i * 90}ms` }}>
-                {featured && <span className="offer__badge">Recommended</span>}
+                {featured && (
+                  <span className="offer__badge">{persona.id === 'any' ? 'Recommended' : `Recommended · ${persona.short}`}</span>
+                )}
+                <div className="offer__piece">
+                  <Emblem n={PIECE[o.id].fold} size={58} variant={featured ? 'tile' : 'line'} className="offer__emb" />
+                  <span className="offer__n">
+                    0{i + 1} · {PIECE[o.id].label}
+                  </span>
+                </div>
                 <div className="offer__head">
-                  <span className="offer__n">0{i + 1}</span>
                   <h3>{o.name}</h3>
                   <p>{o.pitch}</p>
                 </div>
@@ -75,9 +92,7 @@ export function Offers() {
           })}
         </div>
         <div className="offers__note" data-rv>
-          <span className="offers__shield" aria-hidden="true">
-            ◆
-          </span>
+          <Emblem n={8} size={30} variant="seal" className="offers__shield" />
           <p>
             <b>{offersNote.guarantee}</b> <span>{offersNote.fine}</span>
           </p>

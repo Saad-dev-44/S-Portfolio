@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { unlock } from '../lib/achievements'
 import { thesis } from '../content/profile'
 import { SectionHead } from '../components/SectionHead'
 import { X } from '../components/XRay'
@@ -145,6 +146,7 @@ function RuleDiagram({ active }: { active: string | null }) {
     if (!drag.current) return
     const t = drag.current.t + (e.clientX - drag.current.x) * 0.22
     setTheta(Math.max(18, Math.min(84, t)))
+    if (Math.abs(e.clientX - drag.current.x) > 40) unlock('rule')
   }
   const onUp = () => (drag.current = null)
 
@@ -213,7 +215,7 @@ export function Thesis() {
   return (
     <section id="thesis" className="section thesis" data-section="thesis" data-label="01 — The rule">
       <div className="wrap">
-        <SectionHead n="01" kicker="The rule" title={<>One rule. <em>A thousand pieces.</em></>} />
+        <SectionHead n="01" kicker="The rule" ar="القاعدة" fold={8} title={<>One rule. <em>A thousand pieces.</em></>} />
         <X
           title="Enemy framing"
           note="Positioning by contrast: name two failures the reader has already paid for, then stand above both. The reader picks the category — I own it."

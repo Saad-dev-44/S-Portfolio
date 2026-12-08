@@ -13,13 +13,24 @@ export function Cursor() {
   useEffect(() => {
     if (!enabled) return
     document.documentElement.classList.add('has-cursor')
+    function leave() { ring.current?.classList.add('is-gone'); dot.current?.classList.add('is-gone') }
+    function enter() { ring.current?.classList.remove('is-gone'); dot.current?.classList.remove('is-gone') }
     const pos = { x: innerWidth / 2, y: innerHeight / 2 }
     const r = { x: pos.x, y: pos.y }
     let raf = 0
     let hovering = false
     let down = false
 
-    const move = (e: PointerEvent) => {
+    // hidden until the pointer actually moves, so it never parks mid-screen
+    leave()
+    let seen = false
+    function move(e: PointerEvent) {
+      if (!seen) {
+        seen = true
+        r.x = e.clientX
+        r.y = e.clientY
+        enter()
+      }
       pos.x = e.clientX
       pos.y = e.clientY
       if (dot.current) dot.current.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`
@@ -35,8 +46,6 @@ export function Cursor() {
     }
     const dn = () => { down = true; ring.current?.classList.add('is-down') }
     const up = () => { down = false; ring.current?.classList.remove('is-down') }
-    const leave = () => { ring.current?.classList.add('is-gone'); dot.current?.classList.add('is-gone') }
-    const enter = () => { ring.current?.classList.remove('is-gone'); dot.current?.classList.remove('is-gone') }
 
     const loop = () => {
       r.x += (pos.x - r.x) * 0.2

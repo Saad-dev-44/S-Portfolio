@@ -20,6 +20,9 @@ import { Process } from './sections/Process'
 import { Offers } from './sections/Offers'
 import { Contact } from './sections/Contact'
 import { Footer } from './sections/Footer'
+import { Frieze } from './zellige/ornament'
+import { Medals } from './components/Medals'
+import { startAchievements, unlock } from './lib/achievements'
 
 /** Which section is under the reading line → nav label + lead tracking. */
 function useSectionTracking() {
@@ -127,6 +130,7 @@ function useKeys() {
         k = 0
         ui.set({ blueprint: true })
         track.flag('blueprint', 'Entered Blueprint mode (Konami!)')
+        unlock('konami')
         toast('KONAMI ACCEPTED — psychopath mode engaged.', 'accent', 3600)
         return
       }
@@ -150,6 +154,7 @@ function useKeys() {
 
 export default function App() {
   useEffect(() => startLeadEngine(), [])
+  useEffect(() => startAchievements(), [])
   useEffect(() => {
     const onStage = (e: Event) => toast(`Lead stage → ${(e as CustomEvent).detail}. The site noticed.`, 'accent')
     addEventListener('sb:stage', onStage)
@@ -167,20 +172,25 @@ export default function App() {
       <Nav />
       <main id="main">
         <Hero />
+        <Frieze tone="line" height={30} />
         <Thesis />
+        <Frieze height={46} />
         <Systems />
+        <Frieze height={46} />
         <Arsenal />
         <Mastery />
         <Process />
         <Offers />
         <Contact />
       </main>
+      <Frieze height={46} className="frieze--dark" />
       <Footer />
       <LeadPill />
       <Terminal />
       <BlueprintInspector />
       <XRayHud />
       <Toasts />
+      <Medals />
       <Cursor />
     </>
   )

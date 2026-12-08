@@ -3,6 +3,9 @@ import { useStore } from '../lib/store'
 import { leads, computeScore, stageOf } from '../lib/leads'
 import { useTween } from '../lib/hooks'
 import { scrollToId } from '../lib/scroll'
+import { hankin, pathOf } from '../zellige/ornament'
+
+const STAR = pathOf(hankin(8, 17.5, 52).star)
 
 /** Always-on lead score readout. The site is scoring you — openly. */
 export function LeadPill() {
@@ -12,6 +15,8 @@ export function LeadPill() {
   const shown = useTween(total, 5)
   const [visible, setVisible] = useState(false)
   const [flash, setFlash] = useState<string | null>(null)
+  const lastFlash = useRef('')
+  if (flash) lastFlash.current = flash
   const lastLen = useRef(0)
 
   useEffect(() => {
@@ -41,9 +46,9 @@ export function LeadPill() {
       aria-label={`Your lead score is ${total} out of 100, stage ${st.name}. Open Lead Radar.`}
     >
       <span className="leadpill__ring">
-        <svg viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="15" className="leadpill__track" />
-          <circle cx="18" cy="18" r="15" className="leadpill__arc" style={{ strokeDashoffset: 94.25 * (1 - shown / 100) }} />
+        <svg viewBox="-19 -19 38 38">
+          <path d={STAR} className="leadpill__track" />
+          <path d={STAR} className="leadpill__arc" pathLength={100} style={{ strokeDashoffset: 100 - shown }} />
         </svg>
         <b>{Math.round(shown)}</b>
       </span>
@@ -51,7 +56,7 @@ export function LeadPill() {
         <span className="leadpill__k">Your lead score</span>
         <span className="leadpill__v">{st.name}</span>
       </span>
-      <span className={`leadpill__flash ${flash ? 'is-on' : ''}`}>{flash}</span>
+      <span className={`leadpill__flash ${flash ? 'is-on' : ''}`}>{flash ?? lastFlash.current}</span>
     </button>
   )
 }

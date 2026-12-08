@@ -17,6 +17,20 @@
 .shead__n {
   color: var(--accent);
 }
+.shead__emb {
+  color: var(--accent);
+  margin-right: -2px;
+}
+.shead__ar {
+  margin-left: auto;
+  font-family: var(--kufi);
+  font-size: 1.45rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1;
+  color: var(--accent);
+}
 .shead__rule {
   width: 48px;
   height: 1px;
@@ -552,7 +566,7 @@ html.is-blueprint .sw__w {
 }
 .sysindex__row {
   display: grid;
-  grid-template-columns: 96px minmax(0, 220px) minmax(0, 1fr) 220px 32px;
+  grid-template-columns: 118px minmax(0, 220px) minmax(0, 1fr) 220px 32px;
   gap: 16px;
   align-items: center;
   padding: 18px 8px;
@@ -566,9 +580,18 @@ html.is-blueprint .sw__w {
   padding-left: 18px;
 }
 .sysindex__code {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
   font-family: var(--mono);
   font-size: 12px;
   color: var(--accent);
+}
+.sysindex__emb {
+  transition: rotate 1s var(--ease-out);
+}
+.sysindex__row:hover .sysindex__emb {
+  rotate: 90deg;
 }
 .sysindex__name {
   font-family: var(--serif);
@@ -611,6 +634,21 @@ html.is-blueprint .sw__w {
 .sys__sticky {
   position: sticky;
   top: calc(var(--nav-h) + 32px);
+  isolation: isolate;
+}
+.sys__mark {
+  position: absolute;
+  top: -70px;
+  right: -40px;
+  z-index: -1;
+  color: var(--accent);
+  opacity: 0.07;
+  pointer-events: none;
+}
+.sys__codek {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
 }
 .sys__code {
   display: flex;
@@ -699,6 +737,14 @@ html.is-blueprint .sw__w {
   letter-spacing: 0.06em;
   color: var(--fg-2);
 }
+.sysframe__id {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.sysframe__id .emb {
+  color: var(--accent);
+}
 .sysframe__id i {
   font-style: normal;
   color: var(--fg-3);
@@ -744,8 +790,10 @@ html.is-blueprint .sw__w {
   min-width: 760px;
   height: auto;
 }
-.graph__quad line {
-  stroke: var(--line);
+.graph__quad line,
+.graph__quad circle {
+  fill: none;
+  stroke: var(--line-2);
   stroke-dasharray: 2 6;
 }
 .graph__quad text {
@@ -788,14 +836,49 @@ html.is-blueprint .sw__w {
 .graph__node.g-sales {
   color: var(--good);
 }
-.graph__node circle {
+.graph__node.g-data {
+  color: var(--data);
+}
+.graph__star {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
   fill: var(--bg-1);
   stroke: currentColor;
-  stroke-width: 1.6;
-  transition: r 0.2s var(--ease-out);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition:
+    scale 0.3s var(--ease-out),
+    rotate 0.6s var(--ease-out),
+    fill 0.2s;
 }
-.graph__node.is-on circle {
+.graph__node:hover .graph__star,
+.graph__node.is-on .graph__star {
   fill: currentColor;
+  scale: 1.45;
+  rotate: 45deg;
+}
+.graph__rose {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  opacity: 0.11;
+  pointer-events: none;
+}
+.graph__rose.g-arch {
+  color: var(--blue);
+}
+.graph__rose.g-eng {
+  color: var(--accent);
+}
+.graph__rose.g-growth {
+  color: var(--gold);
+}
+.graph__rose.g-sales {
+  color: var(--good);
+}
+.graph__rose.g-data {
+  color: var(--data);
+  opacity: 0.16;
 }
 .graph__node text {
   font-size: 12.5px;
@@ -852,6 +935,9 @@ html.is-blueprint .sw__w {
 .graph__g.g-eng {
   color: var(--accent);
 }
+.graph__g.g-data {
+  color: var(--data);
+}
 .graph__links {
   grid-column: 2;
   font-family: var(--mono);
@@ -885,8 +971,9 @@ html.is-blueprint .sw__w {
   perspective: 1400px;
 }
 .paper {
+  --pp: clamp(22px, 3vw, 40px);
   position: relative;
-  padding: clamp(22px, 3vw, 40px);
+  padding: var(--pp);
   border-radius: 6px;
   background-color: var(--paper);
   background-image: repeating-linear-gradient(0deg, transparent 0 27px, rgba(0, 0, 0, 0.025) 27px 28px);
@@ -906,6 +993,19 @@ html.is-blueprint .sw__w {
 }
 .paper[data-rv]:not(.in) {
   transform: translateY(40px) rotate(2deg);
+}
+.paper .paper__frieze {
+  margin: calc(var(--pp) * -1) calc(var(--pp) * -1) var(--pp);
+  width: auto;
+  border-top: 0;
+  border-radius: 6px 6px 0 0;
+  box-shadow: none;
+}
+.paper .paper__frieze--b {
+  border-top: 1px solid var(--fz-edge);
+  border-bottom: 0;
+  margin: var(--pp) calc(var(--pp) * -1) calc(var(--pp) * -1);
+  border-radius: 0 0 6px 6px;
 }
 .paper__glare {
   position: absolute;
@@ -1072,7 +1172,7 @@ html.is-blueprint .sw__w {
 }
 .steps__line {
   position: absolute;
-  top: 6px;
+  top: 80px;
   left: 0;
   right: 0;
   height: 1px;
@@ -1087,23 +1187,20 @@ html.is-blueprint .sw__w {
 }
 .step {
   position: relative;
-  padding-top: 40px;
 }
-.step__dot {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 13px;
-  height: 13px;
-  border: 1px solid var(--line-3);
-  border-radius: 50%;
-  background: var(--bg);
-  transition: all 0.4s var(--ease);
+.step__fig {
+  position: relative;
+  display: block;
+  width: 160px;
+  height: auto;
+  overflow: visible;
 }
-.step.is-on .step__dot {
-  background: var(--accent);
-  border-color: var(--accent);
-  box-shadow: 0 0 0 6px var(--accent-soft);
+.step__cap {
+  display: block;
+  margin: 6px 0 22px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--fg-3);
 }
 .step__n {
   font-family: var(--mono);
@@ -1182,13 +1279,33 @@ html.is-blueprint .sw__w {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+.offer__piece {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.offer__emb {
+  color: var(--fg-2);
+  transition:
+    rotate 1.2s var(--ease-out),
+    color 0.4s var(--ease);
+}
+.offer__inner:hover .offer__emb {
+  rotate: calc(360deg / 8);
+  color: var(--accent);
+}
+.offer--featured .offer__emb {
+  color: var(--accent);
+  filter: drop-shadow(0 10px 18px rgba(var(--accent-rgb), 0.35));
+}
 .offer__n {
   font-family: var(--mono);
   font-size: 11px;
+  letter-spacing: 0.04em;
   color: var(--fg-3);
 }
 .offer__head h3 {
-  margin: 12px 0 8px;
+  margin: 22px 0 8px;
   font-family: var(--serif);
   font-size: 2rem;
   font-weight: 400;
@@ -1233,11 +1350,15 @@ html.is-blueprint .sw__w {
   padding-left: 22px;
 }
 .offer li::before {
-  content: '+';
+  content: '';
   position: absolute;
-  left: 0;
-  font-family: var(--mono);
-  color: var(--accent);
+  left: 1px;
+  top: 0.42em;
+  width: 10px;
+  height: 10px;
+  background: var(--accent);
+  -webkit-mask: var(--star8) center / contain no-repeat;
+  mask: var(--star8) center / contain no-repeat;
 }
 .offer__cta {
   margin-top: 28px;
@@ -1255,7 +1376,7 @@ html.is-blueprint .sw__w {
 }
 .offers__shield {
   color: var(--accent);
-  line-height: 1.5;
+  margin-top: -4px;
 }
 .offers__note p {
   font-size: 14px;
@@ -1511,6 +1632,26 @@ html.is-blueprint .sw__w {
   -webkit-background-clip: text;
   background-clip: text;
 }
+.footer__itqan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+  margin-top: 22px;
+  font-size: 13.5px;
+  color: var(--fg-3);
+}
+.footer__itqan i {
+  font-family: var(--serif);
+  font-size: 1.05em;
+  color: var(--fg-2);
+}
+.footer__ar {
+  font-family: var(--kufi);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--accent);
+}
 .footer__bottom {
   display: flex;
   flex-wrap: wrap;
@@ -1548,6 +1689,11 @@ html.is-blueprint .sw__w {
   }
   .sys__sticky {
     position: static;
+  }
+  .sys__mark {
+    right: 0;
+    width: min(300px, 70vw);
+    height: auto;
   }
   .sys__dl {
     display: grid;
@@ -1599,7 +1745,7 @@ html.is-blueprint .sw__w {
     max-width: 560px;
   }
   .sysindex__row {
-    grid-template-columns: 80px minmax(0, 200px) minmax(0, 1fr) 28px;
+    grid-template-columns: 108px minmax(0, 200px) minmax(0, 1fr) 28px;
   }
   .sysindex__domains {
     display: none;
@@ -1638,7 +1784,7 @@ html.is-blueprint .sw__w {
     display: block;
   }
   .sysindex__row {
-    grid-template-columns: 64px minmax(0, 1fr) 24px;
+    grid-template-columns: 96px minmax(0, 1fr) 24px;
   }
   .sysindex__tag {
     display: none;
@@ -1666,4 +1812,14 @@ html.is-blueprint .sw__w {
     width: 70px;
     height: 70px;
   }
+}
+
+/* small emblems: the star alone reads; the polygon behind it turns to a gear */
+.shead__emb .emb__poly,
+.sysindex__emb .emb__poly {
+  display: none;
+}
+.footer__ach kbd {
+  border-color: rgba(226, 169, 72, 0.5);
+  color: var(--accent);
 }

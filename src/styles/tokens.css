@@ -4,6 +4,7 @@
  * Night — the workshop: lantern saffron on dark clay. Applied with `.dark`.
  */
 :root {
+  --star8: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 2 2'%3E%3Cpath d='M0.000 -1.000 L0.293 -0.707 L0.707 -0.707 L0.707 -0.293 L1.000 0.000 L0.707 0.293 L0.707 0.707 L0.293 0.707 L0.000 1.000 L-0.293 0.707 L-0.707 0.707 L-0.707 0.293 L-1.000 0.000 L-0.707 -0.293 L-0.707 -0.707 L-0.293 -0.707Z'/%3E%3C/svg%3E");
   --bg: #f1ebdf;
   --bg-1: #ece5d7;
   --bg-2: #e6ddcc;
@@ -17,6 +18,7 @@
   --accent: #0d6a55;
   --accent-2: #0f7d64;
   --accent-rgb: 13, 106, 85;
+  --data: #a3344f;
   --accent-soft: rgba(13, 106, 85, 0.09);
   --on-accent: #f6f1e7;
   --primary: #19160f;
@@ -59,6 +61,7 @@
   --accent: #e2a948;
   --accent-2: #f0bd64;
   --accent-rgb: 226, 169, 72;
+  --data: #e07a8f;
   --accent-soft: rgba(226, 169, 72, 0.12);
   --on-accent: #19160f;
   --primary: #e2a948;

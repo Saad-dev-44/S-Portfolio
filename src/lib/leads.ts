@@ -45,6 +45,7 @@ export const DEMO_DOMAIN: Record<string, 'arch' | 'growth' | 'sales'> = {
   leadradar: 'sales',
   thissite: 'arch',
   zellige: 'arch',
+  datariver: 'arch',
 }
 
 const FLAG_POINTS: Record<string, number> = {

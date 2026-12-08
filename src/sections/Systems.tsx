@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo, useRef, type ComponentType, type LazyExoticComponent } from 'react'
+import { Emblem } from '../zellige/ornament'
 import { SectionHead } from '../components/SectionHead'
 import { X } from '../components/XRay'
 import { useInView } from '../lib/hooks'
@@ -12,6 +13,7 @@ const SplitMind = lazy(() => import('../systems/SplitMind'))
 const CopyForge = lazy(() => import('../systems/CopyForge'))
 const LeadRadar = lazy(() => import('../systems/LeadRadar'))
 const ThisSite = lazy(() => import('../systems/ThisSite'))
+const DataRiver = lazy(() => import('../systems/DataRiver'))
 
 interface Sys {
   dom: string
@@ -139,14 +141,34 @@ const SYSTEMS: Sys[] = [
     problem:
       'A portfolio that claims “architect” should survive an architecture review. So here is mine — with live metrics and the decisions written down.',
     arch: [
-      'Static bundle, React shell, seven systems code-split and mounted on approach',
+      'Static bundle, React shell, eight systems code-split and mounted on approach',
       'One event bus feeds Lead Radar, X-Ray and the terminal',
       'Build plugin measures the real bundle and injects the numbers at compile time',
     ],
     proves: ['I document trade-offs like a senior engineer', 'I measure what I claim'],
     Demo: ThisSite,
   },
+  {
+    dom: 'sys-datariver',
+    key: 'datariver',
+    code: 'SYS-07',
+    name: 'Data River',
+    tagline: 'A streaming pipeline you are allowed to drown.',
+    domains: ['Big data', 'Stream processing', 'Probabilistic sketches'],
+    problem:
+      'At scale, “just count it” stops working. Events arrive faster than one machine can read, a single viral key melts one partition, a crashed consumer double-counts revenue — and the board still wants a number in real time.',
+    arch: [
+      'Partitioned log + consumer group: range assignment, offset commits, stop-the-world rebalances, hot-key skew',
+      'At-least-once vs exactly-once: replayed offsets double-count, transactional commits don’t (−15% throughput)',
+      'Real sketches on every event in your tab: HyperLogLog (4 KB, ~1.6% error) and Count-Min (32 KB) checked live against the exact answer',
+    ],
+    proves: ['I design data platforms that stay correct under failure', 'I know when an approximate answer is the right answer'],
+    Demo: DataRiver,
+  },
 ]
+
+/** Every system is a piece with its own symmetry. */
+const FOLD: Record<string, number> = { zellige: 8, funnel: 6, loadlab: 10, splitmind: 5, copyforge: 7, leadradar: 9, thissite: 4, datariver: 12 }
 
 function Booting({ code }: { code: string }) {
   return (
@@ -164,8 +186,12 @@ function SystemBlock({ s, i }: { s: Sys; i: number }) {
     <article id={s.dom} className="sys" data-section={s.dom} data-label={`${s.code} — ${s.name}`}>
       <div className="sys__spec">
         <div className="sys__sticky">
+          <Emblem n={FOLD[s.key] ?? 8} size={300} className="sys__mark" />
           <div className="sys__code" data-rv>
-            <span>{s.code}</span>
+            <span className="sys__codek">
+              <Emblem n={FOLD[s.key] ?? 8} size={30} variant="tile" />
+              {s.code}
+            </span>
             <span className="sys__count">
               {String(i + 1).padStart(2, '0')} / {String(SYSTEMS.length).padStart(2, '0')}
             </span>
@@ -215,6 +241,7 @@ function SystemBlock({ s, i }: { s: Sys; i: number }) {
         <div className="sysframe">
           <div className="sysframe__bar">
             <span className="sysframe__id">
+              <Emblem n={FOLD[s.key] ?? 8} size={14} />
               {s.code} <i>/</i> {s.name.toUpperCase()}
             </span>
             <span className="sysframe__live">
@@ -247,10 +274,12 @@ export function Systems() {
       <div className="wrap">
         <SectionHead
           n="02"
+          ar="الورشة"
+          fold={12}
           kicker="The workshop"
           title={
             <>
-              Seven systems.
+              Eight systems.
               <br />
               <em>All of them live.</em>
             </>
@@ -273,7 +302,10 @@ export function Systems() {
         <nav className="sysindex" aria-label="Systems index" data-rv>
           {list.map((s) => (
             <a key={s.code} href={`#${s.dom}`} className="sysindex__row" data-cursor="open">
-              <span className="sysindex__code">{s.code}</span>
+              <span className="sysindex__code">
+                <Emblem n={FOLD[s.key] ?? 8} size={26} className="sysindex__emb" />
+                {s.code}
+              </span>
               <span className="sysindex__name">{s.name}</span>
               <span className="sysindex__tag">{s.tagline}</span>
               <span className="sysindex__domains">{s.domains.slice(0, 2).join(' · ')}</span>

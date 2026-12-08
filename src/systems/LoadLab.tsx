@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { unlock } from '../lib/achievements'
 import { Metric, Seg, Slider, Toggle } from '../components/ui'
 import { useCanvas, useInView, useLoop } from '../lib/hooks'
 import { mmss, num, pct } from '../lib/format'
@@ -496,6 +497,7 @@ export default function LoadLab() {
     }
     target.alive = false
     target.deadFor = 0
+    unlock('chaos')
     addLog(`chaos · app-${target.id} killed (LB hasn’t noticed yet)`, 'bad')
   }
 

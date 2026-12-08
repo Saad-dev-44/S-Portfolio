@@ -2,15 +2,23 @@
 
 > Software that sells, built like zellige. One rule, a thousand pieces.
 
-A hand-built portfolio for a builder who architects like an engineer and closes like an operator. The concept comes from Fès: a *maâlem* is a master of zellige, the craft where one geometric rule, applied with discipline, produces walls of thousands of hand-cut pieces. Every section of the site carries that idea: structure, precision, and work that pays.
+A hand-built portfolio for a builder who architects like an engineer, ships data platforms that stay correct under failure, and closes like an operator. The concept comes from Fès: a *maâlem* is a master of zellige, the craft where one geometric rule, applied with discipline, produces walls of thousands of hand-cut pieces. Every section of the site carries that idea: structure, precision, and work that pays.
 
 No templates, no UI kits, no animation or 3D libraries: React, TypeScript, CSS, raw WebGL2 and a few hundred lines of geometry.
 
 **Stack:** Vite 8 · React 19 · TypeScript (strict) · plain CSS · raw WebGL2 · hand-written canvas loops
-**Weight:** about 105 KB of gzipped JS for the first load. The seven systems load lazily as you scroll toward them.
+**Weight:** about 105 KB of gzipped JS for the first load. The eight systems load lazily as you scroll toward them.
 **Backend:** none. It's a static site and deploys anywhere.
 
 ---
+
+## The gate
+
+The first visit of a session opens on a workshop gate tiled in zellige: the wall boots behind it (shaders compiled, tiles cut, eight systems woken, the lantern lit), a seam of light flares down the middle, and the two doors swing open onto the hero. Any key or click walks straight in. It never shows twice in a session and is skipped entirely under `prefers-reduced-motion`.
+
+## One rule, everywhere
+
+Every ornament on the page comes from one function — Hankin's star, `ρ = r·cosθ / cos(θ − π/n)`. Section emblems (each section has its own fold), the zellige friezes between sections, the four process figures that cut a star step by step, the engagement seals, the brief that fills in a star as you answer, the lead-score ring, the cursor and the gate doors are all drawn from that one rule. Nothing is an icon pack.
 
 ## The hero: a lantern-lit zellige wall
 
@@ -20,7 +28,7 @@ The hero is a pointed horseshoe arch opening onto a zellige wall at night. The w
 
 One click (Founder · Growth lead · CTO · Hiring) re-composes the page: the intro is rewritten, the systems are re-ordered by what that reader values, and the recommended engagement changes. The choice is stored on the visitor's own device and feeds the lead-scoring engine.
 
-## The seven systems
+## The eight systems
 
 | # | System | What it proves |
 |---|---|---|
@@ -31,8 +39,9 @@ One click (Founder · Growth lead · CTO · Hiring) re-composes the page: the in
 | SYS-04 | **Copy Forge** | Conversion copywriting. Paste a headline and it scores clarity, specificity, emotion and friction, then suggests concrete rewrites and hooks. |
 | SYS-05 | **Lead Radar** | Sales ops. The site scores **you**, the visitor, in real time (Cold → Warm → Hot → Sales-ready), names your persona and the next best action. It only uses data on your own device, and a wipe button clears it. |
 | SYS-06 | **This Site** | Engineering transparency. Live FPS, DOM nodes, heap, JS bytes, the real build size and commit hash injected at build time, an architecture diagram and decision records (ADRs). |
+| SYS-07 | **Data River** | Big data and stream processing. A partitioned event log feeding a consumer group: range assignment, offset commits every second, stop-the-world rebalances and a viral shop that melts one hot partition. Kill a consumer in at-least-once mode and watch uncommitted events replay into double-counted revenue; switch to exactly-once and pay ~15% throughput for correctness. A real **HyperLogLog** (p = 12, 4 KB) and **Count-Min sketch** (4 × 2048) run on every generated event and are checked live against the exact answer, next to a tumbling-window SQL query and a p99 freshness meter. |
 
-Around them: **The rule** (Hankin's construction drawn live: drag to change θ and watch one octagon become a different star), a force-directed skill graph, a **Certificate of Mastery** where every discipline links to a running system, the process, three engagements built on pricing psychology, and a 4-step qualifier that turns into a ready-to-send brief.
+Around them: **The rule** (Hankin's construction drawn live: drag to change θ and watch one octagon become a different star), a force-directed skill graph with **data at the core** (streaming, Spark, lakehouse, warehousing, dbt, orchestration, CDC, sketches, ML features) wired into architecture, engineering, growth and sales, a **Certificate of Mastery** where every discipline links to a running system, the process, three engagements built on pricing psychology, and a 4-step qualifier that turns into a ready-to-send brief.
 
 ## Secrets 🕵️
 
@@ -42,6 +51,10 @@ Around them: **The rule** (Hankin's construction drawn live: drag to change θ a
 | `B`, the Konami code (↑↑↓↓←→←→BA) or `sudo psychopath` in the terminal | **Blueprint / psychopath mode.** The whole site turns into a technical drawing (the zellige wall included, as construction lines), with every element outlined and measured under your cursor. |
 | `⌘K` / `Ctrl+K`, `/` or `` ` `` | **Terminal.** Try `help`, `whoami`, `systems`, `open loadlab`, `score`, `stack`, `manifesto`, `hire`, `rm -rf /`… |
 | DevTools console | Run `hire()`. |
+
+### Achievements 🏅
+
+Ten medals are hidden in the site, each drawn as its own star: light the wall with the lantern, bend the rule, open X-Ray, go Blueprint, open the terminal, kill a live node on purpose, run three systems, run all eight, enter the Konami code, and commission a piece. They're kept on the visitor's device; type `achievements` in the terminal to see which are left, and the footer keeps count.
 
 ---
 
@@ -106,11 +119,12 @@ Import the repo. Vercel detects Vite on its own (build `npm run build`, output `
 src/
   content/profile.ts   ← every word on the site
   sections/            Hero, Thesis (the rule), Systems, Arsenal, Mastery, Process, Offers, Contact, Footer
-  systems/             the seven live systems (each one is a lazy chunk)
-  zellige/             geometry.ts (Hankin's method, 6 tilings, palettes), gl.ts (WebGL2 renderer + arch), Wall.tsx (hero)
-  components/          Nav, Terminal, X-Ray, Blueprint, Boot, Cursor, Toasts, LeadPill…
-  lib/                 store (20-line global state), hooks, stats (Bayesian math), leads (scoring engine), persona
-  styles/              tokens → base → shell → sections → systems
+  systems/             the eight live systems (each one is a lazy chunk)
+  zellige/             geometry.ts (Hankin's method, 6 tilings, palettes), gl.ts (WebGL2 renderer + arch), Wall.tsx (hero),
+                       ornament.tsx (the shared kit: Emblem, Frieze, Field, hankin())
+  components/          Nav, Terminal, X-Ray, Blueprint, Boot (the gate), Cursor, Toasts, Medals, LeadPill…
+  lib/                 store (20-line global state), hooks, stats (Bayesian math), leads (scoring engine), persona, achievements
+  styles/              tokens → base → shell → sections → systems → ornament
 vite.config.ts         includes a small plugin that measures the real bundle and injects it into SYS-06
 ```
 

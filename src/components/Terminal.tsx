@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { ACHIEVEMENTS, achievements } from '../lib/achievements'
 import { ui, useStore } from '../lib/store'
 import { leads, computeScore, stageOf, insight, track } from '../lib/leads'
 import { profile, thesis } from '../content/profile'
@@ -32,11 +33,12 @@ const SYSTEMS: [string, string, string][] = [
   ['sys-04', 'sys-copyforge', 'Copy Forge — headline scoring engine'],
   ['sys-05', 'sys-leadradar', 'Lead Radar — scoring you, right now'],
   ['sys-06', 'sys-thissite', 'This Site — the architecture of this page'],
+  ['sys-07', 'sys-datariver', 'Data River — streaming pipeline, HyperLogLog & Count-Min live'],
 ]
 
 const COMMANDS = [
   'help', 'whoami', 'ls', 'systems', 'open', 'run', 'cd', 'xray', 'blueprint', 'score', 'hire',
-  'contact', 'stack', 'manifesto', 'cat', 'clear', 'exit', 'sudo', 'date', 'echo', 'ping', 'history',
+  'contact', 'stack', 'manifesto', 'cat', 'clear', 'exit', 'sudo', 'date', 'echo', 'ping', 'history', 'achievements',
 ]
 
 const go = (id: string) => {
@@ -59,11 +61,12 @@ function run(raw: string, history: string[]): Line[] | 'clear' {
         ...out(
           '  whoami              who is the maâlem',
           '  ls                  list sections',
-          '  systems             list the seven live systems',
+          '  systems             list the eight live systems',
           '  open <name|sys-0N>  jump anywhere  (e.g. open sys-02, open offers)',
           '  xray                toggle X-Ray: see the persuasion architecture',
           '  blueprint           toggle Blueprint mode (try: sudo psychopath)',
           '  score               your live lead score, explained',
+          '  achievements        the medals you have unlocked',
           '  stack               what I build with',
           '  manifesto           the thesis, in plain text',
           '  hire                skip to the good part',
@@ -82,7 +85,7 @@ function run(raw: string, history: string[]): Line[] | 'clear' {
     case 'ls':
       return out('hero/  rule/  workshop/  arsenal/  mastery/  process/  offers/  contact/', 'certificate.pdf  → try `cat certificate.pdf`', 'systems/  → try `systems`')
     case 'systems':
-      return [acc('seven live systems — all running in this tab'), ...SYSTEMS.map(([k, , d]) => ({ kind: 'out' as const, text: `  ${k}   ${d}` }))]
+      return [acc('eight live systems — all running in this tab'), ...SYSTEMS.map(([k, , d]) => ({ kind: 'out' as const, text: `  ${k}   ${d}` }))]
     case 'open':
     case 'run':
     case 'cd': {
@@ -142,8 +145,17 @@ function run(raw: string, history: string[]): Line[] | 'clear' {
         'architecture  system design · data modeling · APIs · ADRs · caching & queues',
         'engineering   TypeScript · React · Node · PostgreSQL · Canvas · performance',
         'growth        funnels · CRO · Bayesian A/B · analytics · paid acquisition · SEO',
+        'data          Kafka · Spark · BigQuery/Snowflake/ClickHouse · dbt · Airflow · Iceberg · CDC · sketches',
         'sales         copywriting · offer design · pricing · CRM pipelines · closing',
       )
+    case 'achievements':
+    case 'medals': {
+      const got = achievements.get().got
+      return [
+        acc(`achievements: ${got.length}/${ACHIEVEMENTS.length}`),
+        ...out(...ACHIEVEMENTS.map((a) => (got.includes(a.id) ? `  ✦ ${a.title.padEnd(18)} ${a.desc}` : `  · ${'???'.padEnd(18)} keep exploring`))),
+      ]
+    }
     case 'manifesto':
       return out(thesis.statement.replace(/\*/g, ''))
     case 'cat':

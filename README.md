@@ -83,7 +83,8 @@ npm run preview
 
 ### Vercel / Netlify / Cloudflare Pages
 
-Import the repo. Build command: `npm run build`. Output directory: `dist`. No other settings needed.
+Import the repo. Vercel detects Vite on its own (build `npm run build`, output `dist`).
+**No environment variables needed:** it's a static site with no backend, API keys or secrets.
 
 ---
 

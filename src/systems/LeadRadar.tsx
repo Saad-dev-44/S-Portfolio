@@ -53,8 +53,8 @@ export default function LeadRadar() {
             <svg viewBox="-110 -110 220 220" aria-hidden="true">
               <defs>
                 <radialGradient id="sweep" cx="0" cy="0" r="1">
-                  <stop offset="0" stopColor="rgba(255,90,31,0.0)" />
-                  <stop offset="1" stopColor="rgba(255,90,31,0.25)" />
+                  <stop offset="0" stopColor="rgba(226,169,72,0.0)" />
+                  <stop offset="1" stopColor="rgba(226,169,72,0.25)" />
                 </radialGradient>
               </defs>
               {[0.25, 0.5, 0.75, 1].map((f) => (

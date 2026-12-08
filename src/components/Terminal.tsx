@@ -10,12 +10,14 @@ type Line = { kind: 'in' | 'out' | 'err' | 'sys' | 'acc'; text: string }
 const SECTIONS: Record<string, string> = {
   home: 'hero',
   thesis: 'thesis',
+  rule: 'thesis',
   work: 'work',
+  workshop: 'work',
   proof: 'work',
   arsenal: 'arsenal',
   skills: 'arsenal',
-  transcript: 'transcript',
-  degree: 'transcript',
+  mastery: 'mastery',
+  certificate: 'mastery',
   process: 'process',
   offers: 'offers',
   pricing: 'offers',
@@ -23,6 +25,7 @@ const SECTIONS: Record<string, string> = {
 }
 
 const SYSTEMS: [string, string, string][] = [
+  ['sys-00', 'sys-zellige', 'Zellige Engine — one geometric rule, live in WebGL2'],
   ['sys-01', 'sys-funnel', 'Funnel Engine — revenue model with live particle flow'],
   ['sys-02', 'sys-loadlab', 'Load Lab — distributed system you can break'],
   ['sys-03', 'sys-splitmind', 'Split Mind — Bayesian A/B testing engine'],
@@ -54,9 +57,9 @@ function run(raw: string, history: string[]): Line[] | 'clear' {
       return [
         acc('available commands'),
         ...out(
-          '  whoami              who is this guy',
+          '  whoami              who is the maâlem',
           '  ls                  list sections',
-          '  systems             list the six live systems',
+          '  systems             list the seven live systems',
           '  open <name|sys-0N>  jump anywhere  (e.g. open sys-02, open offers)',
           '  xray                toggle X-Ray: see the persuasion architecture',
           '  blueprint           toggle Blueprint mode (try: sudo psychopath)',
@@ -72,14 +75,14 @@ function run(raw: string, history: string[]): Line[] | 'clear' {
         acc(profile.name),
         ...out(
           `${profile.role} · ${profile.location}`,
-          'Self-taught. No degree. Builds systems, then builds the demand that makes them pay.',
+          'Architect, engineer and closer in one person. Builds the system, then the demand that makes it pay.',
           `Status: ${profile.availability}`,
         ),
       ]
     case 'ls':
-      return out('hero/  thesis/  work/  arsenal/  transcript/  process/  offers/  contact/', 'proof/  → try `systems`', 'degree.pdf  → missing (see `cat degree.pdf`)')
+      return out('hero/  rule/  workshop/  arsenal/  mastery/  process/  offers/  contact/', 'certificate.pdf  → try `cat certificate.pdf`', 'systems/  → try `systems`')
     case 'systems':
-      return [acc('six live systems — all running in this tab'), ...SYSTEMS.map(([k, , d]) => ({ kind: 'out' as const, text: `  ${k}   ${d}` }))]
+      return [acc('seven live systems — all running in this tab'), ...SYSTEMS.map(([k, , d]) => ({ kind: 'out' as const, text: `  ${k}   ${d}` }))]
     case 'open':
     case 'run':
     case 'cd': {
@@ -144,7 +147,10 @@ function run(raw: string, history: string[]): Line[] | 'clear' {
     case 'manifesto':
       return out(thesis.statement.replace(/\*/g, ''))
     case 'cat':
-      if (arg.includes('degree')) return [{ kind: 'err', text: 'cat: degree.pdf: No such file or directory' }, ...out('hint: the proof is in `systems`')]
+      if (arg.includes('cert') || arg.includes('degree') || arg.includes('diploma')) {
+        go('mastery')
+        return out('→ opening the certificate. every line links to a running system.')
+      }
       if (arg.includes('manifesto')) return out(thesis.statement.replace(/\*/g, ''))
       return [{ kind: 'err', text: `cat: ${arg || '?'}: No such file` }]
     case 'hire':
@@ -252,7 +258,7 @@ export function Terminal() {
   if (!open) return null
   return (
     <div className="term-scrim" onPointerDown={(e) => e.target === e.currentTarget && ui.set({ terminal: false })}>
-      <div className="term" role="dialog" aria-modal="true" aria-label="Interactive terminal">
+      <div className="term dark" role="dialog" aria-modal="true" aria-label="Interactive terminal">
         <div className="term__bar">
           <span className="term__dots">
             <i />

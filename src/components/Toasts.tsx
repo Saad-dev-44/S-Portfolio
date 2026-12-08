@@ -6,7 +6,7 @@ export function Toasts() {
   return (
     <div className="toasts" role="status" aria-live="polite">
       {list.map((t) => (
-        <div key={t.id} className={`toast toast--${t.tone}`}>
+        <div key={t.id} className={`toast dark toast--${t.tone}`}>
           <span className="toast__dot" />
           {t.text}
         </div>

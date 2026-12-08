@@ -359,7 +359,7 @@ export default function LoadLab() {
     }
     ctx.fillStyle = 'rgba(237,237,234,0.6)'
     ctx.fillText('CLIENTS', L.client[0], L.client[1] - 34)
-    ctx.fillStyle = s.t < s.spikeUntil ? '#ff7a45' : 'rgba(237,237,234,0.9)'
+    ctx.fillStyle = s.t < s.spikeUntil ? '#f0bd64' : 'rgba(237,237,234,0.9)'
     ctx.fillText(`${num(lambda)} rps`, L.client[0], L.client[1] + 40)
 
     // LB
@@ -444,7 +444,7 @@ export default function LoadLab() {
       const H = s.hist
       const maxP = Math.max(200, ...H.map((x) => x.p99))
       sctx.lineWidth = 1.4
-      sctx.strokeStyle = '#ff6a2d'
+      sctx.strokeStyle = '#e2a948'
       sctx.beginPath()
       H.forEach((pt, i) => {
         const x = (i / 119) * ss.w

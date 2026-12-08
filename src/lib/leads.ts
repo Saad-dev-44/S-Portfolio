@@ -26,6 +26,8 @@ export interface LeadState {
   flags: Record<string, boolean>
   events: LeadEvent[]
   busCount: number
+  /** What the visitor told us they are (persona switch in the hero). */
+  declared?: string
 }
 
 export const STAGES = [
@@ -42,6 +44,7 @@ export const DEMO_DOMAIN: Record<string, 'arch' | 'growth' | 'sales'> = {
   copyforge: 'sales',
   leadradar: 'sales',
   thissite: 'arch',
+  zellige: 'arch',
 }
 
 const FLAG_POINTS: Record<string, number> = {
@@ -53,6 +56,7 @@ const FLAG_POINTS: Record<string, number> = {
   terminal: 4,
   xray: 4,
   blueprint: 3,
+  persona: 6,
 }
 
 function readVisits(): number {
@@ -120,7 +124,8 @@ export function insight(s: LeadState, score: number) {
     else growth++
   }
   let persona = 'Unknown — not enough signal yet'
-  if (arch + growth > 0) {
+  if (s.declared) persona = `${s.declared} — self-declared`
+  else if (arch + growth > 0) {
     if (arch > growth) persona = 'Technical founder / CTO'
     else if (growth > arch) persona = 'Founder / growth lead'
     else persona = 'Operator who wants both'
@@ -176,6 +181,10 @@ export const track = {
     if (s.demos.includes(id)) return
     leads.set({ demos: [...s.demos, id] })
     push(`Interacted with ${label}`, 6, 'demo')
+  },
+  persona(label: string) {
+    leads.set({ declared: label })
+    track.flag('persona', `Identified as: ${label}`)
   },
   flag(name: string, label: string) {
     const s = leads.get()

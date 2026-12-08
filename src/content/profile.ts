@@ -28,106 +28,139 @@ export const profile = {
 }
 
 export const hero = {
-  kicker: 'Portfolio — v2026.12',
-  lines: ['I architect', 'software that'],
-  punch: 'sells.',
-  sub:
-    'Self-taught systems engineer with a growth operator’s brain. I don’t have a degree — so this page is the diploma: six live systems you can poke, stress and break.',
+  lines: ['Software', 'that sells,'],
+  punch: 'built like zellige.',
   stats: [
-    { value: '06', label: 'Live systems on this page' },
-    { value: '00', label: 'Degrees. Zero. Proof instead.' },
-    { value: '00', label: 'Templates or UI kits used' },
-    { value: '100%', label: 'Hand-built, line by line' },
-  ],
-  marquee: [
-    'System design',
-    'Funnel engineering',
-    'TypeScript',
-    'Conversion copywriting',
-    'Distributed systems',
-    'Paid acquisition',
-    'Unit economics',
-    'React / Node',
-    'CRM automation',
-    'A/B testing',
-    'Offer design',
-    'Postgres',
-    'Sales calls',
-    'Performance',
+    { value: '07', label: 'Live systems on this page' },
+    { value: '3-in-1', label: 'Architect · engineer · closer' },
+    { value: '01', label: 'Rule behind every build' },
+    { value: '100%', label: 'Hand-built. Zero templates.' },
   ],
 }
 
+/**
+ * The page re-composes itself for whoever is reading. Same proof — ordered by
+ * what this reader values. `**bold**` is supported in `sub`.
+ */
+export const personas = [
+  {
+    id: 'any',
+    label: 'Everyone',
+    short: 'everyone',
+    sub: 'I architect the products, funnels and growth systems that bring revenue in — engineered with precision, sold with conviction. **The architect, the engineer and the closer,** in one person.',
+    cta: 'See the work',
+    order: ['zellige', 'funnel', 'loadlab', 'splitmind', 'copyforge', 'leadradar', 'thissite'],
+    featured: 'build',
+  },
+  {
+    id: 'founder',
+    label: 'Founder',
+    short: 'founders',
+    sub: 'You need software that **pays for itself,** not a codebase to babysit. I design it, build it and engineer the demand behind it — then stay until the numbers move.',
+    cta: 'See what it does for revenue',
+    order: ['funnel', 'splitmind', 'leadradar', 'copyforge', 'zellige', 'loadlab', 'thissite'],
+    featured: 'build',
+  },
+  {
+    id: 'growth',
+    label: 'Growth lead',
+    short: 'growth leads',
+    sub: 'Your funnel leaks somewhere between the ad and the close. I rebuild that path as **one system** — pages, tracking, experiments, follow-up — and prove every change with data.',
+    cta: 'See the growth systems',
+    order: ['splitmind', 'copyforge', 'funnel', 'leadradar', 'zellige', 'loadlab', 'thissite'],
+    featured: 'teardown',
+  },
+  {
+    id: 'cto',
+    label: 'CTO',
+    short: 'technical leaders',
+    sub: 'Architecture first, then code that stays **calm under load** — typed, measured, documented — with the business case attached. Inspect the engineering below.',
+    cta: 'Inspect the engineering',
+    order: ['loadlab', 'zellige', 'thissite', 'splitmind', 'funnel', 'leadradar', 'copyforge'],
+    featured: 'fractional',
+  },
+  {
+    id: 'hiring',
+    label: 'Hiring',
+    short: 'hiring teams',
+    sub: 'Seven working systems across architecture, engineering and growth — the range you would normally need **three senior hires** for. Everything here runs live. Nothing is a screenshot.',
+    cta: 'See the range',
+    order: ['zellige', 'loadlab', 'funnel', 'splitmind', 'thissite', 'copyforge', 'leadradar'],
+    featured: 'fractional',
+  },
+] as const
+
 export const thesis = {
   statement:
-    'Most developers build things nobody finds. Most marketers sell things nobody built well. I live in the *gap* — I design the *architecture,* write the *code,* and engineer the *demand* that makes it pay.',
+    'Most developers build things nobody finds. Most marketers sell things nobody built well. A *maâlem* never splits the craft — one *rule,* every piece cut by *hand,* every wall built to *last.* I hold software to the same standard. Then I make it *sell.*',
   pillars: [
     {
       id: '01',
-      title: 'Architect',
-      tag: 'Think in systems',
-      body: 'Before code, a model. Data flows, failure modes, bottlenecks, costs. I draw the building before I pour concrete.',
+      title: 'Architecture',
+      tag: 'The polygon',
+      body: 'The structure decides what is possible. Data flows, failure modes, costs — drawn before a line is written. Get the polygon right and every piece has a place.',
       points: ['System & data design', 'Scalability & failure planning', 'Architecture decision records'],
     },
     {
       id: '02',
-      title: 'Engineer',
-      tag: 'Ship the real thing',
-      body: 'Typed, tested, fast. Interfaces that feel expensive and backends that stay boring under load.',
+      title: 'Engineering',
+      tag: 'The rays',
+      body: 'Every piece cut by hand, and cut true. Typed, tested, fast — interfaces that feel expensive and backends that stay calm under load.',
       points: ['TypeScript · React · Node', 'APIs, queues, databases', 'Performance as a feature'],
     },
     {
       id: '03',
-      title: 'Operator',
-      tag: 'Make it pay',
-      body: 'Offers, funnels, copy, ads, follow-ups, sales calls. Software is only finished when it makes money.',
+      title: 'Demand',
+      tag: 'The angle θ',
+      body: 'One number changes the whole pattern. In business the market sets it — offer, funnel, copy, the close. I tune it until the pattern sells.',
       points: ['Funnels & CRO', 'Copywriting & offers', 'Pipelines & closing'],
     },
   ],
 }
 
-/** The "degree" — owned with a straight face. Edit freely, keep it honest. */
-export const transcript = {
-  institution: 'The University of Shipping Things',
-  student: 'Saad Bhalil',
-  program: 'Self-Directed Doctorate in Building & Selling',
-  tuition: '$0 + an unreasonable number of late nights',
-  status: 'Enrolled indefinitely — never graduating',
-  courses: [
-    { code: 'DOC-101', name: 'Reading the Documentation Nobody Reads', instructor: 'MDN, at 3 a.m.', grade: 'A' },
-    { code: 'ARC-210', name: 'Systems That Survive Monday Morning', instructor: 'Production', grade: 'A−' },
-    { code: 'DBG-240', name: 'Debugging Under Pressure', instructor: 'Stack traces & stubbornness', grade: 'A' },
-    { code: 'CPY-150', name: 'Writing Words That Make Money', instructor: 'Every landing page I took apart', grade: 'A' },
-    { code: 'ECO-120', name: 'Unit Economics for Builders', instructor: 'Spreadsheets at midnight', grade: 'A' },
-    { code: 'SLS-220', name: 'Objection Handling', instructor: 'Rejection, repeatedly', grade: 'A+' },
-    { code: 'OPS-400', name: 'Shipping (Advanced)', instructor: 'Deadlines', grade: 'A+' },
-    { code: 'FAIL-999', name: 'Failure — retaken until passed', instructor: 'Life', grade: 'PASS' },
+/** Certificate of mastery — every line points at proof that runs on this page. */
+export const mastery = {
+  title: 'Certificate of Mastery',
+  holder: 'Saad Bhalil',
+  rank: 'Maâlem — Systems & Growth',
+  issuer: 'Issued by the work itself',
+  standard: 'Verified live, on this page',
+  disciplines: [
+    { code: 'ARC', name: 'System architecture', proof: 'SYS-02 · Load Lab', href: '#sys-loadlab' },
+    { code: 'GEO', name: 'Computational geometry & graphics', proof: 'SYS-00 · Zellige Engine', href: '#sys-zellige' },
+    { code: 'REV', name: 'Revenue modelling', proof: 'SYS-01 · Funnel Engine', href: '#sys-funnel' },
+    { code: 'EXP', name: 'Experimentation & statistics', proof: 'SYS-03 · Split Mind', href: '#sys-splitmind' },
+    { code: 'CPY', name: 'Conversion copywriting', proof: 'SYS-04 · Copy Forge', href: '#sys-copyforge' },
+    { code: 'INT', name: 'Sales intelligence', proof: 'SYS-05 · Lead Radar', href: '#sys-leadradar' },
+    { code: 'PRF', name: 'Performance engineering', proof: 'SYS-06 · This Site', href: '#sys-thissite' },
+    { code: 'CLS', name: 'Closing', proof: 'The brief, below', href: '#contact' },
   ],
 }
 
 export const process = [
   {
     n: '01',
-    title: 'Diagnose',
+    title: 'Measure',
     time: 'Days 1–3',
-    body: 'I audit the funnel and the stack together. Where does money leak? Where will the system crack? You get a ranked list, not a vibe.',
+    body: 'I audit the funnel and the stack together — where the money leaks, where the system will crack. You get a ranked plan, not opinions.',
   },
   {
     n: '02',
-    title: 'Architect',
+    title: 'Draw the rule',
     time: 'Days 3–7',
-    body: 'A written blueprint: data model, components, integrations, tracking plan, the offer and the copy angle. Decisions recorded, trade-offs explicit.',
+    body: 'A written blueprint: data model, components, integrations, tracking, the offer and the angle. Every decision recorded, every trade-off explicit.',
   },
   {
     n: '03',
-    title: 'Build',
+    title: 'Cut & set',
     time: 'Weeks 2–5',
-    body: 'Weekly demos of real, deployed software. Typed, measured, fast. Analytics wired in from commit one — not bolted on later.',
+    body: 'Weekly demos of real, deployed software. Typed, measured, fast — with analytics wired in from the first commit.',
   },
   {
     n: '04',
-    title: 'Sell & Scale',
+    title: 'Make it sell',
     time: 'Ongoing',
-    body: 'Launch, read the data, iterate the funnel, tune the system. I stay until the numbers move — that’s the job.',
+    body: 'Launch, read the data, tune the funnel and the system. I stay until the numbers move — that is the job.',
   },
 ]
 

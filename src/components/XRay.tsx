@@ -15,7 +15,7 @@ export function X({
 }: {
   title: string
   note: string
-  place?: 'tr' | 'tl' | 'br' | 'bl' | 'r' | 'in'
+  place?: 'tr' | 'tl' | 'br' | 'bl' | 'r' | 'in' | 'it'
   children: ReactNode
   className?: string
   style?: CSSProperties

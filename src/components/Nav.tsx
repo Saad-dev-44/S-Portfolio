@@ -22,6 +22,7 @@ export function Nav() {
   const time = useClock(profile.timezone)
   const [progress, setProgress] = useState(0)
   const [scrolled, setScrolled] = useState(false)
+  const [onDark, setOnDark] = useState(false)
 
   useEffect(() => {
     let raf = 0
@@ -31,21 +32,34 @@ export function Nav() {
         const h = document.documentElement.scrollHeight - innerHeight
         setProgress(h > 0 ? scrollY / h : 0)
         setScrolled(scrollY > 40)
+        // Re-theme the bar when it floats over a dark island (the workshop, the footer).
+        const y = (document.querySelector('.nav') as HTMLElement | null)?.offsetHeight ?? 68
+        let dark = false
+        document.querySelectorAll<HTMLElement>('.section.dark, .footer.dark').forEach((el) => {
+          const r = el.getBoundingClientRect()
+          if (r.top <= y / 2 && r.bottom >= y / 2) dark = true
+        })
+        setOnDark(dark)
       })
     }
     on()
     addEventListener('scroll', on, { passive: true })
-    return () => removeEventListener('scroll', on)
+    addEventListener('resize', on)
+    return () => {
+      removeEventListener('scroll', on)
+      removeEventListener('resize', on)
+    }
   }, [])
 
   return (
-    <header className={`nav ${scrolled ? 'is-scrolled' : ''}`}>
+    <header className={`nav ${scrolled ? 'is-scrolled' : ''} ${onDark ? 'dark is-on-dark' : ''}`}>
       <div className="nav__progress" style={{ transform: `scaleX(${progress})` }} />
       <div className="nav__inner">
         <a href="#hero" className="nav__brand" data-cursor="home">
-          <span className="nav__mark">
-            S<i>/</i>B
-          </span>
+          <svg className="nav__mark" viewBox="-12 -12 24 24" aria-hidden="true">
+            <path d="M-8,-8H8V8H-8Z" />
+            <path d="M0,-11.3L11.3,0L0,11.3L-11.3,0Z" />
+          </svg>
           <span className="nav__name">{profile.name}</span>
         </a>
 
@@ -76,7 +90,7 @@ export function Nav() {
             <kbd>⌘K</kbd>
           </button>
           <a href="#contact" className={`nav__cta ${hot ? 'is-hot' : ''}`} data-cursor="let's go">
-            <span>{hot ? 'Let’s talk' : 'Hire me'}</span>
+            <span>{hot ? 'Let’s talk' : 'Start a project'}</span>
             <span className="nav__cta-arrow">→</span>
           </a>
         </div>

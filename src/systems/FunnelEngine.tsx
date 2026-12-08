@@ -85,7 +85,7 @@ function FlowCanvas({ inp, m }: { inp: In; m: ReturnType<typeof model> }) {
     ctx.closePath()
     const g = ctx.createLinearGradient(0, 0, w, 0)
     g.addColorStop(0, 'rgba(237,237,234,0.035)')
-    g.addColorStop(1, 'rgba(255,90,31,0.07)')
+    g.addColorStop(1, 'rgba(226,169,72,0.07)')
     ctx.fillStyle = g
     ctx.fill()
     ctx.strokeStyle = 'rgba(237,237,234,0.16)'
@@ -98,17 +98,17 @@ function FlowCanvas({ inp, m }: { inp: In; m: ReturnType<typeof model> }) {
     ctx.font = '500 10px "Geist Mono Variable", ui-monospace, monospace'
     gates.forEach((gx, k) => {
       ctx.setLineDash([3, 4])
-      ctx.strokeStyle = k === 3 ? 'rgba(255,90,31,0.6)' : 'rgba(237,237,234,0.22)'
+      ctx.strokeStyle = k === 3 ? 'rgba(226,169,72,0.6)' : 'rgba(237,237,234,0.22)'
       ctx.beginPath()
       ctx.moveTo(gx, cy - half(gx) - 6)
       ctx.lineTo(gx, cy + half(gx) + 6)
       ctx.stroke()
       ctx.setLineDash([])
-      ctx.fillStyle = k === 3 ? '#ff7a45' : 'rgba(237,237,234,0.55)'
+      ctx.fillStyle = k === 3 ? '#f0bd64' : 'rgba(237,237,234,0.55)'
       ctx.textAlign = 'center'
       ctx.fillText(names[k], gx, 16)
       ctx.font = '600 13px "Geist Mono Variable", ui-monospace, monospace'
-      ctx.fillStyle = k === 3 ? '#ff7a45' : 'rgba(237,237,234,0.92)'
+      ctx.fillStyle = k === 3 ? '#f0bd64' : 'rgba(237,237,234,0.92)'
       ctx.fillText(num(counts[k], counts[k] < 10 ? 1 : 0), gx, 33)
       ctx.font = '500 10px "Geist Mono Variable", ui-monospace, monospace'
       if (k < 3) {
@@ -159,7 +159,7 @@ function FlowCanvas({ inp, m }: { inp: In; m: ReturnType<typeof model> }) {
       }
       const y = cy + p.rel * half(p.x)
       if (p.stage === 3) {
-        ctx.fillStyle = '#ff6a2d'
+        ctx.fillStyle = '#e2a948'
         ctx.beginPath()
         ctx.arc(p.x, y, 2.4, 0, Math.PI * 2)
         ctx.fill()
@@ -177,7 +177,7 @@ function FlowCanvas({ inp, m }: { inp: In; m: ReturnType<typeof model> }) {
         won.current.splice(i, 1)
         continue
       }
-      ctx.fillStyle = `rgba(255,122,69,${wv.t})`
+      ctx.fillStyle = `rgba(240,189,100,${wv.t})`
       ctx.fillText(`+${money(inp.value)}`, wv.x + 14, wv.y - (1 - wv.t) * 26 - 6)
     }
     if (ps.current.length > 600) ps.current.splice(0, ps.current.length - 600)

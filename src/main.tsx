@@ -2,8 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
-import '@fontsource/instrument-serif/latin-400.css'
-import '@fontsource/instrument-serif/latin-400-italic.css'
+import '@fontsource-variable/bodoni-moda/opsz.css'
+import '@fontsource-variable/bodoni-moda/opsz-italic.css'
+import '@fontsource-variable/reem-kufi'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/shell.css'
@@ -22,7 +23,7 @@ createRoot(document.getElementById('root')!).render(
 const s = 'font: 600 13px/1.6 ui-monospace, monospace;'
 console.log(
   '%c┌─ saad.sys ─────────────────────────────────┐\n│ You opened the console. Respect.            │\n│ Everything here is hand-built — read away.  │\n│ Type  hire()  to skip the small talk.       │\n└─────────────────────────────────────────────┘',
-  s + 'color:#ff5a1f',
+  s + 'color:#e2a948',
 )
 ;(window as unknown as { hire: () => string }).hire = () => {
   scrollToId('contact')

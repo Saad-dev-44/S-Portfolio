@@ -2,6 +2,7 @@ import { offers, offersNote } from '../content/profile'
 import { SectionHead } from '../components/SectionHead'
 import { X } from '../components/XRay'
 import { track } from '../lib/leads'
+import { usePersona } from '../lib/persona'
 
 const NOTES: Record<string, { title: string; note: string }> = {
   teardown: {
@@ -19,6 +20,8 @@ const NOTES: Record<string, { title: string; note: string }> = {
 }
 
 export function Offers() {
+  const persona = usePersona()
+  const pick = persona.featured
   return (
     <section id="offers" className="section offers" data-section="offers" data-label="06 — Engagements">
       <div className="wrap">
@@ -35,10 +38,12 @@ export function Offers() {
           sub="Clear scopes, clear prices. Every engagement includes the architecture and the revenue side — that’s the whole point of hiring one person who does both."
         />
         <div className="offers__grid">
-          {offers.map((o, i) => (
-            <X key={o.id} title={NOTES[o.id].title} note={NOTES[o.id].note} place="in" className={`offer ${o.featured ? 'offer--featured' : ''}`}>
+          {offers.map((o, i) => {
+            const featured = o.id === pick
+            return (
+            <X key={o.id} title={NOTES[o.id].title} note={NOTES[o.id].note} place="in" className={`offer ${featured ? 'offer--featured' : ''}`}>
               <div className="offer__inner" data-rv style={{ ['--d' as string]: `${i * 90}ms` }}>
-                {o.featured && <span className="offer__badge">Recommended</span>}
+                {featured && <span className="offer__badge">Recommended</span>}
                 <div className="offer__head">
                   <span className="offer__n">0{i + 1}</span>
                   <h3>{o.name}</h3>
@@ -55,7 +60,7 @@ export function Offers() {
                 </ul>
                 <a
                   href="#contact"
-                  className={`btn ${o.featured ? 'btn--primary' : 'btn--ghost'} offer__cta`}
+                  className={`btn ${featured ? 'btn--primary' : 'btn--ghost'} offer__cta`}
                   onClick={() => {
                     track.flag('formStart', `Chose an offer: ${o.name}`)
                     window.dispatchEvent(new CustomEvent('sb:offer', { detail: o.id }))
@@ -66,7 +71,8 @@ export function Offers() {
                 </a>
               </div>
             </X>
-          ))}
+            )
+          })}
         </div>
         <div className="offers__note" data-rv>
           <span className="offers__shield" aria-hidden="true">

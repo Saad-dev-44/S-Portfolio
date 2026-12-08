@@ -15,7 +15,7 @@ import { Hero } from './sections/Hero'
 import { Thesis } from './sections/Thesis'
 import { Systems } from './sections/Systems'
 import { Arsenal } from './sections/Arsenal'
-import { Transcript } from './sections/Transcript'
+import { Mastery } from './sections/Mastery'
 import { Process } from './sections/Process'
 import { Offers } from './sections/Offers'
 import { Contact } from './sections/Contact'
@@ -170,7 +170,7 @@ export default function App() {
         <Thesis />
         <Systems />
         <Arsenal />
-        <Transcript />
+        <Mastery />
         <Process />
         <Offers />
         <Contact />

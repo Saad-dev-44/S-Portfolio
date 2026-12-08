@@ -2,10 +2,10 @@ import { profile } from '../content/profile'
 import { ui } from '../lib/store'
 
 const NAV = [
-  ['Thesis', '#thesis'],
-  ['Proof of work', '#work'],
+  ['The rule', '#thesis'],
+  ['The workshop', '#work'],
   ['Arsenal', '#arsenal'],
-  ['The degree', '#transcript'],
+  ['Mastery', '#mastery'],
   ['Process', '#process'],
   ['Engagements', '#offers'],
   ['Contact', '#contact'],
@@ -21,7 +21,7 @@ const SECRETS: [string, string][] = [
 
 export function Footer() {
   return (
-    <footer className="footer">
+    <footer className="footer dark">
       <div className="wrap">
         <div className="footer__grid">
           <div className="footer__col">
@@ -63,12 +63,12 @@ export function Footer() {
         </div>
       </div>
       <div className="footer__mark" aria-hidden="true">
-        <span>SAAD</span>
-        <span>BHALIL</span>
+        <span>Saad</span>
+        <span>Bhalil</span>
       </div>
       <div className="wrap footer__bottom">
         <span>
-          © {new Date().getFullYear()} {profile.name}. Hand-built — no template, no UI kit, no degree.
+          © {new Date().getFullYear()} {profile.name}. Hand-built, line by line — no template, no UI kit.
         </span>
         <span className="footer__build">
           build {__COMMIT__} · {profile.location}

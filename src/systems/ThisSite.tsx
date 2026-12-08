@@ -48,7 +48,7 @@ const EDGES: [string, string][] = [
 const ADRS = [
   { id: 'ADR-001', t: 'Static React + Vite, no meta-framework', why: 'A portfolio has no server-side data. SSR would add infrastructure without adding value. Static = free hosting, instant global CDN, nothing to patch.' },
   { id: 'ADR-002', t: 'Zero animation & UI libraries', why: 'Every motion is CSS or a hand-written requestAnimationFrame loop. It keeps the bundle small — and it is the point: proof I can build it, not install it.' },
-  { id: 'ADR-003', t: 'Systems lazy-mount on approach', why: 'Six interactive systems would make the first load heavy. Each is code-split and mounted 600px before it enters the viewport.' },
+  { id: 'ADR-003', t: 'Systems lazy-mount on approach', why: 'Seven interactive systems would make the first load heavy. Each is code-split and mounted 600px before it enters the viewport.' },
   { id: 'ADR-004', t: 'Canvas 2D over WebGL', why: 'Enough for thousands of particles at 60fps, simpler to reason about, no GPU driver edge cases on cheap phones.' },
   { id: 'ADR-005', t: 'Analytics run on-device', why: 'Lead Radar demonstrates intent modeling without collecting anything. Privacy is a feature I can show, not a policy I ask you to trust.' },
   { id: 'ADR-006', t: 'All copy in one typed content file', why: 'Changing a word never means touching a component. Content and code have different change rates — so they live apart.' },

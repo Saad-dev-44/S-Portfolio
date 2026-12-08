@@ -1,14 +1,7 @@
 import { useEffect, useState } from 'react'
+import { profile } from '../content/profile'
 
-const LINES = [
-  ['booting saad.sys', ''],
-  ['mounting systems', '6/6'],
-  ['wiring lead radar', 'ok'],
-  ['compiling proof', 'ok'],
-  ['searching for degree', '0 found — not required'],
-]
-
-/** A 1.3s boot sequence. First visit per session only, skippable, skipped for reduced motion. */
+/** One khatam star drawn by hand, a name, then the curtain lifts. First visit per session, skippable. */
 export function Boot() {
   const [show, setShow] = useState(() => {
     try {
@@ -18,7 +11,6 @@ export function Boot() {
       return false
     }
   })
-  const [n, setN] = useState(0)
   const [out, setOut] = useState(false)
 
   useEffect(() => {
@@ -30,13 +22,12 @@ export function Boot() {
     }
     document.documentElement.classList.add('is-booting')
     const timers: number[] = []
-    LINES.forEach((_, i) => timers.push(window.setTimeout(() => setN(i + 1), 120 + i * 190)))
     const finish = () => {
       setOut(true)
       document.documentElement.classList.remove('is-booting')
-      timers.push(window.setTimeout(() => setShow(false), 700))
+      timers.push(window.setTimeout(() => setShow(false), 950))
     }
-    timers.push(window.setTimeout(finish, 120 + LINES.length * 190 + 260))
+    timers.push(window.setTimeout(finish, 1500))
     const skip = () => finish()
     window.addEventListener('keydown', skip, { once: true })
     window.addEventListener('pointerdown', skip, { once: true })
@@ -52,17 +43,13 @@ export function Boot() {
   return (
     <div className={`boot ${out ? 'is-out' : ''}`} aria-hidden="true">
       <div className="boot__inner">
-        {LINES.slice(0, n).map(([a, b], i) => (
-          <div key={i} className="boot__line">
-            <span className="boot__p">›</span>
-            <span>{a}</span>
-            <span className="boot__dots" />
-            <span className={i === 4 ? 'boot__accent' : 'boot__ok'}>{b}</span>
-          </div>
-        ))}
-        <div className="boot__bar">
-          <span style={{ width: `${(n / LINES.length) * 100}%` }} />
-        </div>
+        <svg className="boot__star" viewBox="-50 -50 100 100">
+          <rect x="-32" y="-32" width="64" height="64" pathLength={1} />
+          <rect x="-32" y="-32" width="64" height="64" pathLength={1} transform="rotate(45)" />
+          <circle r="15" pathLength={1} />
+        </svg>
+        <div className="boot__name">{profile.name}</div>
+        <div className="boot__cap">One rule · a thousand pieces</div>
       </div>
     </div>
   )

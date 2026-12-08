@@ -1,9 +1,11 @@
-import { lazy, Suspense, useRef, type ComponentType, type LazyExoticComponent } from 'react'
+import { lazy, Suspense, useMemo, useRef, type ComponentType, type LazyExoticComponent } from 'react'
 import { SectionHead } from '../components/SectionHead'
 import { X } from '../components/XRay'
 import { useInView } from '../lib/hooks'
 import { track } from '../lib/leads'
+import { usePersona } from '../lib/persona'
 
+const ZelligeLab = lazy(() => import('../systems/ZelligeLab'))
 const FunnelEngine = lazy(() => import('../systems/FunnelEngine'))
 const LoadLab = lazy(() => import('../systems/LoadLab'))
 const SplitMind = lazy(() => import('../systems/SplitMind'))
@@ -25,6 +27,23 @@ interface Sys {
 }
 
 const SYSTEMS: Sys[] = [
+  {
+    dom: 'sys-zellige',
+    key: 'zellige',
+    code: 'SYS-00',
+    name: 'Zellige Engine',
+    tagline: 'One geometric rule. Every pattern on the walls of Fès.',
+    domains: ['Computational geometry', 'WebGL2', 'Shaders'],
+    problem:
+      'Complex systems are not built from complexity — they are built from one rule applied with discipline. Seven centuries of zellige prove it; this engine computes it live.',
+    arch: [
+      'Hankin’s polygons-in-contact on six regular tilings, regenerated on the CPU in milliseconds',
+      'Every region emitted as a fan whose outer edge is a strapwork line — exact edge distance for free',
+      'Raw WebGL2, one draw call: glaze tilt, bevels, grout, strapwork and a pierced-lantern light, all in the fragment shader',
+    ],
+    proves: ['I turn mathematics into something people stop scrolling for', 'I go to the metal when the product needs it'],
+    Demo: ZelligeLab,
+  },
   {
     dom: 'sys-funnel',
     key: 'funnel',
@@ -120,7 +139,7 @@ const SYSTEMS: Sys[] = [
     problem:
       'A portfolio that claims “architect” should survive an architecture review. So here is mine — with live metrics and the decisions written down.',
     arch: [
-      'Static bundle, React shell, six systems code-split and mounted on approach',
+      'Static bundle, React shell, seven systems code-split and mounted on approach',
       'One event bus feeds Lead Radar, X-Ray and the terminal',
       'Build plugin measures the real bundle and injects the numbers at compile time',
     ],
@@ -218,17 +237,22 @@ function SystemBlock({ s, i }: { s: Sys; i: number }) {
 }
 
 export function Systems() {
+  const persona = usePersona()
+  const list = useMemo(
+    () => [...SYSTEMS].sort((a, b) => persona.order.indexOf(a.key as never) - persona.order.indexOf(b.key as never)),
+    [persona],
+  )
   return (
-    <section id="work" className="section systems" data-section="work" data-label="02 — Proof of work">
+    <section id="work" className="section systems dark" data-section="work" data-label="02 — The workshop">
       <div className="wrap">
         <SectionHead
           n="02"
-          kicker="Proof of work"
+          kicker="The workshop"
           title={
             <>
-              Degrees are claims.
+              Seven systems.
               <br />
-              <em>These are proofs.</em>
+              <em>All of them live.</em>
             </>
           }
           aside={
@@ -238,15 +262,16 @@ export function Systems() {
               place="bl"
             >
               <p>
-                Six systems, running live in this tab — not screenshots, not videos. Each one is a real problem I solve for
-                clients, rebuilt small enough to fit in a browser. <strong>Touch everything.</strong>
+                Running in this tab — not screenshots, not videos. Each one is a real problem I solve for clients, rebuilt
+                small enough to fit in a browser{persona.id !== 'any' ? `, ordered for ${persona.short}` : ''}.{' '}
+                <strong>Touch everything.</strong>
               </p>
             </X>
           }
         />
 
         <nav className="sysindex" aria-label="Systems index" data-rv>
-          {SYSTEMS.map((s) => (
+          {list.map((s) => (
             <a key={s.code} href={`#${s.dom}`} className="sysindex__row" data-cursor="open">
               <span className="sysindex__code">{s.code}</span>
               <span className="sysindex__name">{s.name}</span>
@@ -258,7 +283,7 @@ export function Systems() {
         </nav>
 
         <div className="systems__list">
-          {SYSTEMS.map((s, i) => (
+          {list.map((s, i) => (
             <SystemBlock key={s.code} s={s} i={i} />
           ))}
         </div>

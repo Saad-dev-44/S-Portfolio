@@ -11,7 +11,6 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--nav-h) + 8px);
   background: var(--bg);
-  color-scheme: dark;
 }
 
 body {
@@ -22,6 +21,7 @@ body {
   font-size: 16px;
   line-height: 1.5;
   font-feature-settings: 'ss01', 'cv11';
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -36,7 +36,8 @@ body::after {
   inset: 0;
   z-index: 300;
   pointer-events: none;
-  opacity: 0.045;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -74,7 +75,7 @@ ol {
 
 ::selection {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 :focus-visible {
@@ -133,7 +134,14 @@ em {
   font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
+  font-optical-sizing: auto;
   letter-spacing: -0.01em;
+}
+
+.ar {
+  font-family: var(--kufi);
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 kbd {
@@ -162,23 +170,23 @@ kbd {
 .led--ok,
 .led--good {
   background: var(--good);
-  box-shadow: 0 0 10px rgba(126, 231, 135, 0.55);
+  box-shadow: 0 0 calc(10px * var(--glow)) rgba(126, 231, 135, 0.55);
 }
 .led--accent {
   background: var(--accent);
-  box-shadow: 0 0 10px rgba(255, 90, 31, 0.6);
+  box-shadow: 0 0 calc(10px * var(--glow)) rgba(var(--accent-rgb), 0.6);
 }
 .led--warn {
   background: var(--warn);
-  box-shadow: 0 0 10px rgba(245, 197, 66, 0.5);
+  box-shadow: 0 0 calc(10px * var(--glow)) rgba(245, 197, 66, 0.5);
 }
 .led--bad {
   background: var(--bad);
-  box-shadow: 0 0 10px rgba(255, 77, 77, 0.6);
+  box-shadow: 0 0 calc(10px * var(--glow)) rgba(255, 77, 77, 0.6);
 }
 .led--blue {
   background: var(--blue);
-  box-shadow: 0 0 10px rgba(110, 168, 255, 0.6);
+  box-shadow: 0 0 calc(10px * var(--glow)) rgba(110, 168, 255, 0.6);
 }
 .led--dim {
   background: var(--fg-3);
@@ -193,12 +201,12 @@ kbd {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  height: 46px;
-  padding: 0 20px;
+  height: 48px;
+  padding: 0 22px;
   border: 1px solid var(--line-2);
-  border-radius: 10px;
+  border-radius: 999px;
   font-size: 14px;
-  font-weight: 560;
+  font-weight: 540;
   letter-spacing: -0.005em;
   white-space: nowrap;
   color: var(--fg);
@@ -213,25 +221,25 @@ kbd {
   border-color: var(--fg-3);
 }
 .btn--primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 .btn--primary:hover {
-  background: var(--accent-2);
-  border-color: var(--accent-2);
+  background: var(--primary-2);
+  border-color: var(--primary-2);
   transform: translateY(-1px);
-  box-shadow: 0 12px 32px -12px rgba(255, 90, 31, 0.7);
+  box-shadow: 0 14px 30px -16px rgba(25, 22, 15, 0.55);
 }
-html.is-blueprint .btn--primary {
-  color: #0b1f3f;
+.dark .btn--primary:hover {
+  box-shadow: 0 12px 32px -12px rgba(var(--accent-rgb), 0.7);
 }
 .btn--ghost {
   border-color: var(--line-3);
 }
 .btn--ghost:hover {
   border-color: var(--fg-2);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--accent-soft);
 }
 .btn--sm {
   height: 34px;
@@ -241,7 +249,7 @@ html.is-blueprint .btn--primary {
 }
 .btn--danger {
   border-color: rgba(255, 77, 77, 0.4);
-  color: #ff8a8a;
+  color: var(--bad);
 }
 .btn--danger:hover {
   background: rgba(255, 77, 77, 0.1);
@@ -262,7 +270,7 @@ html.is-blueprint .btn--primary {
   font-size: 10.5px;
   padding: 4px 8px;
   border: 1px solid var(--line-2);
-  border-radius: 5px;
+  border-radius: 999px;
   color: var(--fg-2);
   letter-spacing: 0.02em;
 }
@@ -286,7 +294,11 @@ html.is-blueprint .btn--primary {
   position: fixed;
   inset: 0;
   z-index: 0;
+  display: none;
   pointer-events: none;
+}
+html.is-blueprint .gridlines {
+  display: block;
 }
 .gridlines__inner {
   max-width: var(--max);
@@ -351,10 +363,10 @@ html.is-blueprint .btn--primary {
 @keyframes hotpulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.5);
+    box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.5);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(255, 90, 31, 0);
+    box-shadow: 0 0 0 8px rgba(var(--accent-rgb), 0);
   }
 }
 

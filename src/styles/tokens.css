@@ -1,0 +1,50 @@
+:root {
+  --bg: #0a0a0b;
+  --bg-1: #0e0e10;
+  --bg-2: #131316;
+  --bg-3: #1a1a1e;
+  --line: rgba(237, 237, 234, 0.08);
+  --line-2: rgba(237, 237, 234, 0.13);
+  --line-3: rgba(237, 237, 234, 0.22);
+  --fg: #ededea;
+  --fg-2: #a6a6a1;
+  --fg-3: #6e6e6a;
+  --accent: #ff5a1f;
+  --accent-2: #ff7a45;
+  --accent-soft: rgba(255, 90, 31, 0.12);
+  --good: #7ee787;
+  --warn: #f5c542;
+  --bad: #ff4d4d;
+  --blue: #6ea8ff;
+  --violet: #c792ea;
+  --paper: #efebe2;
+  --ink: #17171a;
+
+  --sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --serif: 'Instrument Serif', 'Times New Roman', Georgia, serif;
+
+  --pad: clamp(20px, 4vw, 56px);
+  --max: 1440px;
+  --nav-h: 64px;
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Blueprint ("psychopath") mode re-skins the whole sheet through tokens alone. */
+html.is-blueprint {
+  --bg: #0b1f3f;
+  --bg-1: #0d2448;
+  --bg-2: #102a52;
+  --bg-3: #13305c;
+  --line: rgba(160, 200, 255, 0.14);
+  --line-2: rgba(160, 200, 255, 0.24);
+  --line-3: rgba(160, 200, 255, 0.38);
+  --fg: #e6f0ff;
+  --fg-2: #a9c3ea;
+  --fg-3: #7b97c2;
+  --accent: #ffd166;
+  --accent-2: #ffe09a;
+  --accent-soft: rgba(255, 209, 102, 0.12);
+  --paper: #dce8ff;
+}

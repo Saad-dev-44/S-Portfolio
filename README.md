@@ -1,65 +1,54 @@
-# Saad Bhalil — Portfolio (V6 · three of me)
+# Saad Bhalil — the expert
 
 **Full-Stack Systems Architect · AI & Web3 Strategist · Growth Operator**
 
-**Three interfaces, one record.** A switch at the centre of the nav changes who you are talking to:
+One record, built three ways. The switch at the bottom of the screen ("Built by") does not recolour the site: it swaps it for a different site, built the way that mind would build it.
 
-- **Saad — the Human:** ivory, ink and oxblood. A monograph you'd hand to a CFO, with Fig. 1 as the exhibit. This is the default.
-- **Saad — the Psychopath:** the *Memory Palace*. A 3D world behind the whole page, and scroll is the walk. The panel stands as a gate and opens as you pass. Then an enfilade of arches, glazed dado, lanterns, a vitrine per system and the last room at the contact section. Narrator, live floor plan, synthesized sound.
-- **Saad — the Alien:** a holographic HUD. The panel arrives as a hologram, scroll flies you down a tunnel of eight-pointed rings toward an eclipse, and headlines decode out of noise.
+| Build | What it is |
+| --- | --- |
+| **The Human** (default) | A corporate-grade monograph. Glass gyroscope hero (four rings, one per discipline), the practice, the full chain from diagnosis to sale, every instrument, a live Unit Economics model embedded in the page, engagements, and a brief form. Lenis + GSAP ScrollTrigger + SplitText. |
+| **The Psychopath** | An investigation wall. Pan and zoom a 4000×2800 cork board: polaroid of the subject, a file on *you* read from your own browser, four case files, ten exhibits (the instruments, opened as manila folders), ransom-note prices, index-card procedure and red string. Contact is an interrogation room: one question at a time under one lamp. |
+| **The Alien** | An operating system. It boots, a living particle organism runs it, four disciplines run as parallel processes, the instruments are apps in draggable windows, and there is a terminal. It has its own script, Xeno, drawn for this site: switch the translator off to read the OS in it, hover anything to decode. On phones it becomes a home screen with full-screen sheets. |
 
-Each switch has its own View Transition: a curtain falls (Human), a blade cuts (Psychopath), or an iris opens where you clicked while the old screen collapses like a CRT (Alien). A name card lands with each switch. Deep link: `?as=human|psycho|alien`. Reduced motion or no WebGL2 keeps the tokens and drops the worlds.
+Each switch has its own View Transition (curtain, blade, iris/CRT) and a name card. Deep link: `?as=human|psycho|alien`. Reduced motion or no WebGL2 keeps every site and drops the 3D.
 
-A workshop, not a brochure. Ten live systems run in the visitor's tab. Fig. 1 is a zellige panel
-built as real 3D geometry, which you can pull apart into an exploded axonometric view. The page
-watches politely, and nothing leaves the tab.
+## The ten instruments
 
-**Stack:** Next.js 16 (App Router, static export) · React 19 · strict TypeScript · global CSS design
-tokens · three.js / React Three Fiber / drei for Fig. 1 · hand-written Canvas 2D for the systems.
-No animation or UI libraries.
-**Hosting:** Vercel (static files, no backend, no environment variables required).
+Shared by all three builds and re-skinned by each (paper in the wall, neon in the OS). Every one runs real maths in the browser, has scenarios, export and share links (`#tool-<id>`), and a table view for every chart.
 
----
+| Pillar | Instrument | The question it answers |
+| --- | --- | --- |
+| Architecture | Capacity Planner | Will it hold on launch day, and what will it cost? (M/M/c queues per instance, zone-failure sizing, DB load, cost per million) |
+| Architecture | Stream Pipeline Designer | Can the pipeline keep up at 8 p.m. on a Friday? (a day of traffic simulated minute by minute: lag, drain time, partitions) |
+| AI | LLM Eval Harness | Can someone talk our assistant into leaking data? (7 attack families × defence stacks, Wilson intervals, stack search) |
+| AI | Agent Cost Router | Why is the AI bill this high, and what can we cut? (routing strategies, cascade with verifier recall) |
+| Markets | Risk Engine | How big can this position be without ending the account? (sizing, liquidation, Monte Carlo ruin) |
+| Markets | AMM Liquidity Lab | Is providing liquidity here income or a slow leak? (slippage, exact concentrated IL, fee APR, break-evens) |
+| Growth | Unit Economics Model | Does every new customer make us money, and when? (36-month cash, payback, tornado) |
+| Growth | Experiment Designer | Is this test worth running, and did it win? (power, sample size, readout) |
+| Sales | Pipeline Forecaster | Will we hit the number this quarter? (Monte Carlo over the deal table) |
+| Sales | Offer Lab | Will they read it, and what will they pay? (headline analysis and offer value) |
 
-## Edit before going live
-
-All copy lives in **`src/content/profile.ts`**:
-
-- [ ] `contactInfo.telegram`: your Telegram handle, without the `@` (currently `your_handle`).
-- [ ] `offers`: prices and scopes are starting points. Set your real ones.
-- [ ] `profile.availability`: keep it true.
-- [ ] Custom domain: Open Graph uses Vercel's production URL automatically. Set `NEXT_PUBLIC_SITE_URL` if you add a domain.
-
-The email (`saadbhl.n1@gmail.com`) and phone/WhatsApp (`+212 712 355 597`) are already set. There are
-no GitHub or LinkedIn links anywhere.
-
-## What's on the page
-
-| | |
-|---|---|
-| **Gate** | Reads the visitor's display, clock, cores, GPU and language locally, then states "transmitted: 0 bytes". |
-| **Fig. 1** (`src/zellige/solid.ts`, `Assembly.tsx`) | Hankin outlines → mitred grout joint → chamfered glaze → body, clipped to a pointed arch, in one draw call. Pieces fly in on load. **E** toggles the exploded view with layer callouts. Without WebGL it falls back to the flat V3 wall. |
-| **Systems** | SYS-00 Zellige Engine · 01 Funnel Engine · 02 Load Lab · 03 Split Mind · 04 Copy Forge · 05 Lead Radar · 06 This Site · 07 Data River · **08 Red Team** (AI attack/defence evaluation) · **09 Risk Engine** (position sizing, liquidation, Monte Carlo). Each sits in a machined chassis that turns to face the pointer and squares up when you reach inside. |
-| **Observer** | Crosshair cursor with live coordinates, a telemetry rail (time observed, depth, section, hesitations) and two remarks it can't keep to itself. |
-| **Range** (`sections/Range.tsx`) | The value chain from diagnosis to scale, where a consultant, an agency and a sales hire each stop, and four columns (Architecture · Engineering · Business · Sales) with what you hold and proof links into the systems. |
-| Kept from V3 | Persona re-composition, X-Ray annotations, Blueprint mode, ⌘K terminal, achievements, lead scoring, the brief. |
-
-## Architecture
+## Layout
 
 ```
 src/
-  app/            layout (fonts, metadata, global CSS), page (static crawler shell + client app), icon, 404
-  App.tsx         the client app (rendered client-only via next/dynamic)
-  content/        profile.ts: every word on the site
-  sections/       Hero · Thesis · Systems · Arsenal · Mastery · Process · Offers · Contact · Footer
-  systems/        the ten live systems, each its own lazy chunk
-  world/          the Memory Palace: rail (scroll → walk), palace (geometry), scene (per-frame), Narrator, Plan, sound
-  alien/          the alien world: hologram, ring tunnel, warp field, eclipse
-  zellige/        geometry.ts (Hankin construction) · solid.ts (3D pieces) · Assembly.tsx (R3F) · Wall/gl (2D fallback)
-  components/     Boot (gate) · Observer · Cursor · Nav · Terminal · XRay · Medals · Toasts · ui
-  lib/            identity (the three of me + transitions), store, hooks, lead model, achievements, stats, format
-  styles/         tokens · base · shell · sections · systems · ornament
+  app/            Next.js App Router (static export). layout loads fonts + shell + kit CSS
+  App.tsx         the shell: loads the current build, preloads the other two, lead engine, dock
+  shell/          Dock (identity switch), sites loader, brief → email/WhatsApp/Telegram, GL tier, #tool routing
+  sites/
+    human/        HumanSite, Gyro (R3F), motion (Lenis + GSAP)
+    psycho/       PsychoSite, board (pan/zoom camera, strings), Profile, Interrogation
+    alien/        AlienSite (window manager), os (kernel store), Organism (GLSL points),
+                  Terminal, script (translator sweep), xeno.woff2 (scripts/xeno-font.py)
+  tools/          kit (Ui, Chart, kit.css) · models (pure maths) · ten tool components · registry
+  content/        profile.ts (facts, contact, prices) · site.ts (disciplines, chain, method, voices)
+  lib/            identity, store, leads, stats, format
 ```
+
+## Edit before going live
+
+All in `src/content/profile.ts`: the Telegram handle (`telegram`), the offers and prices, and `availability`. Contact is direct only: email, phone/WhatsApp and Telegram. No social profiles anywhere, by design.
 
 ## Commands
 
@@ -69,3 +58,5 @@ npm run dev       # http://localhost:3000
 npm run lint
 npm run build     # static export to out/
 ```
+
+To regenerate the Xeno typeface: `pip install fonttools brotli && python3 scripts/xeno-font.py src/sites/alien/xeno.woff2`.

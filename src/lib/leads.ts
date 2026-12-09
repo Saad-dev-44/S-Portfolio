@@ -38,14 +38,16 @@ export const STAGES = [
 ] as const
 
 export const DEMO_DOMAIN: Record<string, 'arch' | 'growth' | 'sales'> = {
-  funnel: 'growth',
-  loadlab: 'arch',
-  splitmind: 'growth',
-  copyforge: 'sales',
-  leadradar: 'sales',
-  thissite: 'arch',
-  zellige: 'arch',
-  datariver: 'arch',
+  capacity: 'arch',
+  stream: 'arch',
+  evals: 'arch',
+  router: 'arch',
+  risk: 'growth',
+  amm: 'growth',
+  unit: 'growth',
+  experiment: 'growth',
+  pipeline: 'sales',
+  offer: 'sales',
 }
 
 const FLAG_POINTS: Record<string, number> = {
@@ -58,6 +60,7 @@ const FLAG_POINTS: Record<string, number> = {
   xray: 4,
   blueprint: 3,
   persona: 6,
+  interrogation: 8,
 }
 
 function readVisits(): number {
@@ -160,7 +163,9 @@ function checkStage() {
     lastStage = st.name
     if (up) {
       const t = (performance.now() - s.start) / 1000
-      leads.set({ events: [...s.events, { t, label: `Stage → ${st.name}`, pts: 0, kind: 'stage' as LeadKind }].slice(-60) })
+      leads.set({
+        events: [...s.events, { t, label: `Stage → ${st.name}`, pts: 0, kind: 'stage' as LeadKind }].slice(-60),
+      })
       window.dispatchEvent(new CustomEvent('sb:stage', { detail: st.name }))
     }
   }

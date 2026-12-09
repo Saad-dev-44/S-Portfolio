@@ -1,17 +1,13 @@
 import type { Metadata, Viewport } from 'next'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
-import '@fontsource-variable/bodoni-moda/opsz.css'
-import '@fontsource-variable/bodoni-moda/opsz-italic.css'
-import '@fontsource-variable/reem-kufi'
-import '@/styles/tokens.css'
-import '@/styles/base.css'
-import '@/styles/shell.css'
-import '@/styles/sections.css'
-import '@/styles/systems.css'
-import '@/styles/ornament.css'
-import '@/styles/world.css'
-import '@/styles/identity.css'
+import '@fontsource/instrument-serif/400.css'
+import '@fontsource/instrument-serif/400-italic.css'
+import '@fontsource/special-elite/400.css'
+import '@fontsource-variable/caveat'
+import '@fontsource-variable/unbounded'
+import '@/shell/core.css'
+import '@/tools/kit/kit.css'
 import { profile } from '@/content/profile'
 
 const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -35,8 +31,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#09090a',
-  colorScheme: 'dark',
+  themeColor: '#f4f1ea',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -44,7 +39,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" data-identity="human" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   )

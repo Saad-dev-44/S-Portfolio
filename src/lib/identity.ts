@@ -1,39 +1,34 @@
 /**
- * Three of me live on this page. Same proof, three interfaces:
+ * Three of me, three sites, one record:
  *
- *   human      the boardroom: ivory, ink, a monograph you'd hand to a CFO
- *   psycho     the palace: a 3D memory palace, a voice, and nothing unobserved
- *   alien      the signal: a holographic HUD from somewhere with better tools
+ *   human   how the genius human built it: a product page you'd hand to a board
+ *   psycho  how the psychopath built it: an investigation wall, about him and about you
+ *   alien   how the alien built it: an operating system that isn't from here
  *
- * The switch is a View Transition with its own choreography per identity.
+ * Each site is its own bundle. A switch loads the next one first, then plays a
+ * View Transition with that identity's own choreography.
  */
 import { flushSync } from 'react-dom'
 import { createStore } from './store'
 
 export type IdentityId = 'human' | 'psycho' | 'alien'
 
-export const IDENTITIES: {
-  id: IdentityId
-  name: string
-  short: string
-  line: string
-  glyph: string
-}[] = [
-  { id: 'human', name: 'Saad — the Human', short: 'Human', line: 'Board-ready. Calm. Exact.', glyph: '◐' },
-  { id: 'psycho', name: 'Saad — the Psychopath', short: 'Psychopath', line: 'Everything is observed.', glyph: '✶' },
-  { id: 'alien', name: 'Saad — the Alien', short: 'Alien', line: 'Signal from elsewhere.', glyph: '⟁' },
+export const IDENTITIES: { id: IdentityId; name: string; short: string; line: string; glyph: string }[] = [
+  { id: 'human', name: 'The Human', short: 'Human', line: 'Board-ready. Calm. Exact.', glyph: '◐' },
+  { id: 'psycho', name: 'The Psychopath', short: 'Psycho', line: 'Everything is evidence.', glyph: '✶' },
+  { id: 'alien', name: 'The Alien', short: 'Alien', line: 'Signal from elsewhere.', glyph: '⟁' },
 ]
 
 const KEY = 'sb.identity'
-const isId = (x: unknown): x is IdentityId => x === 'human' || x === 'psycho' || x === 'alien'
+export const isIdentity = (x: unknown): x is IdentityId => x === 'human' || x === 'psycho' || x === 'alien'
 
 function initial(): IdentityId {
   if (typeof window === 'undefined') return 'human'
   const q = new URLSearchParams(location.search).get('as')
-  if (isId(q)) return q
+  if (isIdentity(q)) return q
   try {
     const s = localStorage.getItem(KEY)
-    if (isId(s)) return s
+    if (isIdentity(s)) return s
   } catch {
     /* private mode */
   }
@@ -43,38 +38,55 @@ function initial(): IdentityId {
 const first = initial()
 if (typeof document !== 'undefined') document.documentElement.dataset.identity = first
 
-export const identity = createStore({ id: first, switches: 0 })
+export const identity = createStore({ id: first, switches: 0, busy: false })
 
 type VTDoc = Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
 
-export function switchIdentity(next: IdentityId, at?: { x: number; y: number }) {
+/** `prepare` resolves once the next site's code is loaded, so the transition never shows a blank frame. */
+export async function switchIdentity(
+  next: IdentityId,
+  at?: { x: number; y: number },
+  prepare?: () => Promise<unknown>,
+) {
   const cur = identity.get().id
-  if (next === cur) return
+  if (next === cur || identity.get().busy) return
+  identity.set({ busy: true })
+  try {
+    await prepare?.()
+  } catch {
+    identity.set({ busy: false })
+    return
+  }
   try {
     localStorage.setItem(KEY, next)
   } catch {
     /* ignore */
   }
+  const url = new URL(location.href)
+  url.searchParams.delete('as')
+  url.hash = ''
+  history.replaceState(null, '', url)
+
   const root = document.documentElement
   root.style.setProperty('--vt-x', `${at ? at.x : innerWidth / 2}px`)
   root.style.setProperty('--vt-y', `${at ? at.y : innerHeight / 2}px`)
   root.dataset.vt = next
-  root.dataset.vtFrom = cur
   const apply = () =>
     flushSync(() => {
       root.dataset.identity = next
       identity.set((s) => ({ id: next, switches: s.switches + 1 }))
+      window.scrollTo(0, 0)
     })
-  const doc = document as VTDoc
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   const done = () => {
     delete root.dataset.vt
-    delete root.dataset.vtFrom
+    identity.set({ busy: false })
   }
+  const doc = document as VTDoc
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   if (doc.startViewTransition && !reduce) {
     doc.startViewTransition(apply).finished.finally(done)
   } else {
     apply()
-    window.setTimeout(done, 1200)
+    window.setTimeout(done, 300)
   }
 }

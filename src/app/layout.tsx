@@ -16,8 +16,10 @@ const title = `${identity.name} — ${identity.positioning.join(' · ')}`
 const description =
   'Saad Bhalil engineers high-craft software systems, stress-tests frontier AI, executes in digital-asset markets and builds the commercial pipelines that turn technical leverage into revenue.'
 
-/** EDIT ME — set NEXT_PUBLIC_SITE_URL to your final domain (with trailing slash). */
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://saad-dev-44.github.io/S-Portfolio/'
+/** Your final domain. On Vercel it is picked up automatically; set NEXT_PUBLIC_SITE_URL to override. */
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL || (vercelUrl ? `https://${vercelUrl}/` : 'http://localhost:3000/')
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

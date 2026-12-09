@@ -5,7 +5,7 @@
 An architectural, dark-mode portfolio built around one continuous 3D object: a liquid-obsidian monolith that responds to the cursor and moves through the page as you scroll.
 
 **Stack:** Next.js 16 (App Router, static export) · React 19 · strict TypeScript · CSS Modules + design tokens · three.js / React Three Fiber / drei · custom GLSL · Lenis · GSAP ScrollTrigger
-**Backend:** none. It's a static site that deploys to GitHub Pages, Vercel, Netlify or any CDN.
+**Hosting:** Vercel (static export, no backend, no environment variables required).
 
 ---
 
@@ -16,7 +16,7 @@ All copy lives in **`src/content/site.ts`**. Search it for `EDIT ME`:
 - [ ] `contact.telegramHandle`: your Telegram handle, without the `@`.
 - [ ] `identity.availability`: keep it true.
 - [ ] `work.projects`: entries `02` (Adversarial Eval Harness) and `03` (Execution Console) are **placeholder slots** with illustrative metrics. Replace their copy and figures with real ones (or set different projects). Entries `01` and `04` are based on systems from the previous version of this site.
-- [ ] `NEXT_PUBLIC_SITE_URL` (or the fallback in `src/app/layout.tsx`): your final domain, used for absolute Open Graph URLs.
+- [ ] Custom domain: Vercel's production URL is used for Open Graph images automatically; set `NEXT_PUBLIC_SITE_URL` if you add your own domain.
 
 The email (`saadbhl.n1@gmail.com`) and phone/WhatsApp (`+212 712 355 597`) are already set.
 
@@ -74,9 +74,7 @@ npm run lint && npm run build
 
 ## Deploy
 
-**GitHub Pages:** `.github/workflows/deploy.yml` builds on every push to `main` and injects the repository sub-path automatically. In the repository settings, go to Settings → Pages → Source and choose **GitHub Actions**.
-
-**Vercel / Netlify:** import the repository. No environment variables are required; optionally set `NEXT_PUBLIC_SITE_URL`.
+The repository is linked to Vercel: every push deploys. Build command `npm run build`, output directory `out` (Vercel detects both).
 
 ---
 

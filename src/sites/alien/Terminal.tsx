@@ -8,12 +8,15 @@ import { track } from '@/lib/leads'
 import { loadSite } from '@/shell/sites'
 import { META, TOOL_IDS, type ToolId } from '@/tools/meta'
 import { APPS, open, os, transmit, type AppId } from './os'
+import { BUILD_IDS, BUILDS, type BuildId } from '@/builds/meta'
+import { fmtRate, proof } from '@/builds/proof'
 import { flipScript } from './script'
 
 type Line = { k: 'in' | 'out' | 'err' | 'sys'; t: string }
 
 const COMMANDS: Record<string, string> = {
   help: 'this list',
+  specimens: 'the four builds, and what they measured on this machine',
   whoami: 'the operator',
   apps: 'list the instruments',
   'open <app>': 'start an app or instrument, e.g. open capacity',
@@ -49,12 +52,31 @@ function run(raw: string): Line[] {
     case 'ls':
     case 'apps':
       return TOOL_IDS.map((t) => out(`${t.padEnd(11)} ${META[t].name.padEnd(28)} ${META[t].pillar}`))
+    case 'specimens':
+    case 'builds':
+    case 'proof': {
+      const p = proof.get()
+      return [
+        ...BUILD_IDS.map((b) => out(`${b.padEnd(11)} ${BUILDS[b].name.padEnd(10)} ${BUILDS[b].line}`)),
+        out(''),
+        out(
+          p.orders
+            ? `measured here: ${fmtRate(p.orders)} orders/s · ${fmtRate(p.events)} events/s · recall@1 ${Math.round(p.recall * 100)}%`
+            : 'measurements still running. try again in a few seconds',
+        ),
+        out('open helm · open oracle · open relay · open closer'),
+      ]
+    }
     case 'open':
     case 'run': {
       const id = arg.toLowerCase()
       if ((TOOL_IDS as string[]).includes(id)) {
         open(`tool:${id as ToolId}`)
         return [out(`started ${META[id as ToolId].name}`)]
+      }
+      if ((BUILD_IDS as string[]).includes(id)) {
+        open(`build:${id as BuildId}`)
+        return [out(`specimen ${BUILDS[id as BuildId].name} is awake`)]
       }
       if ((APP_IDS as string[]).includes(id)) {
         open(id as AppId)

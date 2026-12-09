@@ -98,9 +98,77 @@ export function startMotion(root: HTMLElement) {
         },
       )
     })
+    // architecture spines draw themselves as you read them
+    gsap.utils.toArray<HTMLElement>('[data-draw]').forEach((el) => {
+      gsap.fromTo(
+        el,
+        { '--draw': 0 },
+        { '--draw': 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 62%', scrub: 0.4 } },
+      )
+      gsap.from(el.children, {
+        opacity: 0,
+        x: -10,
+        stagger: 0.12,
+        duration: 0.7,
+        ease: 'power2.out',
+        scrollTrigger: { trigger: el, start: 'top 80%', once: true },
+      })
+    })
+    // the big chapter numerals drift against the page
+    gsap.utils.toArray<HTMLElement>('.hs-case__n').forEach((el) => {
+      gsap.fromTo(
+        el,
+        { yPercent: 30 },
+        {
+          yPercent: -20,
+          ease: 'none',
+          scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true },
+        },
+      )
+    })
+    // the proof headline: lines rise when the dark room opens
+    const bh = root.querySelector<HTMLElement>('.hs-builds__head h2')
+    if (bh) {
+      const split = SplitText.create(bh, { type: 'lines', mask: 'lines' })
+      gsap.from(split.lines, {
+        yPercent: 105,
+        duration: 1.2,
+        ease: 'expo.out',
+        stagger: 0.12,
+        scrollTrigger: { trigger: bh, start: 'top 85%', once: true },
+      })
+    }
   }, root)
 
+  // hand-feel: primary buttons lean toward the pointer; cards light where you point
+  const magnets = reduce ? [] : Array.from(root.querySelectorAll<HTMLElement>('[data-magnet]'))
+  const offs = magnets.map((el) => {
+    const mv = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect()
+      const x = (e.clientX - r.left - r.width / 2) * 0.22
+      const y = (e.clientY - r.top - r.height / 2) * 0.32
+      gsap.to(el, { x, y, duration: 0.5, ease: 'power3.out' })
+    }
+    const out = () => gsap.to(el, { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1, 0.4)' })
+    el.addEventListener('pointermove', mv)
+    el.addEventListener('pointerleave', out)
+    return () => {
+      el.removeEventListener('pointermove', mv)
+      el.removeEventListener('pointerleave', out)
+    }
+  })
+  const light = (e: PointerEvent) => {
+    const card = (e.target as HTMLElement).closest<HTMLElement>('.hs-tool, .hs-offer, .hs-own')
+    if (!card) return
+    const r = card.getBoundingClientRect()
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`)
+    card.style.setProperty('--my', `${e.clientY - r.top}px`)
+  }
+  root.addEventListener('pointermove', light)
+
   return () => {
+    offs.forEach((f) => f())
+    root.removeEventListener('pointermove', light)
     ctx.revert()
     ScrollTrigger.getAll().forEach((t) => t.kill())
     gsap.ticker.remove(raf)

@@ -5,7 +5,7 @@
  */
 import gsap from 'gsap'
 
-export const WORLD = { w: 4000, h: 2800 }
+export const WORLD = { w: 4000, h: 3700 }
 
 type Cam = { x: number; y: number; s: number }
 const cam: Cam = { x: 0, y: 0, s: 1 }

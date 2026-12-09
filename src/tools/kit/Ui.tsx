@@ -9,7 +9,7 @@ export type ToolMeta = {
   id: string
   code: string
   name: string
-  pillar: 'Architecture' | 'AI' | 'Markets' | 'Growth'
+  pillar: 'Architecture' | 'AI' | 'Markets' | 'Growth' | 'Sales'
   /** the question a buyer asks that this tool answers */
   ask: string
   line: string
@@ -23,8 +23,11 @@ export function ToolFrame({
   exportData,
   inputs,
   children,
+  hash,
 }: {
   meta: ToolMeta
+  /** share link fragment; tools use tool-<id>, the flagship builds build-<id> */
+  hash?: string
   presets?: string[]
   onPreset?: (i: number) => void
   onReset?: () => void
@@ -45,7 +48,7 @@ export function ToolFrame({
   }
   const share = async () => {
     try {
-      await navigator.clipboard.writeText(`${location.origin}${location.pathname}#tool-${meta.id}`)
+      await navigator.clipboard.writeText(`${location.origin}${location.pathname}#${hash ?? `tool-${meta.id}`}`)
       setCopied(true)
       window.setTimeout(() => setCopied(false), 1400)
     } catch {

@@ -14,12 +14,20 @@ import { useToolRoute } from '@/shell/useToolRoute'
 import { contact, contactInfo, offers, offersNote, profile } from '@/content/profile'
 import { chain, disciplines, method, proof, voice, type DisciplineId } from '@/content/site'
 import { META, TOOL_COMPONENTS, TOOL_IDS, type ToolId } from '@/tools/registry'
+import { BUILD_COMPONENTS, BUILD_IDS, BUILDS, type BuildId } from '@/builds/registry'
+import { proofLines, useProof } from '@/builds/useProof'
+import { useBuildRoute } from '@/builds/useBuildRoute'
+import { fmtRate } from '@/builds/proof'
 import {
   APPS,
+  buildOf,
   close,
   focus,
+  isBuild,
   isTool,
   open,
+  openFrom,
+  origins,
   os,
   patch,
   titleOf,
@@ -36,7 +44,7 @@ import { flipScript } from './script'
 import './alien.css'
 
 const Organism = lazy(() => import('./Organism'))
-const DESK: AppId[] = ['signal', 'channels', 'apps', 'sequence', 'exchange', 'transmit', 'terminal']
+const DESK: AppId[] = ['signal', 'specimens', 'channels', 'apps', 'sequence', 'exchange', 'transmit', 'terminal']
 
 export default function AlienSite() {
   const wins = useStore(os, (s) => s.wins)
@@ -45,12 +53,16 @@ export default function AlienSite() {
   const [gl] = useState(canGL)
   const [low] = useState(() => tier() === 'low')
   const [tool, setTool] = useToolRoute()
+  const [build, setBuild] = useBuildRoute()
   const rootRef = useRef<HTMLDivElement>(null)
 
-  // a shared #tool- link opens that app as a window
+  // a shared #tool- or #build- link opens that app as a window
   useEffect(() => {
     if (tool) open(`tool:${tool}`)
   }, [tool])
+  useEffect(() => {
+    if (build) open(`build:${build}`)
+  }, [build])
 
   // Esc closes whatever is on top
   useEffect(() => {
@@ -60,11 +72,12 @@ export default function AlienSite() {
       if (t) {
         close(t.id)
         if (isTool(t.id) && toolOf(t.id) === tool) setTool(null)
+        if (isBuild(t.id) && buildOf(t.id) === build) setBuild(null)
       }
     }
     addEventListener('keydown', k)
     return () => removeEventListener('keydown', k)
-  }, [tool, setTool])
+  }, [tool, setTool, build, setBuild])
 
   // the OS forgets its windows when you leave it, as an OS would
   useEffect(() => () => os.set({ wins: [], booted: false }), [])
@@ -109,7 +122,11 @@ export default function AlienSite() {
         <ul>
           {DESK.map((id) => (
             <li key={id}>
-              <button className="as-icon" onClick={() => open(id)} aria-label={`${APPS[id].title}: ${APPS[id].hint}`}>
+              <button
+                className="as-icon"
+                onClick={(e) => openFrom(id, e.currentTarget)}
+                aria-label={`${APPS[id].title}: ${APPS[id].hint}`}
+              >
                 <span className="as-icon__g" aria-hidden="true">
                   {APPS[id].glyph}
                 </span>
@@ -131,6 +148,7 @@ export default function AlienSite() {
             onClose={() => {
               close(w.id)
               if (isTool(w.id) && toolOf(w.id) === tool) setTool(null)
+              if (isBuild(w.id) && buildOf(w.id) === build) setBuild(null)
             }}
           />
         ))}
@@ -138,6 +156,7 @@ export default function AlienSite() {
 
       <div className="as-scan" aria-hidden="true" />
       {!booted && <Boot />}
+      <FirstContact />
     </div>
   )
 }
@@ -233,6 +252,7 @@ function Bar() {
           </li>
         ))}
       </ul>
+      <Vitals />
       <span className="as-bar__obs" title="How warm this visit reads to the lead engine">
         observer · {stage.toLowerCase()}
       </span>
@@ -258,6 +278,31 @@ function Window({ w, top, raw, onClose }: { w: Win; top: boolean; raw: string | 
     const own = ref.current?.querySelector<HTMLElement>('[data-autofocus]')
     ;(own ?? titleRef.current)?.focus({ preventScroll: true })
   }, [])
+  // grow out of whatever summoned it: the icon, the card, the specimen
+  useEffect(() => {
+    const el = ref.current
+    const from = origins.get(w.id)
+    origins.delete(w.id)
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const to = el.getBoundingClientRect()
+    const kf = from
+      ? [
+          {
+            transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`,
+            opacity: 0.2,
+            filter: 'blur(6px) hue-rotate(80deg)',
+            clipPath: 'inset(0 round 40px)',
+          },
+          { transform: 'none', opacity: 1, filter: 'blur(0) hue-rotate(0deg)', clipPath: 'inset(0 round 14px)' },
+        ]
+      : [
+          { transform: 'scale(0.94) translateY(14px)', opacity: 0, filter: 'blur(4px)' },
+          { transform: 'none', opacity: 1, filter: 'blur(0)' },
+        ]
+    el.style.transformOrigin = 'top left'
+    const a = el.animate(kf, { duration: from ? 520 : 320, easing: 'cubic-bezier(.2,.9,.2,1)' })
+    a.onfinish = () => (el.style.transformOrigin = '')
+  }, [w.id])
 
   const drag = (e: RPE<HTMLElement>) => {
     const el = ref.current
@@ -289,11 +334,11 @@ function Window({ w, top, raw, onClose }: { w: Win; top: boolean; raw: string | 
   }
 
   const title = titleOf(w.id)
-  const glyph = isTool(w.id) ? META[toolOf(w.id)].code : APPS[w.id].glyph
+  const glyph = isTool(w.id) ? META[toolOf(w.id)].code : isBuild(w.id) ? BUILDS[buildOf(w.id)].code : APPS[w.id].glyph
   return (
     <section
       ref={ref}
-      className={`as-win ${top ? 'is-top' : ''} ${w.max ? 'is-max' : ''} ${isTool(w.id) ? 'is-tool' : ''}`}
+      className={`as-win ${top ? 'is-top' : ''} ${w.max ? 'is-max' : ''} ${isTool(w.id) || isBuild(w.id) ? 'is-tool' : ''}`}
       style={{
         left: w.x,
         top: w.y,
@@ -345,9 +390,12 @@ function pid(id: WinId) {
 
 function Body({ id }: { id: WinId }) {
   if (isTool(id)) return <ToolApp id={toolOf(id)} />
+  if (isBuild(id)) return <SpecimenApp id={buildOf(id)} />
   switch (id) {
     case 'signal':
       return <SignalApp />
+    case 'specimens':
+      return <SpecimensApp />
     case 'channels':
       return <ChannelsApp />
     case 'apps':
@@ -559,7 +607,7 @@ function AppsApp() {
       <ul className="as-apps__grid">
         {ids.map((t) => (
           <li key={t}>
-            <button onClick={() => open(`tool:${t}`)}>
+            <button onClick={(e) => openFrom(`tool:${t}`, e.currentTarget)}>
               <Sigil id={t} />
               <span className="as-apps__n">{META[t].name}</span>
               <span className="as-apps__a">{META[t].ask}</span>
@@ -572,7 +620,7 @@ function AppsApp() {
 }
 
 /** Every app gets a sigil drawn from its own name: same name, same mark, on every machine. */
-function Sigil({ id }: { id: ToolId }) {
+function Sigil({ id }: { id: string }) {
   let h = 2166136261
   for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
   const r = (k: number) => ((h >>> (k * 3)) & 7) / 7
@@ -779,5 +827,184 @@ function ToolApp({ id }: { id: ToolId }) {
         {createElement(TOOL_COMPONENTS[id])}
       </Suspense>
     </div>
+  )
+}
+
+/* ── vitals: what the specimens measured on this machine ─────────────── */
+function Vitals() {
+  const p = useProof()
+  return (
+    <button
+      className="as-vitals"
+      data-state={p.state}
+      onClick={(e) => openFrom('specimens', e.currentTarget)}
+      title="Measured on this device by the four builds. Open Specimens."
+    >
+      <i aria-hidden="true" />
+      {p.orders ? (
+        <>
+          {fmtRate(p.orders)} ord/s · {p.events ? `${fmtRate(p.events)} ev/s` : '…'} ·{' '}
+          {p.recall ? `${Math.round(p.recall * 100)}% recall` : '…'}
+        </>
+      ) : (
+        'measuring this machine…'
+      )}
+    </button>
+  )
+}
+
+/* ── specimens: the four builds, alive ────────────────────────────────── */
+const SPECIMEN_NOTE: Record<BuildId, string> = {
+  helm: 'Feeds on orders. Matches them oldest first, at the best price, and refuses anything past its limits.',
+  oracle: 'Reads everything on this site and answers questions about it, citing where it read each answer.',
+  relay: 'A colony of partitions. Kill one of its consumers and the others absorb the load without losing an event.',
+  closer: 'Turns five answers about a business into three priced options and a proposal. It hunts for revenue.',
+}
+
+function SpecimensApp() {
+  const p = useProof()
+  const lines = proofLines(p)
+  return (
+    <div className="as-spec">
+      <p className="as-spec__lede">
+        Four builds, kept alive on this machine. They are not screenshots of client work: they are the work, running in
+        your browser. Their vital signs were measured on your device a moment ago.
+      </p>
+      <ul className="as-spec__grid">
+        {BUILD_IDS.map((id) => {
+          const l = lines.find((x) => x.id === id)!
+          return (
+            <li key={id}>
+              <button onClick={(e) => openFrom(`build:${id}`, e.currentTarget)}>
+                <span className="as-spec__top">
+                  <Sigil id={`build-${id}`} />
+                  <span className="as-spec__vital">
+                    <b>{l.value}</b>
+                    <span>{l.unit}</span>
+                  </span>
+                </span>
+                <span className="as-spec__n">
+                  {BUILDS[id].code} · {BUILDS[id].name}
+                </span>
+                <span className="as-spec__d">{SPECIMEN_NOTE[id]}</span>
+                <span className="as-spec__go">wake it →</span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+function SpecimenApp({ id }: { id: BuildId }) {
+  const b = BUILDS[id]
+  return (
+    <div className="as-tool">
+      <div className="as-tool__h">
+        <p className="as-tool__ask">“{b.ask}”</p>
+        <button
+          className="as-btn"
+          onClick={() => transmit({ note: `Woke ${b.name}. I want one of these built for us.` })}
+        >
+          Grow one for us
+        </button>
+      </div>
+      <div className="as-anat">
+        <section>
+          <h3 className="as-k">Function</h3>
+          <p>{b.what}</p>
+          <h3 className="as-k">Why it exists</h3>
+          <p>{b.problem}</p>
+        </section>
+        <section>
+          <h3 className="as-k">Anatomy</h3>
+          <ol>
+            {b.architecture.map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+          </ol>
+        </section>
+        <section>
+          <h3 className="as-k">Adaptations</h3>
+          {b.decisions.map((d) => (
+            <p key={d.d}>
+              <b>{d.d}.</b> {d.why}
+            </p>
+          ))}
+          <p className="as-fine">tissue: {b.source}</p>
+        </section>
+      </div>
+      <Suspense fallback={<p className="as-k as-tool__load">waking {b.name}…</p>}>
+        {createElement(BUILD_COMPONENTS[id])}
+      </Suspense>
+    </div>
+  )
+}
+
+/* ── first contact: once per visit, after the boot ───────────────────── */
+const GLYPHS = '⟁⌬◇⌁≋◉⟿⊹⋔⌖⍜⎔⏃⏚⟟⟒'
+function FirstContact() {
+  const booted = useStore(os, (s) => s.booted)
+  const [state, setState] = useState<'wait' | 'on' | 'done'>(() => {
+    try {
+      return sessionStorage.getItem('as.contact') === '1' ? 'done' : 'wait'
+    } catch {
+      return 'done'
+    }
+  })
+  useEffect(() => {
+    if (!booted || state !== 'wait') return
+    const t = window.setTimeout(() => setState('on'), 500)
+    return () => clearTimeout(t)
+  }, [booted, state])
+  useEffect(() => {
+    if (state !== 'on') return
+    try {
+      sessionStorage.setItem('as.contact', '1')
+    } catch {
+      /* private mode */
+    }
+    const t = window.setTimeout(() => setState('done'), 6500)
+    return () => clearTimeout(t)
+  }, [state])
+  if (state !== 'on') return null
+  return (
+    <div className="as-contact" role="status" onClick={() => setState('done')}>
+      <p className="as-contact__h">
+        <Decode text="Hello, observer." />
+      </p>
+      <p className="as-contact__s">
+        <Decode text="Four specimens are alive on this machine. They measured it while you read this." delay={900} />
+      </p>
+      <button
+        className="as-btn"
+        onClick={(e) => {
+          e.stopPropagation()
+          setState('done')
+          openFrom('specimens', e.currentTarget)
+        }}
+      >
+        Show me the specimens
+      </button>
+    </div>
+  )
+}
+
+function Decode({ text, delay = 0 }: { text: string; delay?: number }) {
+  const [k, setK] = useState(-Math.round(delay / 30))
+  useEffect(() => {
+    const id = window.setInterval(() => setK((x) => (x > text.length + 8 ? x : x + 1)), 30)
+    return () => clearInterval(id)
+  }, [text])
+  const shown = text
+    .split('')
+    .map((c, i) => (i < k - 8 || c === ' ' ? c : i < k ? GLYPHS[(i * 7 + k) % GLYPHS.length] : ''))
+    .join('')
+  return (
+    <>
+      <span aria-hidden="true">{shown}</span>
+      <span className="sr-only">{text}</span>
+    </>
   )
 }

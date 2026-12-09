@@ -48,6 +48,10 @@ export const DEMO_DOMAIN: Record<string, 'arch' | 'growth' | 'sales'> = {
   experiment: 'growth',
   pipeline: 'sales',
   offer: 'sales',
+  'build-helm': 'arch',
+  'build-oracle': 'arch',
+  'build-relay': 'arch',
+  'build-closer': 'sales',
 }
 
 const FLAG_POINTS: Record<string, number> = {

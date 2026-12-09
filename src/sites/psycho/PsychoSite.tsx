@@ -4,7 +4,7 @@
  * Not a page: a wall. He pinned his whole record to it, strung it together in red,
  * and left room for one more subject. You. Drag to look around; pinch or ctrl+scroll to lean in.
  */
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import './psycho.css'
 import { contactInfo, offers, offersNote, profile } from '@/content/profile'
 import { chain, disciplines, method, voice } from '@/content/site'
@@ -13,6 +13,11 @@ import { useToolRoute } from '@/shell/useToolRoute'
 import { fitScale, flyTo, mountBoard, stringPath, swayStrings, WORLD, zoomBy, type Pin } from './board'
 import { Profile } from './Profile'
 import { Interrogation } from './Interrogation'
+import { SceneCard, SceneFile } from './Scenes'
+import { Intro, useLamp, wantsTour, type TourStep } from './Theatre'
+import { BUILD_IDS } from '@/builds/registry'
+import { proofLines, useProof } from '@/builds/useProof'
+import { useBuildRoute } from '@/builds/useBuildRoute'
 
 type Item = { id: string; x: number; y: number; w: number; r: number; label: string }
 
@@ -52,7 +57,61 @@ const L: Record<string, Item> = {
   deal: { id: 'deal', x: 1350, y: 1640, w: 1100, r: 0, label: 'The deal' },
   method: { id: 'method', x: 1240, y: 2330, w: 1180, r: 0, label: 'Procedure' },
   confess: { id: 'confess', x: 2850, y: 1080, w: 330, r: -3, label: 'Interrogation room' },
+  helm: { id: 'helm', x: 170, y: 2960, w: 820, r: -1.5, label: 'Scene 01: Helm' },
+  oracle: { id: 'oracle', x: 1110, y: 3000, w: 820, r: 1, label: 'Scene 02: Oracle' },
+  relay: { id: 'relay', x: 2060, y: 2950, w: 820, r: -0.8, label: 'Scene 03: Relay' },
+  closer: { id: 'closer', x: 3010, y: 2990, w: 820, r: 1.6, label: 'Scene 04: Closer' },
 }
+
+/** What he wrote in invisible ink. Only the UV torch shows it. */
+const INK = [
+  { x: 980, y: 1240, r: -6, t: 'every number on this wall is measured. on your machine. right now.' },
+  { x: 2440, y: 1300, r: 4, t: 'he priced the work before you asked. look at the deal.' },
+  { x: 560, y: 2060, r: -3, t: 'scene 04 is the sales process. he built that too.' },
+  { x: 3200, y: 2600, r: 5, t: 'saadbhl.n1@gmail.com. he answers within a day.' },
+  { x: 1560, y: 1140, r: 2, t: 'follow the red string from his photo. it ends at you.' },
+  { x: 2500, y: 2720, r: -4, t: 'kill a consumer in scene 03. watch nothing get lost.' },
+  { x: 240, y: 700, r: 6, t: 'not a template. there is no template for this.' },
+  { x: 3500, y: 760, r: -5, t: '+212 712 355 597. whatsapp works.' },
+]
+
+const TOUR: TourStep[] = [
+  {
+    say: 'Case 0001. The subject builds systems. Then he makes them sell.',
+    x: 1910,
+    y: 340,
+    s: () => Math.min(fitScale(), innerWidth / 960),
+    hold: 3600,
+  },
+  {
+    say: 'Four files, one per discipline. Most people keep one. He keeps all four.',
+    x: 2000,
+    y: 1250,
+    s: () => fitScale() * 0.42,
+    hold: 3800,
+  },
+  {
+    say: 'Four scenes. The work itself, taped off. Still running.',
+    x: 2000,
+    y: 3240,
+    s: () => fitScale() * 0.58,
+    hold: 3800,
+  },
+  {
+    say: 'The deal. Priced in public. He has nothing to hide about money.',
+    x: 1900,
+    y: 1880,
+    s: () => fitScale() * 0.8,
+    hold: 3600,
+  },
+  {
+    say: 'And subject #2 has just walked in. That is you.',
+    x: 2525,
+    y: 960,
+    s: () => Math.min(fitScale(), innerWidth / 480),
+    hold: 3400,
+  },
+]
 
 const LINKS: [string, string][] = [
   ['subject', 'title'],
@@ -75,6 +134,12 @@ const LINKS: [string, string][] = [
   ['growth', 'offer'],
   ['you', 'confess'],
   ['deal', 'method'],
+  ['markets', 'helm'],
+  ['ai', 'oracle'],
+  ['arch', 'relay'],
+  ['growth', 'closer'],
+  ['method', 'oracle'],
+  ['method', 'relay'],
 ]
 
 const pin = (id: string): Pin => ({ x: L[id].x + L[id].w / 2, y: L[id].y + 14 })
@@ -95,6 +160,20 @@ export default function PsychoSite() {
   const [index, setIndex] = useState(false)
   const [hot, setHot] = useState<string | null>(null)
   const [zoom, setZoom] = useState(1)
+  const [scene, setScene] = useBuildRoute()
+  const [uv, setUv] = useState(false)
+  const [tour, setTour] = useState(wantsTour)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const p = useProof()
+  const lines = proofLines(p)
+  useLamp(rootRef, uv)
+  const endTour = useCallback(() => {
+    try {
+      sessionStorage.setItem('ps-tour', '1')
+    } catch {}
+    setTour(false)
+    flyTo(pin('subject').x + 140, pin('subject').y + 110, fitScale(), 1.6)
+  }, [])
 
   useEffect(() => {
     const v = viewRef.current
@@ -103,7 +182,9 @@ export default function PsychoSite() {
     const off = mountBoard(v, w, (c) => setZoom((z) => (Math.abs(z - c.s) > 0.02 ? c.s : z)))
     // the lights come on: start far away, then lean in on the subject
     flyTo(WORLD.w / 2, WORLD.h / 2, 0.14, 0)
-    const t = window.setTimeout(() => flyTo(pin('subject').x + 140, pin('subject').y + 110, fitScale(), 2.2), 650)
+    const t = wantsTour()
+      ? 0
+      : window.setTimeout(() => flyTo(pin('subject').x + 140, pin('subject').y + 110, fitScale(), 2.2), 650)
     const sway = svgRef.current ? swayStrings(svgRef.current, STRINGS) : () => {}
     return () => {
       off()
@@ -129,7 +210,7 @@ export default function PsychoSite() {
   })
 
   return (
-    <div className="ps">
+    <div className={`ps ${uv ? 'is-uv' : ''}`} ref={rootRef}>
       <header className="ps-bar">
         <div className="ps-bar__case">
           <b>Case 0001</b>
@@ -138,6 +219,9 @@ export default function PsychoSite() {
         <div className="ps-bar__act">
           <button onClick={() => setIndex((x) => !x)} aria-expanded={index}>
             Index
+          </button>
+          <button className={`ps-bar__uv ${uv ? 'is-on' : ''}`} onClick={() => setUv((x) => !x)} aria-pressed={uv}>
+            UV torch
           </button>
           <button onClick={() => zoomBy(1 / 1.25)} aria-label="Lean back">
             −
@@ -178,6 +262,8 @@ export default function PsychoSite() {
                 key={i}
                 data-s=""
                 d={stringPath(s.a, s.b, 0, i * 1.7)}
+                pathLength={1}
+                style={{ ['--i' as string]: i }}
                 className={hot && s.ids.includes(hot) ? 'is-hot' : ''}
               />
             ))}
@@ -314,6 +400,37 @@ export default function PsychoSite() {
             ))}
           </section>
 
+          {/* the scenes: the work itself, taped off */}
+          <div className="ps-tape ps-tape--wall" style={{ left: 60, top: 2850, width: 3880 }} aria-hidden="true">
+            <span>{'Crime scene · do not cross · '.repeat(14)}</span>
+          </div>
+          <p className="ps-type ps-scenes__h" style={{ left: 170, top: 2895 }}>
+            Scenes 01–04 · the work itself, still running · measured on your machine
+          </p>
+          {BUILD_IDS.map((id, i) => (
+            <SceneCard
+              key={id}
+              id={id}
+              n={i + 1}
+              line={lines.find((l) => l.id === id)!}
+              style={pos(id)}
+              open={() => setScene(id)}
+              hover={near(id)}
+            />
+          ))}
+
+          {/* invisible ink */}
+          {INK.map((k) => (
+            <p
+              key={k.t}
+              className="ps-ink"
+              aria-hidden={!uv}
+              style={{ left: k.x, top: k.y, ['--r' as string]: `${k.r}deg` }}
+            >
+              {k.t}
+            </p>
+          ))}
+
           {/* the door */}
           <button className="ps-card ps-door" style={pos('confess')} onClick={() => setRoom(true)} {...near('confess')}>
             <span className="ps-type ps-door__k">Room B · Interviews</span>
@@ -329,7 +446,10 @@ export default function PsychoSite() {
         <i className="ps-fx__vignette" />
         <i className="ps-fx__lamp" />
       </div>
+      <i className="ps-fx__uv" aria-hidden="true" />
       <Cctv />
+      {tour && <Intro steps={TOUR} onDone={endTour} />}
+      <SceneFile id={scene} onClose={() => setScene(null)} onTalk={() => setRoom(true)} />
 
       <ExhibitFile id={tool} onClose={() => setTool(null)} onTalk={() => setRoom(true)} />
       <Interrogation open={room} onClose={() => setRoom(false)} />

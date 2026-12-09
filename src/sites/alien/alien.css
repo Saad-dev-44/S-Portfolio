@@ -1427,3 +1427,228 @@
     transition: none !important;
   }
 }
+
+/* ── upgrade: vitals in the bar ──────────────────────────────────────────── */
+.as-vitals {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: rgba(61, 255, 208, 0.05);
+  color: var(--mint);
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.as-vitals:hover {
+  border-color: var(--mint);
+  box-shadow: 0 0 18px -6px var(--mint);
+}
+.as-vitals i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 8px var(--mint);
+  animation: asVital 1.1s ease-in-out infinite;
+}
+.as-vitals[data-state='done'] i {
+  animation-duration: 2.4s;
+}
+@keyframes asVital {
+  50% {
+    opacity: 0.25;
+    transform: scale(0.6);
+  }
+}
+
+/* ── specimens ───────────────────────────────────────────────────────────── */
+.as-spec__lede {
+  margin: 0 0 14px;
+  color: var(--fg-2);
+  font-size: 13px;
+  line-height: 1.7;
+  max-width: 70ch;
+}
+.as-spec__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.as-spec__grid button {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(143, 124, 255, 0.12), transparent 60%), rgba(61, 255, 208, 0.03);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition:
+    border-color 0.3s,
+    transform 0.4s var(--ease-out);
+}
+.as-spec__grid button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent, rgba(61, 255, 208, 0.1) 50%, transparent);
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+.as-spec__grid button:hover {
+  border-color: var(--mint);
+  transform: translateY(-2px);
+}
+.as-spec__grid button:hover::after {
+  animation: asSpecScan 1.2s var(--ease-out);
+}
+@keyframes asSpecScan {
+  to {
+    transform: translateY(100%);
+  }
+}
+.as-spec__grid button:hover .as-sigil {
+  transform: rotate(60deg);
+  filter: drop-shadow(0 0 6px var(--mint));
+}
+.as-spec__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.as-spec__top .as-sigil {
+  width: 54px;
+  height: 54px;
+}
+.as-spec__vital {
+  display: grid;
+  justify-items: end;
+}
+.as-spec__vital b {
+  font-family: var(--f-sans);
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1;
+  color: var(--mint);
+  text-shadow: 0 0 18px rgba(61, 255, 208, 0.5);
+}
+.as-spec__vital span {
+  font-size: 10.5px;
+  color: var(--fg-3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.as-spec__n {
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+.as-spec__d {
+  color: var(--fg-2);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.as-spec__go {
+  margin-top: auto;
+  color: var(--mint);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* a specimen's anatomy, above the living build */
+.as-anat {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(61, 255, 208, 0.03);
+}
+.as-anat h3 {
+  margin: 0 0 6px;
+}
+.as-anat h3:not(:first-child) {
+  margin-top: 14px;
+}
+.as-anat p,
+.as-anat li {
+  margin: 0 0 8px;
+  color: var(--fg-2);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.as-anat b {
+  color: var(--fg);
+  font-weight: 500;
+}
+.as-anat ol {
+  margin: 0;
+  padding-left: 18px;
+}
+@media (max-width: 860px) {
+  .as-anat,
+  .as-spec__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── first contact ───────────────────────────────────────────────────────── */
+.as-contact {
+  position: absolute;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  background: radial-gradient(60% 50% at 50% 50%, rgba(1, 3, 7, 0.55), rgba(1, 3, 7, 0.92));
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: asContactIn 0.8s ease-out both;
+}
+@keyframes asContactIn {
+  from {
+    opacity: 0;
+  }
+}
+.as-contact__h {
+  margin: 0;
+  font-family: var(--f-sans);
+  font-weight: 300;
+  font-size: clamp(40px, 7vw, 96px);
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  text-shadow: 0 0 40px rgba(61, 255, 208, 0.45);
+  min-height: 1.1em;
+}
+.as-contact__s {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--fg-2);
+  font-size: 14px;
+  line-height: 1.7;
+  min-height: 3.4em;
+}
+.as-contact .as-btn {
+  animation: asContactIn 0.6s 1.6s ease-out both;
+}

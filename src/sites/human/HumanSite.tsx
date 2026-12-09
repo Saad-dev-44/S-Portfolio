@@ -7,7 +7,9 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import './human.css'
 import { contactInfo, offers, offersNote, profile, contact } from '@/content/profile'
-import { chain, disciplines, method, proof, voice, type DisciplineId } from '@/content/site'
+import { chain, disciplines, method, voice, type DisciplineId } from '@/content/site'
+import { proofLines, useProof } from '@/builds/useProof'
+import Builds from './Builds'
 import { META, TOOL_COMPONENTS, TOOLS, type ToolId } from '@/tools/registry'
 import { useToolRoute } from '@/shell/useToolRoute'
 import { briefLinks, emptyBrief, type Brief } from '@/shell/brief'
@@ -20,6 +22,7 @@ const Unit = TOOL_COMPONENTS.unit
 const v = voice.human
 
 const NAV = [
+  { id: 'builds', label: 'Proof' },
   { id: 'practice', label: 'Practice' },
   { id: 'instruments', label: 'Instruments' },
   { id: 'method', label: 'Method' },
@@ -33,8 +36,20 @@ export default function HumanSite() {
   const [gl] = useState(canGL)
   const [low] = useState(() => tier() === 'low')
   const [focus, setFocus] = useState<number | null>(null)
+  const p = useProof()
 
   useEffect(() => (root.current ? startMotion(root.current) : undefined), [])
+  // the nav follows the room: dark over the builds
+  useEffect(() => {
+    const el = root.current
+    const zone = document.getElementById('builds')
+    if (!el || !zone) return
+    const io = new IntersectionObserver(([e]) => el.classList.toggle('is-dark-zone', e.isIntersecting), {
+      rootMargin: '-60px 0px -90% 0px',
+    })
+    io.observe(zone)
+    return () => io.disconnect()
+  }, [])
   useEffect(() => {
     if (tool) scroller.stop()
     else scroller.start()
@@ -79,10 +94,10 @@ export default function HumanSite() {
               {v.sub}
             </p>
             <div className="hs-hero__cta" data-hero-fade>
-              <a className="hs-btn hs-btn--ink" href="#instruments" onClick={(e) => go(e, 'instruments')}>
-                Use the instruments
+              <a className="hs-btn hs-btn--ink" href="#builds" onClick={(e) => go(e, 'builds')} data-magnet>
+                Run the work <span aria-hidden="true">↓</span>
               </a>
-              <a className="hs-btn hs-btn--line" href="#engagements" onClick={(e) => go(e, 'engagements')}>
+              <a className="hs-btn hs-btn--line" href="#engagements" onClick={(e) => go(e, 'engagements')} data-magnet>
                 Engagements from {offers[0].price}
               </a>
             </div>
@@ -104,14 +119,21 @@ export default function HumanSite() {
               ))}
             </ul>
           </div>
-          <dl className="hs-proof" data-stagger>
-            {proof.map((p) => (
-              <div key={p.l}>
-                <dt data-count={p.v}>{p.v}</dt>
-                <dd>{p.l}</dd>
-              </div>
+          <div className="hs-proof" data-state={p.state}>
+            <p className="hs-proof__cap">
+              <i className="hs-live" aria-hidden="true" />
+              {p.state === 'done'
+                ? 'Measured on your device, just now. Nothing here is typed in.'
+                : 'Measuring on your device…'}
+            </p>
+            {proofLines(p).map((l) => (
+              <a key={l.id} href={`#case-${l.id}`} onClick={(e) => go(e, `case-${l.id}`)}>
+                <b>{l.value}</b>
+                <span>{l.unit}</span>
+                <small>{l.note}</small>
+              </a>
             ))}
-          </dl>
+          </div>
         </section>
 
         {/* ── statement ─────────────────────────────────────────── */}
@@ -122,6 +144,8 @@ export default function HumanSite() {
             demand that pays for all of it.
           </p>
         </section>
+
+        <Builds p={p} />
 
         {/* ── practice ──────────────────────────────────────────── */}
         <section className="hs-sec" id="practice">
@@ -291,6 +315,13 @@ export default function HumanSite() {
               </article>
             ))}
           </div>
+          <a className="hs-own" href="#case-closer" onClick={(e) => go(e, 'case-closer')} data-rise>
+            <span className="hs-eyebrow">Or price it yourself</span>
+            <b>
+              Answer five questions in Closer and get three priced options, their return and a proposal you can print.
+            </b>
+            <span aria-hidden="true">→</span>
+          </a>
           <p className="hs-guarantee" data-rise>
             <span aria-hidden="true">✓</span> {offersNote.guarantee} <small>{offersNote.fine}</small>
           </p>

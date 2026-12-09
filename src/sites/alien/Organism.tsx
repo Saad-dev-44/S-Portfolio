@@ -7,7 +7,17 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { AdditiveBlending, BufferAttribute, BufferGeometry, ShaderMaterial, type Points } from 'three'
-import { os } from './os'
+import { isBuild, isTool, os, topWin, type WinId } from './os'
+
+/** Each app asks the organism for a shape. */
+function shapeFor(id: WinId | undefined): number {
+  if (!id) return 0
+  if (isBuild(id) || id === 'specimens') return 4
+  if (isTool(id) || id === 'apps') return 1
+  if (id === 'sequence') return 2
+  if (id === 'exchange' || id === 'channels') return 3
+  return 0
+}
 
 const NOISE = /* glsl */ `
 vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
@@ -36,30 +46,66 @@ float snoise(vec3 v){
 
 const VERT = /* glsl */ `
 uniform float uTime; uniform float uPulse; uniform float uPx; uniform vec2 uPointer;
+uniform float uForm; uniform float uShape; uniform float uPrev; uniform float uMorph;
 attribute float aSeed;
 varying float vA; varying vec3 vC;
 ${NOISE}
 mat3 rotY(float a){float c=cos(a),s=sin(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}
 mat3 rotX(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);}
+/* the shapes it can hold: 0 organism, 1 torus, 2 double helix, 3 galaxy, 4 lattice */
+vec3 shapeOf(float k, vec3 n, float t, float field, float fine, float beat){
+  if (k < .5) {
+    float r = 1. + field*.26 + fine*.05 + beat*.05;
+    if (aSeed < .14) r = .34 + beat*.08 + fine*.04;
+    if (aSeed > .9) { float q = fract(t*.11 + aSeed*13.); r += q*q*(1.6 + uPulse) * smoothstep(.0,.4,field+.3); }
+    return n*r;
+  }
+  if (k < 1.5) {
+    float u = atan(n.z, n.x);
+    float v = asin(clamp(n.y, -1., 1.))*2. + t*.5;
+    float R = .98 + field*.07; float r = .32 + fine*.04 + beat*.03;
+    return vec3((R + r*cos(v))*cos(u), r*sin(v), (R + r*cos(v))*sin(u));
+  }
+  if (k < 2.5) {
+    float h = n.y; float a = h*6.5 + t*.7 + (aSeed > .5 ? 3.14159 : 0.);
+    float rr = .52 + fine*.04;
+    if (aSeed > .46 && aSeed < .54) { float m = fract(aSeed*97.)*2. - 1.; return vec3(cos(a)*rr*m, h*1.45, sin(a)*rr*m); }
+    return vec3(cos(a)*rr, h*1.45, sin(a)*rr) + n*.035;
+  }
+  if (k < 3.5) {
+    float rad = pow(fract(aSeed*7.31), .55)*1.55;
+    float arm = floor(fract(aSeed*3.7)*3.);
+    float a = arm*2.0944 + rad*2.7 + t*.16;
+    if (aSeed < .14) return n*(.22 + beat*.05);
+    return vec3(cos(a)*rad, fine*.07, sin(a)*rad) + n*.07*(1.6 - rad);
+  }
+  vec3 c = n / max(max(abs(n.x), abs(n.y)), abs(n.z));
+  return c*(.74 + beat*.03) + n*fine*.025;
+}
+
 void main(){
   vec3 n = normalize(position);
   float t = uTime;
   float beat = pow(sin(t*1.3)*.5+.5, 10.);
   float field = snoise(n*1.6 + vec3(0., t*.18, t*.11));
   float fine = snoise(n*5. + t*.35);
-  float r = 1. + field*.26 + fine*.05 + beat*.05 + uPulse*.22*sin(aSeed*40. + t*6.);
-  // the nucleus: a dense core that beats
-  if (aSeed < .14) r = .34 + beat*.08 + fine*.04;
-  // filaments: a few points stream out along the field and fall back
-  if (aSeed > .9) { float k = fract(t*.11 + aSeed*13.); r += k*k*(1.6 + uPulse) * smoothstep(.0,.4,field+.3); }
-  vec3 p = n*r;
+  vec3 a = shapeOf(uPrev, n, t, field, fine, beat);
+  vec3 b = shapeOf(uShape, n, t, field, fine, beat);
+  float m = smoothstep(0., 1., clamp(uMorph*1.5 - aSeed*.5, 0., 1.));
+  vec3 p = mix(a, b, m);
+  p += n * uPulse * .22 * sin(aSeed*40. + t*6.);
+  // first contact: it gathers itself out of scattered dust
+  vec3 drift = vec3(sin(aSeed*91.7), cos(aSeed*53.3), sin(aSeed*17.9 + 1.));
+  vec3 scatter = normalize(n + drift) * (2.4 + fract(aSeed*13.1)*5.) + drift*sin(t*.3 + aSeed*9.)*.3;
+  float f = smoothstep(0., 1., clamp(uForm*1.7 - fract(aSeed*7.7)*.7, 0., 1.));
+  p = mix(scatter, p, f);
   p = rotY(t*.07 + uPointer.x*.6) * rotX(.25 - uPointer.y*.4) * p;
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
   float size = aSeed < .14 ? 2.6 : (aSeed > .9 ? 1.6 : 1.1 + aSeed*1.3);
   gl_PointSize = size * uPx * (11. / -mv.z);
   float face = dot(normalize(p), vec3(0.,0.,1.))*.5+.5;
-  vA = (aSeed < .14 ? 1. : .35 + face*.75) * (1. + uPulse*.8);
+  vA = (aSeed < .14 ? 1. : .35 + face*.75) * (1. + uPulse*.8) * (.25 + .75*f);
   vec3 mint = vec3(.24,1.,.82); vec3 violet = vec3(.56,.49,1.); vec3 hot = vec3(1.,.42,.86);
   vC = mix(mint, violet, smoothstep(-.4,.6,field));
   vC = mix(vC, hot, (aSeed > .9 ? .5 : 0.) + beat*(aSeed < .14 ? .6 : 0.));
@@ -110,6 +156,10 @@ function Swarm({ count }: { count: number }) {
         uPulse: { value: 0 },
         uPx: { value: 1 },
         uPointer: { value: [0, 0] },
+        uForm: { value: 0 },
+        uShape: { value: 0 },
+        uPrev: { value: 0 },
+        uMorph: { value: 1 },
       },
     })
     return { geo, mat }
@@ -126,6 +176,15 @@ function Swarm({ count }: { count: number }) {
     if (!m) return
     const u = m.uniforms
     u.uTime.value = s.clock.elapsedTime
+    const st = os.get()
+    if (st.booted) u.uForm.value = Math.min(1, u.uForm.value + dt / 2.6)
+    const want = shapeFor(topWin()?.id)
+    if (want !== u.uShape.value) {
+      u.uPrev.value = u.uMorph.value > 0.5 ? u.uShape.value : u.uPrev.value
+      u.uShape.value = want
+      u.uMorph.value = 0
+    }
+    u.uMorph.value = Math.min(1, u.uMorph.value + dt / 1.6)
     u.uPulse.value = pulse.current * pulse.current
     u.uPx.value = s.viewport.dpr
     const pt = u.uPointer.value as number[]

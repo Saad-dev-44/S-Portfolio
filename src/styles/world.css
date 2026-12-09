@@ -1,0 +1,286 @@
+/* ── THE PALACE ─────────────────────────────────────────────────────────────
+ * html.has-world: a fixed 3D hall behind the page. The sheet goes transparent,
+ * a scrim keeps the copy legible, instruments float as lit panels.
+ */
+.world {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.world canvas {
+  display: block;
+}
+.world-scrim {
+  --veil: 0;
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(6, 6, 7, 0.84) 0%,
+      rgba(6, 6, 7, 0.66) 34%,
+      rgba(6, 6, 7, 0.22) 62%,
+      rgba(6, 6, 7, 0) 80%
+    ),
+    linear-gradient(180deg, rgba(6, 6, 7, 0.55) 0, rgba(6, 6, 7, 0) 120px), rgba(6, 6, 7, var(--veil));
+}
+@media (max-width: 899px) {
+  .world-scrim {
+    background:
+      linear-gradient(180deg, rgba(6, 6, 7, 0.7) 0, rgba(6, 6, 7, 0.58) 50%, rgba(6, 6, 7, 0.78) 100%),
+      rgba(6, 6, 7, var(--veil));
+  }
+}
+
+html.has-world,
+html.has-world body {
+  background: #060607;
+}
+html.has-world main,
+html.has-world .footer,
+html.has-world .frieze {
+  position: relative;
+  z-index: 1;
+}
+html.has-world .section,
+html.has-world .dark,
+html.has-world .hero,
+html.has-world .footer {
+  background: transparent;
+}
+html.has-world .section {
+  border-top-color: transparent;
+}
+/* friezes become thresholds between rooms: thinner, translucent */
+html.has-world .frieze {
+  opacity: 0.55;
+}
+
+/* hero: the panel stands in the palace; the right column is a window onto it */
+.hero__wall--world {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(480px, 74vh, 760px);
+}
+.hero__gate .wctl {
+  border: 1px solid var(--line-2);
+  background: rgba(9, 9, 10, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+@media (max-width: 1100px) {
+  .hero__wall--world {
+    min-height: 62vh;
+  }
+}
+
+/* ── narrator ─────────────────────────────────────────────────────────── */
+.narr {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(18px, 4vh, 40px);
+  z-index: 58;
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  max-width: min(720px, calc(100vw - 40px));
+  padding: 11px 18px 12px;
+  transform: translate(-50%, 8px);
+  border-left: 2px solid var(--accent);
+  background: rgba(6, 6, 7, 0.78);
+  font-family: var(--serif);
+  font-size: clamp(0.98rem, 1.5vw, 1.18rem);
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--fg);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.6s var(--ease),
+    transform 0.6s var(--ease);
+}
+.narr.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.narr__who {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+}
+.narr__text::after {
+  content: '▍';
+  margin-left: 2px;
+  font-style: normal;
+  color: var(--accent);
+  animation: narrBlink 1s steps(2, jump-none) infinite;
+}
+@media (max-width: 899px) {
+  .narr {
+    left: 12px;
+    right: 12px;
+    bottom: 64px;
+    max-width: none;
+    padding: 9px 12px 10px;
+    font-size: 0.95rem;
+    transform: translateY(8px);
+    background: rgba(6, 6, 7, 0.9);
+  }
+  .narr.is-on {
+    transform: none;
+  }
+}
+@keyframes narrBlink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ── the plan: a narrow strip in the page margin; rooms appear on hover ── */
+.plan {
+  position: fixed;
+  right: 10px;
+  top: 50%;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 34px;
+  transform: translateY(-50%);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.plan__k {
+  margin-bottom: 10px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}
+.plan__body {
+  position: relative;
+}
+.plan svg {
+  display: block;
+  overflow: visible;
+}
+.plan__wall {
+  stroke: var(--line-3);
+  stroke-width: 1;
+}
+.plan__gate {
+  stroke: var(--gold);
+  stroke-width: 1.4;
+}
+.plan__portal line {
+  stroke: var(--line-3);
+  stroke-width: 1.2;
+}
+.plan__vit {
+  fill: var(--gold);
+  opacity: 0.8;
+}
+.plan__table {
+  fill: none;
+  stroke: var(--fg-2);
+  stroke-width: 0.8;
+}
+.plan__me {
+  fill: var(--accent);
+  filter: drop-shadow(0 0 4px rgba(var(--accent-rgb), 0.9));
+}
+.plan__cone {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 0.8;
+  opacity: 0.7;
+}
+.plan__rooms {
+  position: absolute;
+  right: 40px;
+  top: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(6px);
+  transition:
+    opacity 0.25s var(--ease),
+    transform 0.25s var(--ease),
+    visibility 0.25s;
+}
+.plan:hover .plan__rooms,
+.plan:focus-within .plan__rooms {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.plan__rooms li {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.plan__rooms button {
+  padding: 2px 6px;
+  background: rgba(6, 6, 7, 0.85);
+}
+.plan__rooms button,
+.plan__tg button {
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.plan__rooms button:hover,
+.plan__tg button:hover,
+.plan__tg button[aria-pressed='true'] {
+  color: var(--fg);
+}
+.plan__tg {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+.plan__tg button {
+  padding: 4px 0;
+  background: none;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+@media (max-width: 899px) {
+  .plan {
+    top: auto;
+    bottom: 12px;
+    right: 10px;
+    width: auto;
+    transform: none;
+  }
+  .plan__k,
+  .plan__body {
+    display: none;
+  }
+  .plan__tg {
+    flex-direction: row;
+    margin: 0;
+    padding: 4px 8px;
+    background: rgba(6, 6, 7, 0.7);
+    border: 1px solid var(--line-2);
+  }
+  .plan__tg button {
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+}

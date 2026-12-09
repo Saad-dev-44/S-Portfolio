@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { ui } from './lib/store'
 import { startLeadEngine, track } from './lib/leads'
 import { scrollToId } from './lib/scroll'
@@ -26,6 +26,8 @@ import { Frieze } from './zellige/ornament'
 import { Medals } from './components/Medals'
 import { Observer } from './components/Observer'
 import { startAchievements, unlock } from './lib/achievements'
+import { WorldRoot } from './world/Root'
+import { worldOn } from './world/state'
 
 /** Which section is under the reading line → nav label + lead tracking. */
 function useSectionTracking() {
@@ -156,6 +158,7 @@ function useKeys() {
 }
 
 export default function App() {
+  const [palace] = useState(worldOn)
   useEffect(() => startLeadEngine(), [])
   useEffect(() => startAchievements(), [])
   useEffect(() => {
@@ -171,7 +174,8 @@ export default function App() {
   return (
     <>
       <Boot />
-      <GridLines />
+      <WorldRoot enabled={palace} />
+      {!palace && <GridLines />}
       <Nav />
       <main id="main">
         <Hero />

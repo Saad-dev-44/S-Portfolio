@@ -6,6 +6,8 @@ import { setPersona, usePersona, personaStore } from '../lib/persona'
 import { useStore } from '../lib/store'
 import { Rich } from '../components/Rich'
 import { toast } from '../components/toast'
+import { worldOn } from '../world/state'
+import { HeroControls } from '../world/HeroControls'
 
 const ZelligeAssembly = lazy(() => import('../zellige/Assembly'))
 
@@ -43,6 +45,7 @@ function Dimension({ target }: { target: RefObject<HTMLElement | null> }) {
 export function Hero() {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const [gl] = useState(hasWebGL)
+  const [palace] = useState(worldOn)
   const p = usePersona()
   const changedAt = useStore(personaStore, (s) => s.changedAt)
   const pick = (id: (typeof personas)[number]['id']) => {
@@ -143,9 +146,13 @@ export function Hero() {
             title="Un-copyable identity"
             note="A template can’t produce this: it’s computed from a 1925 geometric method, lit in a custom shader, and rooted in where I’m from. Memorable beats ‘clean’."
             place="it"
-            className="hero__wall"
+            className={`hero__wall ${palace ? 'hero__wall--world' : ''}`}
           >
-            {gl ? (
+            {palace ? (
+              <div className="hero__gate">
+                <HeroControls />
+              </div>
+            ) : gl ? (
               <Suspense fallback={<div className="asm asm--loading" aria-hidden="true" />}>
                 <ZelligeAssembly />
               </Suspense>

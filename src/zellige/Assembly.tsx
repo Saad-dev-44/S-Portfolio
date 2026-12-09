@@ -11,26 +11,11 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Canvas, useFrame, useThree, type RootState } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
-import { archPolygon, buildSolid, offsetConvex, type Arch, type SolidStats } from './solid'
-import { TILINGS, type Palette } from './geometry'
+import type { SolidStats } from './solid'
+import { TILINGS } from './geometry'
+import { ARCH, FRAME_W, GAP, MID_Y, makeFrameParts, makePanelGeometry, makeSolid, makeTileMaterial } from './panel3d'
 import { num } from '../lib/format'
 import { unlock } from '../lib/achievements'
-
-const NIGHT: Palette = {
-  id: 'night',
-  name: 'Nuit',
-  ground: '#0e0e10',
-  c1: '#8f2116',
-  c2: '#ddd5c4',
-  c3: '#b8913f',
-  strip: '#050506',
-  grout: '#1d1b18',
-}
-
-const ARCH: Arch = { hw: 4.6, spring: 4.4, rise: 5.9, y0: -6.2 }
-const GAP = 4.4 // layer separation in the exploded view
-const FRAME_W = 0.95
-const MID_Y = (ARCH.y0 + ARCH.spring + ARCH.rise) / 2
 
 export type AssemblyMode = 'assembled' | 'exploded'
 
@@ -58,76 +43,21 @@ const LAYER_Z = [4, 3, 2, 1, 0]
 /* ── tiles ────────────────────────────────────────────────────────────────── */
 
 function useTiles(S: RefObject<Shared>, onStats: (s: SolidStats) => void) {
-  const solid = useMemo(() => buildSolid({ tiling: '488', palette: NIGHT, arch: ARCH }), [])
+  const solid = useMemo(() => makeSolid(), [])
   useEffect(() => onStats(solid.stats), [solid, onStats])
-
-  const geo = useMemo(() => {
-    const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.BufferAttribute(solid.position, 3))
-    g.setAttribute('normal', new THREE.BufferAttribute(solid.normal, 3))
-    g.setAttribute('color', new THREE.BufferAttribute(solid.color, 3))
-    g.setAttribute('aCenter', new THREE.BufferAttribute(solid.center, 3))
-    g.setAttribute('aSeed', new THREE.BufferAttribute(solid.seed, 2))
-    // bounds must cover the exploded state or the panel gets culled mid-flight
-    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, MID_Y, 6), 40)
-    return g
-  }, [solid])
-
-  const mat = useMemo(() => {
-    const m = new THREE.MeshPhysicalMaterial({
-      vertexColors: true,
-      roughness: 0.3,
-      metalness: 0,
-      clearcoat: 1,
-      clearcoatRoughness: 0.06,
-      ior: 1.52,
-      specularIntensity: 0.6,
-    })
-    m.onBeforeCompile = (sh) => {
-      sh.uniforms.uIntro = S.current.intro
-      sh.uniforms.uSplit = S.current.split
-      sh.uniforms.uGap = { value: GAP }
-      sh.vertexShader = sh.vertexShader
-        .replace(
-          '#include <common>',
-          /* glsl */ `#include <common>
-          attribute vec3 aCenter;
-          attribute vec2 aSeed;
-          uniform float uIntro;
-          uniform float uSplit;
-          uniform float uGap;
-          mat3 rotAxis(vec3 a, float t) {
-            float s = sin(t), c = cos(t), o = 1.0 - c;
-            return mat3(
-              o*a.x*a.x + c,     o*a.x*a.y + a.z*s, o*a.z*a.x - a.y*s,
-              o*a.x*a.y - a.z*s, o*a.y*a.y + c,     o*a.y*a.z + a.x*s,
-              o*a.z*a.x + a.y*s, o*a.y*a.z - a.x*s, o*a.z*a.z + c);
-          }`,
-        )
-        .replace(
-          '#include <beginnormal_vertex>',
-          /* glsl */ `
-          float tl = clamp(uIntro * 1.7 - aSeed.y * 0.7, 0.0, 1.0);
-          float settle = 1.0 - pow(1.0 - tl, 4.0);
-          float e = 1.0 - settle;
-          vec3 axis = normalize(vec3(sin(aSeed.x * 71.0), cos(aSeed.x * 37.0), 0.5 * sin(aSeed.x * 13.0) + 0.001));
-          mat3 R = rotAxis(axis, e * (2.5 + aSeed.x * 4.0));
-          vec3 objectNormal = R * vec3(normal);`,
-        )
-        .replace(
-          '#include <begin_vertex>',
-          /* glsl */ `
-          vec3 c0 = vec3(aCenter.xy, 0.0);
-          vec3 transformed = R * (position - c0) + c0;
-          vec2 away = aCenter.xy - vec2(0.0, ${MID_Y.toFixed(3)});
-          transformed.xy += away * e * (0.35 + aSeed.x * 0.5);
-          transformed.z += e * (7.0 + aSeed.x * 11.0);
-          transformed.z += uSplit * aCenter.z * uGap;`,
-        )
-    }
-    return m
-  }, [S])
-
+  const geo = useMemo(() => makePanelGeometry(solid), [solid])
+  const mat = useMemo(
+    () =>
+      makeTileMaterial({
+        get intro() {
+          return S.current.intro
+        },
+        get split() {
+          return S.current.split
+        },
+      }),
+    [S],
+  )
   useEffect(
     () => () => {
       geo.dispose()
@@ -138,38 +68,8 @@ function useTiles(S: RefObject<Shared>, onStats: (s: SolidStats) => void) {
   return { geo, mat, solid }
 }
 
-/* ── frame + bed ──────────────────────────────────────────────────────────── */
-
-function shapeOf(pts: [number, number][]) {
-  const s = new THREE.Shape()
-  pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)))
-  s.closePath()
-  return s
-}
-
 function useFrameGeo() {
-  return useMemo(() => {
-    const outline = archPolygon(ARCH, 40)
-    const outer = shapeOf(offsetConvex(outline, FRAME_W))
-    outer.holes.push(new THREE.Path(offsetConvex(outline, -0.1).map(([x, y]) => new THREE.Vector2(x, y))))
-    const frame = new THREE.ExtrudeGeometry(outer, {
-      depth: 0.5,
-      bevelEnabled: true,
-      bevelThickness: 0.09,
-      bevelSize: 0.09,
-      bevelSegments: 3,
-    })
-    const bed = new THREE.ExtrudeGeometry(shapeOf(offsetConvex(outline, FRAME_W * 0.7)), {
-      depth: 0.45,
-      bevelEnabled: false,
-    })
-    bed.translate(0, 0, -0.45)
-    const loop = new THREE.BufferGeometry().setFromPoints(
-      offsetConvex(outline, 0.02).map(([x, y]) => new THREE.Vector3(x, y, 0.02)),
-    )
-    const draftMat = new THREE.LineBasicMaterial({ color: '#f0452e', transparent: true, opacity: 0, depthWrite: false })
-    return { frame, bed, loop, draftMat }
-  }, [])
+  return useMemo(() => makeFrameParts(), [])
 }
 
 /* ── scene ────────────────────────────────────────────────────────────────── */

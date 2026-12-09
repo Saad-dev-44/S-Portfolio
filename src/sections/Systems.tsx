@@ -237,6 +237,8 @@ const FOLD: Record<string, number> = {
   leadradar: 9,
   thissite: 4,
   datariver: 12,
+  redteam: 11,
+  risk: 3,
 }
 
 function Booting({ code }: { code: string }) {

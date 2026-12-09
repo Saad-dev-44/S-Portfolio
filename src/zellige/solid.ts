@@ -150,7 +150,7 @@ function insetLoop(p: V2[], d: number, maxMiter = 3.2): V2[] {
 
 type Line = { nx: number; ny: number; c: number } // inside when nx*x + ny*y + c >= 0
 
-function clipLines(poly: V2[]): Line[] {
+export function clipLines(poly: V2[]): Line[] {
   const L: Line[] = []
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i]
@@ -167,7 +167,7 @@ function clipLines(poly: V2[]): Line[] {
 
 const side = (l: Line, p: V3) => l.nx * p[0] + l.ny * p[1] + l.c
 
-function clip(poly: V3[], lines: Line[]): V3[] {
+export function clip(poly: V3[], lines: Line[]): V3[] {
   let out = poly
   for (const l of lines) {
     if (out.length < 3) return []

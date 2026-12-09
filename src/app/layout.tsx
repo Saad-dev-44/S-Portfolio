@@ -10,6 +10,7 @@ import '@/styles/shell.css'
 import '@/styles/sections.css'
 import '@/styles/systems.css'
 import '@/styles/ornament.css'
+import '@/styles/world.css'
 import { profile } from '@/content/profile'
 
 const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL

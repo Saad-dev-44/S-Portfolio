@@ -1,59 +1,53 @@
 'use client'
 /**
  * HOW THE GENIUS HUMAN BUILT IT.
- * A product page for a person: calm, exact, nothing that isn't doing a job.
- * Ivory, ink and one brass detail. The work is the decoration.
+ * A monograph with one object on its stage. Ivory, ink and one brass detail; type
+ * that does the talking; motion that only ever explains something. The proof is
+ * not described here, it runs here.
  */
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
 import './human.css'
-import { contactInfo, offers, offersNote, profile, contact } from '@/content/profile'
+import { contact, contactInfo, offers, offersNote, profile } from '@/content/profile'
 import { chain, disciplines, method, voice, type DisciplineId } from '@/content/site'
-import { proofLines, useProof } from '@/builds/useProof'
-import Builds from './Builds'
 import { META, TOOL_COMPONENTS, TOOLS, type ToolId } from '@/tools/registry'
 import { useToolRoute } from '@/shell/useToolRoute'
 import { briefLinks, emptyBrief, type Brief } from '@/shell/brief'
 import { canGL, tier } from '@/shell/gl'
 import { track } from '@/lib/leads'
+import { proofLines, useProof } from '@/builds/useProof'
+import { useBuildRoute } from '@/builds/useBuildRoute'
 import { scroller, startMotion } from './motion'
+import { pose } from './stage'
+import Intro from './Intro'
+import Cursor from './Cursor'
+import Showcase, { BuildSheet, Roll } from './Showcase'
 
 const Gyro = lazy(() => import('./Gyro'))
-const Unit = TOOL_COMPONENTS.unit
 const v = voice.human
 
 const NAV = [
-  { id: 'builds', label: 'Proof' },
+  { id: 'proof', label: 'Proof' },
   { id: 'practice', label: 'Practice' },
   { id: 'instruments', label: 'Instruments' },
-  { id: 'method', label: 'Method' },
   { id: 'engagements', label: 'Engagements' },
 ]
 const PILLAR: Record<DisciplineId, string> = { arch: 'Architecture', ai: 'AI', markets: 'Markets', growth: 'Growth' }
+const MARQUEE = ['Systems architecture', 'Applied AI', 'Markets & Web3', 'Business & sales']
 
 export default function HumanSite() {
   const root = useRef<HTMLDivElement>(null)
   const [tool, setTool] = useToolRoute()
+  const [build, setBuild] = useBuildRoute()
   const [gl] = useState(canGL)
   const [low] = useState(() => tier() === 'low')
-  const [focus, setFocus] = useState<number | null>(null)
   const p = useProof()
 
   useEffect(() => (root.current ? startMotion(root.current) : undefined), [])
-  // the nav follows the room: dark over the builds
   useEffect(() => {
-    const el = root.current
-    const zone = document.getElementById('builds')
-    if (!el || !zone) return
-    const io = new IntersectionObserver(([e]) => el.classList.toggle('is-dark-zone', e.isIntersecting), {
-      rootMargin: '-60px 0px -90% 0px',
-    })
-    io.observe(zone)
-    return () => io.disconnect()
-  }, [])
-  useEffect(() => {
-    if (tool) scroller.stop()
+    if (tool || build) scroller.stop()
     else scroller.start()
-  }, [tool])
+  }, [tool, build])
 
   const go = (e: React.MouseEvent, id: string) => {
     e.preventDefault()
@@ -62,7 +56,20 @@ export default function HumanSite() {
 
   return (
     <div className="hs" ref={root}>
-      <header className="hs-nav">
+      <Intro />
+      <Cursor root={root} />
+      <div className="hs-stage" data-stage aria-hidden="true">
+        {gl ? (
+          <Suspense fallback={<GyroStill />}>
+            <Gyro low={low} />
+          </Suspense>
+        ) : (
+          <GyroStill />
+        )}
+      </div>
+      <i className="hs-grain" aria-hidden="true" />
+
+      <header className="hs-nav" data-nav>
         <a className="hs-brand" href="#top" onClick={(e) => go(e, 'top')}>
           <span className="hs-brand__n">{profile.name}</span>
           <span className="hs-brand__r">The Expert</span>
@@ -70,56 +77,57 @@ export default function HumanSite() {
         <nav className="hs-nav__links" aria-label="Sections">
           {NAV.map((n) => (
             <a key={n.id} href={`#${n.id}`} onClick={(e) => go(e, n.id)}>
-              {n.label}
+              <Roll t={n.label} />
             </a>
           ))}
         </nav>
-        <a className="hs-btn hs-btn--ink hs-btn--sm" href="#brief" onClick={(e) => go(e, 'brief')}>
-          Start a brief
+        <a className="hs-btn hs-btn--ink hs-btn--sm" href="#brief" onClick={(e) => go(e, 'brief')} data-magnet>
+          <Roll t="Start a brief" />
         </a>
       </header>
 
       <main id="main">
         {/* ── hero ─────────────────────────────────────────────── */}
         <section className="hs-hero" id="top">
-          <div className="hs-hero__copy">
-            <p className="hs-kicker" data-hero-fade>
+          <div className="hs-hero__meta" data-hero-fade>
+            <p className="hs-kicker">
               <i className="hs-live" aria-hidden="true" />
               {profile.availability}
             </p>
-            <h1 className="hs-hero__title" data-split>
-              {v.title[0]} <em>{v.title[1]}</em>
-            </h1>
+            <p className="hs-hero__geo">
+              {profile.coordinates} · <Clock />
+            </p>
+          </div>
+          <h1 className="hs-hero__title" data-split>
+            {v.title[0]} <em>{v.title[1]}</em>
+          </h1>
+          <div className="hs-hero__low">
             <p className="hs-hero__sub" data-hero-fade>
               {v.sub}
             </p>
             <div className="hs-hero__cta" data-hero-fade>
-              <a className="hs-btn hs-btn--ink" href="#builds" onClick={(e) => go(e, 'builds')} data-magnet>
-                Run the work <span aria-hidden="true">↓</span>
+              <a className="hs-btn hs-btn--ink" href="#proof" onClick={(e) => go(e, 'proof')} data-magnet>
+                <Roll t="Run the work" /> <span aria-hidden="true">↓</span>
               </a>
               <a className="hs-btn hs-btn--line" href="#engagements" onClick={(e) => go(e, 'engagements')} data-magnet>
-                Engagements from {offers[0].price}
+                <Roll t={`Engagements from ${offers[0].price}`} />
               </a>
             </div>
-          </div>
-          <div className="hs-hero__stage" aria-hidden="true">
-            {gl ? (
-              <Suspense fallback={<GyroStill />}>
-                <Gyro focus={focus} low={low} />
-              </Suspense>
-            ) : (
-              <GyroStill />
-            )}
-            <ul className="hs-hero__legend">
+            <ul className="hs-hero__legend" data-hero-fade>
               {disciplines.map((d, i) => (
-                <li key={d.id} onPointerEnter={() => setFocus(i)} onPointerLeave={() => setFocus(null)}>
+                <li
+                  key={d.id}
+                  onPointerEnter={() => (pose.focus = i)}
+                  onPointerLeave={() => (pose.focus = -1)}
+                  data-cursor="Look"
+                >
                   <span>{d.n}</span>
                   {d.name}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="hs-proof" data-state={p.state}>
+          <div className="hs-proof" data-state={p.state} data-hero-fade>
             <p className="hs-proof__cap">
               <i className="hs-live" aria-hidden="true" />
               {p.state === 'done'
@@ -127,7 +135,7 @@ export default function HumanSite() {
                 : 'Measuring on your device…'}
             </p>
             {proofLines(p).map((l) => (
-              <a key={l.id} href={`#case-${l.id}`} onClick={(e) => go(e, `case-${l.id}`)}>
+              <a key={l.id} href={`#case-${l.id}`} onClick={(e) => go(e, `case-${l.id}`)} data-cursor="See it">
                 <b>{l.value}</b>
                 <span>{l.unit}</span>
                 <small>{l.note}</small>
@@ -136,58 +144,87 @@ export default function HumanSite() {
           </div>
         </section>
 
-        {/* ── statement ─────────────────────────────────────────── */}
-        <section className="hs-statement">
+        {/* ── manifesto ─────────────────────────────────────────── */}
+        <section className="hs-manifesto" data-manifesto>
+          <span className="hs-eyebrow">Manifesto</span>
           <p data-read>
             Most people work in one silo: they build, or they sell. A system that makes money needs both, decided by the
             same head. I design the architecture, test the intelligence inside it, size the risk, and engineer the
             demand that pays for all of it.
           </p>
+          <p className="hs-manifesto__sig">— {profile.name}</p>
         </section>
 
-        <Builds p={p} />
-
-        {/* ── practice ──────────────────────────────────────────── */}
-        <section className="hs-sec" id="practice">
-          <header className="hs-head" data-rise>
-            <span className="hs-eyebrow">Practice</span>
-            <h2>
-              Four disciplines, <em>held to the same standard.</em>
-            </h2>
-            <p>Business and sales are not the soft half of the job. They are where the engineering pays for itself.</p>
-          </header>
-          <ol className="hs-practice">
-            {disciplines.map((d) => (
-              <li key={d.id} className="hs-pr" data-rise>
-                <div className="hs-pr__n">{d.n}</div>
-                <div className="hs-pr__main">
-                  <div className="hs-pr__top">
-                    <h3>{d.name}</h3>
-                    <span className="hs-pr__lvl">{d.level}</span>
+        {/* ── practice: pinned, one discipline at a time ────────── */}
+        <section className="hs-practice" id="practice" data-practice>
+          <div className="hs-practice__pin">
+            <header className="hs-practice__head">
+              <span className="hs-eyebrow">Practice</span>
+              <h2>
+                Four disciplines.
+                <br />
+                <em>One accountable head.</em>
+              </h2>
+            </header>
+            <div className="hs-practice__panels">
+              {disciplines.map((d, i) => (
+                <article key={d.id} className="hs-pp" data-pp style={{ ['--i' as string]: i }}>
+                  <div className="hs-pp__top">
+                    <span className="hs-pp__n">{d.n}</span>
+                    <span className="hs-pp__lvl">{d.level}</span>
                   </div>
-                  <p className="hs-pr__promise">{d.promise}</p>
-                  <ul className="hs-pr__owns">
+                  <h3>{d.name}</h3>
+                  <p className="hs-pp__promise">{d.promise}</p>
+                  <ul className="hs-pp__owns">
                     {d.owns.map((o) => (
                       <li key={o}>{o}</li>
                     ))}
                   </ul>
-                </div>
-                <aside className="hs-pr__side">
-                  <span className="hs-eyebrow">You hold</span>
-                  <p>{d.deliver}</p>
-                  <span className="hs-eyebrow">Try it</span>
-                  <div className="hs-chips">
-                    {d.tools.map((t) => (
-                      <button key={t} className="hs-chip" onClick={() => setTool(t)}>
-                        {META[t].name} <span aria-hidden="true">↗</span>
-                      </button>
-                    ))}
+                  <div className="hs-pp__foot">
+                    <p>
+                      <span className="hs-eyebrow">You hold</span>
+                      {d.deliver}
+                    </p>
+                    <div className="hs-chips">
+                      {d.tools.map((t) => (
+                        <button key={t} className="hs-chip" onClick={() => setTool(t)} data-cursor="Open">
+                          {META[t].name} <span aria-hidden="true">↗</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </aside>
-              </li>
-            ))}
-          </ol>
+                </article>
+              ))}
+            </div>
+            <ol className="hs-practice__prog" aria-hidden="true">
+              {disciplines.map((d) => (
+                <li key={d.id}>
+                  <i data-seg />
+                  <span>{d.name}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
+
+        {/* ── marquee ───────────────────────────────────────────── */}
+        <div className="hs-marquee" aria-hidden="true" data-marquee>
+          <div className="hs-marquee__row" data-row>
+            {[0, 1].map((k) => (
+              <span key={k} className="hs-marquee__set">
+                {MARQUEE.map((m, i) => (
+                  <span key={m}>
+                    {i % 2 ? <em>{m}</em> : m}
+                    <i>✦</i>
+                  </span>
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* ── proof: the four builds ────────────────────────────── */}
+        <Showcase p={p} open={setBuild} />
 
         {/* ── the chain ─────────────────────────────────────────── */}
         <section className="hs-sec hs-sec--tint" id="range">
@@ -238,27 +275,6 @@ export default function HumanSite() {
         {/* ── instruments ───────────────────────────────────────── */}
         <Instruments open={setTool} />
 
-        {/* ── one instrument, live on the page ─────────────────── */}
-        <section className="hs-sec" id="live">
-          <header className="hs-head hs-head--row" data-rise>
-            <div>
-              <span className="hs-eyebrow">Live, not a screenshot</span>
-              <h2>
-                The question every founder should ask <em>before the next hire.</em>
-              </h2>
-            </div>
-            <p>
-              {META.unit.ask} Move any slider. The model reruns 36 months of cash and tells you which lever to pull
-              first.
-            </p>
-          </header>
-          <div className="hs-live-tool" data-rise>
-            <Suspense fallback={<div className="hs-tool-loading">Loading the model…</div>}>
-              <Unit />
-            </Suspense>
-          </div>
-        </section>
-
         {/* ── method ────────────────────────────────────────────── */}
         <section className="hs-sec hs-sec--tint" id="method">
           <header className="hs-head" data-rise>
@@ -303,25 +319,25 @@ export default function HumanSite() {
                   ))}
                 </ul>
                 <a
-                  className={`hs-btn ${o.featured ? 'hs-btn--ink' : 'hs-btn--line'}`}
+                  className={`hs-btn ${o.featured ? 'hs-btn--light' : 'hs-btn--line'}`}
                   href="#brief"
                   onClick={(e) => {
                     track.flag(`offer-${o.id}`, `Chose ${o.name}`)
                     go(e, 'brief')
                   }}
                 >
-                  {o.cta}
+                  <Roll t={o.cta} />
                 </a>
               </article>
             ))}
           </div>
-          <a className="hs-own" href="#case-closer" onClick={(e) => go(e, 'case-closer')} data-rise>
+          <button className="hs-own" onClick={() => setBuild('closer')} data-rise data-cursor="Price it">
             <span className="hs-eyebrow">Or price it yourself</span>
             <b>
               Answer five questions in Closer and get three priced options, their return and a proposal you can print.
             </b>
             <span aria-hidden="true">→</span>
-          </a>
+          </button>
           <p className="hs-guarantee" data-rise>
             <span aria-hidden="true">✓</span> {offersNote.guarantee} <small>{offersNote.fine}</small>
           </p>
@@ -331,18 +347,51 @@ export default function HumanSite() {
         <BriefForm />
       </main>
 
-      <footer className="hs-foot">
-        <div className="hs-foot__big">{profile.name}</div>
-        <div className="hs-foot__row">
+      <footer className="hs-end" data-end>
+        <span className="hs-eyebrow">Next step</span>
+        <a className="hs-end__cta" href={`mailto:${contactInfo.email}`} data-cursor="Write">
+          Have a number
+          <br />
+          <em>that needs moving?</em>
+        </a>
+        <ul className="hs-end__lines">
+          <li>
+            <span>Email</span>
+            <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>
+          </li>
+          <li>
+            <span>Phone · WhatsApp</span>
+            <a href={contactInfo.whatsappHref} target="_blank" rel="noreferrer">
+              {contactInfo.phoneDisplay}
+            </a>
+          </li>
+          <li>
+            <span>Telegram</span>
+            <a href={contactInfo.telegramHref} target="_blank" rel="noreferrer">
+              @{contactInfo.telegram}
+            </a>
+          </li>
+        </ul>
+        <p className="hs-end__name" data-bigname aria-hidden="true">
+          {profile.name}
+        </p>
+        <div className="hs-end__row">
           <span>{profile.role}</span>
           <span>
             {profile.location} · <Clock />
           </span>
-          <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a>
+          <a href="#top" onClick={(e) => go(e, 'top')}>
+            <Roll t="Back to top ↑" />
+          </a>
         </div>
       </footer>
 
       <ToolSheet id={tool} onClose={() => setTool(null)} />
+      <BuildSheet
+        id={build}
+        onClose={() => setBuild(null)}
+        onBrief={() => window.setTimeout(() => scroller.to('#brief'), 60)}
+      />
     </div>
   )
 }
@@ -358,9 +407,27 @@ function GyroStill() {
   )
 }
 
+/** The ten instruments as an index: one line each, a card that follows the hand. */
 function Instruments({ open }: { open: (id: ToolId) => void }) {
   const [f, setF] = useState<'all' | DisciplineId>('all')
+  const [peek, setPeek] = useState<ToolId | null>(null)
+  const card = useRef<HTMLDivElement>(null)
   const list = TOOLS.filter((t) => f === 'all' || t.pillar === PILLAR[f])
+
+  useEffect(() => {
+    const el = card.current
+    if (!el || !matchMedia('(pointer: fine)').matches) return
+    const x = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3' })
+    const y = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3' })
+    const move = (e: PointerEvent) => {
+      // beside the pointer, flipped near the right edge, never on the row you read
+      x(e.clientX + 384 > innerWidth ? e.clientX - 384 : e.clientX + 64)
+      y(Math.min(e.clientY + 36, innerHeight - 260))
+    }
+    addEventListener('pointermove', move, { passive: true })
+    return () => removeEventListener('pointermove', move)
+  }, [])
+
   return (
     <section className="hs-sec" id="instruments">
       <header className="hs-head hs-head--row" data-rise>
@@ -382,24 +449,38 @@ function Instruments({ open }: { open: (id: ToolId) => void }) {
           </button>
         ))}
       </div>
-      <ul className="hs-tools" data-stagger key={f}>
+      <ul className="hs-index" key={f} data-stagger onPointerLeave={() => setPeek(null)}>
         {list.map((t) => (
           <li key={t.id}>
-            <button className="hs-tool" onClick={() => open(t.id as ToolId)}>
-              <span className="hs-tool__top">
-                <span className="hs-tool__code">{t.code}</span>
-                <span className="hs-tool__pillar">{t.pillar}</span>
-              </span>
-              <span className="hs-tool__ask">“{t.ask}”</span>
-              <span className="hs-tool__name">{t.name}</span>
-              <span className="hs-tool__line">{t.line}</span>
-              <span className="hs-tool__go">
-                Open <span aria-hidden="true">→</span>
+            <button
+              className="hs-row"
+              onClick={() => open(t.id as ToolId)}
+              onPointerEnter={() => setPeek(t.id as ToolId)}
+              data-cursor="Open"
+            >
+              <span className="hs-row__code">{t.code}</span>
+              <span className="hs-row__name">{t.name}</span>
+              <span className="hs-row__ask">{t.ask}</span>
+              <span className="hs-row__pillar">{t.pillar}</span>
+              <span className="hs-row__go" aria-hidden="true">
+                ↗
               </span>
             </button>
           </li>
         ))}
       </ul>
+      <div className={`hs-peek ${peek ? 'is-on' : ''}`} ref={card} aria-hidden="true">
+        {peek && (
+          <>
+            <span className="hs-eyebrow">
+              {META[peek].code} · {META[peek].pillar}
+            </span>
+            <p className="hs-peek__ask">“{META[peek].ask}”</p>
+            <p className="hs-peek__line">{META[peek].line}</p>
+            <span className="hs-peek__go">Runs in your browser · click to open</span>
+          </>
+        )}
+      </div>
     </section>
   )
 }

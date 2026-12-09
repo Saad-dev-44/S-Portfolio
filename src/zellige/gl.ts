@@ -319,8 +319,12 @@ export class ZelligeGL {
     const gl = this.gl
     const q = new Float32Array(6 * STRIDE)
     const corners = [
-      [bed.x0, bed.y0], [bed.x1, bed.y0], [bed.x1, bed.y1],
-      [bed.x0, bed.y0], [bed.x1, bed.y1], [bed.x0, bed.y1],
+      [bed.x0, bed.y0],
+      [bed.x1, bed.y0],
+      [bed.x1, bed.y1],
+      [bed.x0, bed.y0],
+      [bed.x1, bed.y1],
+      [bed.x0, bed.y1],
     ]
     corners.forEach(([x, y], i) => {
       q.set([x, y, x, y, 1e3, 0, 0, 0, 0, 0, -1, -1], i * STRIDE)
@@ -422,8 +426,17 @@ export class ZelligeGL {
 }
 
 /** Canvas 2D fallback: flat-coloured pieces + strapwork, no lighting. */
-export function drawFallback(ctx: CanvasRenderingContext2D, mesh: Mesh, f: Pick<Frame, 'scale' | 'center' | 'palette'>, w: number, h: number) {
-  const toS = (x: number, y: number): [number, number] => [w / 2 + (x - f.center[0]) * f.scale, h / 2 - (y - f.center[1]) * f.scale]
+export function drawFallback(
+  ctx: CanvasRenderingContext2D,
+  mesh: Mesh,
+  f: Pick<Frame, 'scale' | 'center' | 'palette'>,
+  w: number,
+  h: number,
+) {
+  const toS = (x: number, y: number): [number, number] => [
+    w / 2 + (x - f.center[0]) * f.scale,
+    h / 2 - (y - f.center[1]) * f.scale,
+  ]
   const lin2s = (v: number) => Math.round(255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055))
   ctx.fillStyle = f.palette.grout
   ctx.fillRect(0, 0, w, h)

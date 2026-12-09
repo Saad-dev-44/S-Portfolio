@@ -14,7 +14,7 @@ export const ACHIEVEMENTS = [
   { id: 'terminal', title: 'Root access', desc: 'Opened the terminal.', fold: 7 },
   { id: 'chaos', title: 'Chaos engineer', desc: 'Killed a live node on purpose.', fold: 9 },
   { id: 'apprentice', title: 'Apprentice', desc: 'Worked three systems with your own hands.', fold: 10 },
-  { id: 'maalem', title: 'Maâlem', desc: 'Touched all ten systems. Nothing left unturned.', fold: 16 },
+  { id: 'maalem', title: 'The Expert', desc: 'Touched all ten systems. Nothing left unturned.', fold: 16 },
   { id: 'konami', title: 'Psychopath', desc: '↑↑↓↓←→←→BA. Respect.', fold: 12 },
   { id: 'commission', title: 'Commissioned', desc: 'Cut and sealed a brief.', fold: 8 },
 ] as const

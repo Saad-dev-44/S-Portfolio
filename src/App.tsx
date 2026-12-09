@@ -15,6 +15,7 @@ import { Toasts } from './components/Toasts'
 import { toast } from './components/toast'
 import { Hero } from './sections/Hero'
 import { Thesis } from './sections/Thesis'
+import { Range } from './sections/Range'
 import { Systems } from './sections/Systems'
 import { Arsenal } from './sections/Arsenal'
 import { Mastery } from './sections/Mastery'
@@ -28,6 +29,10 @@ import { Observer } from './components/Observer'
 import { startAchievements, unlock } from './lib/achievements'
 import { WorldRoot } from './world/Root'
 import { worldOn } from './world/state'
+import { identity } from './lib/identity'
+import { useStore } from './lib/store'
+import { IdentityCard } from './components/Identity'
+import { AlienRoot } from './alien/Root'
 
 /** Which section is under the reading line → nav label + lead tracking. */
 function useSectionTracking() {
@@ -108,7 +113,18 @@ function useAnchors() {
   }, [])
 }
 
-const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']
+const KONAMI = [
+  'ArrowUp',
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowLeft',
+  'ArrowRight',
+  'b',
+  'a',
+]
 
 function useKeys() {
   useEffect(() => {
@@ -158,7 +174,10 @@ function useKeys() {
 }
 
 export default function App() {
-  const [palace] = useState(worldOn)
+  const [webgl2] = useState(worldOn)
+  const id = useStore(identity, (s) => s.id)
+  const human = id === 'human'
+  const [bootAtLoad] = useState(() => identity.get().id !== 'human')
   useEffect(() => startLeadEngine(), [])
   useEffect(() => startAchievements(), [])
   useEffect(() => {
@@ -173,14 +192,16 @@ export default function App() {
 
   return (
     <>
-      <Boot />
-      <WorldRoot enabled={palace} />
-      {!palace && <GridLines />}
+      {bootAtLoad && <Boot />}
+      <WorldRoot enabled={webgl2 && id === 'psycho'} />
+      <AlienRoot enabled={webgl2 && id === 'alien'} />
+      {(human || !webgl2) && <GridLines />}
       <Nav />
       <main id="main">
         <Hero />
         <Frieze tone="line" height={30} />
         <Thesis />
+        <Range />
         <Frieze height={46} />
         <Systems />
         <Frieze height={46} />
@@ -192,14 +213,15 @@ export default function App() {
       </main>
       <Frieze height={46} className="frieze--dark" />
       <Footer />
-      <LeadPill />
+      {!human && <LeadPill />}
       <Terminal />
       <BlueprintInspector />
       <XRayHud />
       <Toasts />
-      <Medals />
-      <Observer />
-      <Cursor />
+      {!human && <Medals />}
+      {!human && <Observer />}
+      {!human && <Cursor />}
+      <IdentityCard />
     </>
   )
 }

@@ -39,8 +39,29 @@ const SYSTEMS: [string, string, string][] = [
 ]
 
 const COMMANDS = [
-  'help', 'whoami', 'ls', 'systems', 'open', 'run', 'cd', 'xray', 'blueprint', 'score', 'hire',
-  'contact', 'stack', 'manifesto', 'cat', 'clear', 'exit', 'sudo', 'date', 'echo', 'ping', 'history', 'achievements',
+  'help',
+  'whoami',
+  'ls',
+  'systems',
+  'open',
+  'run',
+  'cd',
+  'xray',
+  'blueprint',
+  'score',
+  'hire',
+  'contact',
+  'stack',
+  'manifesto',
+  'cat',
+  'clear',
+  'exit',
+  'sudo',
+  'date',
+  'echo',
+  'ping',
+  'history',
+  'achievements',
 ]
 
 const go = (id: string) => {
@@ -61,7 +82,7 @@ function run(raw: string, history: string[]): Line[] | 'clear' {
       return [
         acc('available commands'),
         ...out(
-          '  whoami              who is the maâlem',
+          '  whoami              who is the expert',
           '  ls                  list sections',
           '  systems             list the ten live systems',
           '  open <name|sys-0N>  jump anywhere  (e.g. open sys-02, open offers)',
@@ -85,9 +106,16 @@ function run(raw: string, history: string[]): Line[] | 'clear' {
         ),
       ]
     case 'ls':
-      return out('hero/  rule/  workshop/  arsenal/  mastery/  process/  offers/  contact/', 'certificate.pdf  → try `cat certificate.pdf`', 'systems/  → try `systems`')
+      return out(
+        'hero/  rule/  workshop/  arsenal/  mastery/  process/  offers/  contact/',
+        'certificate.pdf  → try `cat certificate.pdf`',
+        'systems/  → try `systems`',
+      )
     case 'systems':
-      return [acc('ten live systems — all running in this tab'), ...SYSTEMS.map(([k, , d]) => ({ kind: 'out' as const, text: `  ${k}   ${d}` }))]
+      return [
+        acc('ten live systems — all running in this tab'),
+        ...SYSTEMS.map(([k, , d]) => ({ kind: 'out' as const, text: `  ${k}   ${d}` })),
+      ]
     case 'open':
     case 'run':
     case 'cd': {
@@ -155,7 +183,11 @@ function run(raw: string, history: string[]): Line[] | 'clear' {
       const got = achievements.get().got
       return [
         acc(`achievements: ${got.length}/${ACHIEVEMENTS.length}`),
-        ...out(...ACHIEVEMENTS.map((a) => (got.includes(a.id) ? `  ✦ ${a.title.padEnd(18)} ${a.desc}` : `  · ${'???'.padEnd(18)} keep exploring`))),
+        ...out(
+          ...ACHIEVEMENTS.map((a) =>
+            got.includes(a.id) ? `  ✦ ${a.title.padEnd(18)} ${a.desc}` : `  · ${'???'.padEnd(18)} keep exploring`,
+          ),
+        ),
       ]
     }
     case 'manifesto':

@@ -92,7 +92,8 @@ export function Emblem({
     >
       {variant === 'seal' && <circle className="emb__ring" r="1.08" />}
       <path className="emb__poly" d={pathOf(h.V)} />
-      {variant !== 'line' && h.kites.map((k, i) => <path key={i} className={`emb__kite emb__kite--${i % 2}`} d={pathOf(k)} />)}
+      {variant !== 'line' &&
+        h.kites.map((k, i) => <path key={i} className={`emb__kite emb__kite--${i % 2}`} d={pathOf(k)} />)}
       <path className="emb__star" d={pathOf(h.star)} />
     </svg>
   )

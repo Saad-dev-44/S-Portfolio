@@ -29,13 +29,19 @@ const W = 1000
 const H = 780
 const CORE_IN = 118 // data nodes live inside the r=170 ring
 const CORE_OUT = 214 // everything else stays clear of it
-const ANCHORS: Record<G, [number, number]> = { arch: [200, 165], eng: [200, 615], growth: [800, 165], sales: [800, 615], data: [500, 390] }
+const ANCHORS: Record<G, [number, number]> = {
+  arch: [200, 165],
+  eng: [200, 615],
+  growth: [800, 165],
+  sales: [800, 615],
+  data: [500, 390],
+}
 
 /** Deterministic force layout — computed once, rendered as static SVG. */
 function layout() {
   const anchors = ANCHORS
   let seed = 7
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const nodes = skills.nodes.map((n) => {
     const [ax, ay] = anchors[n.group as G]
     return { ...n, x: ax + (rnd() - 0.5) * 160, y: ay + (rnd() - 0.5) * 120, vx: 0, vy: 0 }
@@ -128,7 +134,7 @@ export function Arsenal() {
               <em>A bench of them.</em>
             </>
           }
-          sub="A maâlem’s tools are few, sharp and connected. Five disciplines, with data at the core — every skill here is wired to one in another discipline. Knowing how a stream changes a funnel, or how a headline changes server load, is the whole advantage. Hover any node."
+          sub="An expert’s tools are few, sharp and connected. Five disciplines, with data at the core — every skill here is wired to one in another discipline. Knowing how a stream changes a funnel, or how a headline changes server load, is the whole advantage. Hover any node."
         />
         <X
           title="Show, don't list"
@@ -137,60 +143,79 @@ export function Arsenal() {
         >
           <div className="graph" data-rv>
             <div className="graph__scroll">
-            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Skill graph: data at the core, wired to architecture, engineering, growth and sales">
-              <g className="graph__quad">
-                <line x1={W / 2} x2={W / 2} y1={20} y2={H / 2 - 178} />
-                <line x1={W / 2} x2={W / 2} y1={H / 2 + 178} y2={H - 20} />
-                <line x1={20} x2={W / 2 - 178} y1={H / 2} y2={H / 2} />
-                <line x1={W / 2 + 178} x2={W - 20} y1={H / 2} y2={H / 2} />
-                <circle cx={W / 2} cy={H / 2} r={170} />
-                <text x={W / 2} y={H / 2 - 150} textAnchor="middle">
-                  E · DATA — THE CORE
-                </text>
-                <text x={30} y={34}>A · ARCHITECTURE</text>
-                <text x={30} y={H - 22}>B · ENGINEERING</text>
-                <text x={W - 30} y={34} textAnchor="end">C · GROWTH</text>
-                <text x={W - 30} y={H - 22} textAnchor="end">D · SALES</text>
-              </g>
-              {(Object.keys(FOLDS) as G[]).map((g) => {
-                const at = ANCHORS[g]
-                return <path key={g} className={`graph__rose ${GROUPS[g].cls}`} d={ROSE[g]} transform={`translate(${at[0]},${at[1]})`} />
-              })}
-              {skills.links.map(([a, b]) => {
-                const A = nodes[idx[a]]
-                const B = nodes[idx[b]]
-                const on = active && (a === active || b === active)
-                const cross = A.group !== B.group
-                return (
-                  <line
-                    key={`${a}-${b}`}
-                    x1={A.x}
-                    y1={A.y}
-                    x2={B.x}
-                    y2={B.y}
-                    className={`graph__edge ${on ? 'is-on' : ''} ${active && !on ? 'is-dim' : ''} ${cross ? 'is-cross' : ''}`}
-                  />
-                )
-              })}
-              {nodes.map((n) => (
-                <g
-                  key={n.id}
-                  className={`graph__node ${GROUPS[n.group as G].cls} ${active === n.id ? 'is-on' : ''} ${isLit(n.id) ? '' : 'is-dim'}`}
-                  transform={`translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`}
-                  onPointerEnter={() => setActive(n.id)}
-                  onPointerLeave={() => setActive(null)}
-                  onFocus={() => setActive(n.id)}
-                  onBlur={() => setActive(null)}
-                  tabIndex={0}
-                  data-cursor="connections"
-                >
-                  <path className="graph__star" d={NODE[n.group as G]} />
-                  <text y={-14} textAnchor="middle">
-                    {n.label}
+              <svg
+                viewBox={`0 0 ${W} ${H}`}
+                role="img"
+                aria-label="Skill graph: data at the core, wired to architecture, engineering, growth and sales"
+              >
+                <g className="graph__quad">
+                  <line x1={W / 2} x2={W / 2} y1={20} y2={H / 2 - 178} />
+                  <line x1={W / 2} x2={W / 2} y1={H / 2 + 178} y2={H - 20} />
+                  <line x1={20} x2={W / 2 - 178} y1={H / 2} y2={H / 2} />
+                  <line x1={W / 2 + 178} x2={W - 20} y1={H / 2} y2={H / 2} />
+                  <circle cx={W / 2} cy={H / 2} r={170} />
+                  <text x={W / 2} y={H / 2 - 150} textAnchor="middle">
+                    E · DATA — THE CORE
+                  </text>
+                  <text x={30} y={34}>
+                    A · ARCHITECTURE
+                  </text>
+                  <text x={30} y={H - 22}>
+                    B · ENGINEERING
+                  </text>
+                  <text x={W - 30} y={34} textAnchor="end">
+                    C · GROWTH
+                  </text>
+                  <text x={W - 30} y={H - 22} textAnchor="end">
+                    D · SALES
                   </text>
                 </g>
-              ))}
-            </svg>
+                {(Object.keys(FOLDS) as G[]).map((g) => {
+                  const at = ANCHORS[g]
+                  return (
+                    <path
+                      key={g}
+                      className={`graph__rose ${GROUPS[g].cls}`}
+                      d={ROSE[g]}
+                      transform={`translate(${at[0]},${at[1]})`}
+                    />
+                  )
+                })}
+                {skills.links.map(([a, b]) => {
+                  const A = nodes[idx[a]]
+                  const B = nodes[idx[b]]
+                  const on = active && (a === active || b === active)
+                  const cross = A.group !== B.group
+                  return (
+                    <line
+                      key={`${a}-${b}`}
+                      x1={A.x}
+                      y1={A.y}
+                      x2={B.x}
+                      y2={B.y}
+                      className={`graph__edge ${on ? 'is-on' : ''} ${active && !on ? 'is-dim' : ''} ${cross ? 'is-cross' : ''}`}
+                    />
+                  )
+                })}
+                {nodes.map((n) => (
+                  <g
+                    key={n.id}
+                    className={`graph__node ${GROUPS[n.group as G].cls} ${active === n.id ? 'is-on' : ''} ${isLit(n.id) ? '' : 'is-dim'}`}
+                    transform={`translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`}
+                    onPointerEnter={() => setActive(n.id)}
+                    onPointerLeave={() => setActive(null)}
+                    onFocus={() => setActive(n.id)}
+                    onBlur={() => setActive(null)}
+                    tabIndex={0}
+                    data-cursor="connections"
+                  >
+                    <path className="graph__star" d={NODE[n.group as G]} />
+                    <text y={-14} textAnchor="middle">
+                      {n.label}
+                    </text>
+                  </g>
+                ))}
+              </svg>
             </div>
             <div className="graph__info">
               {focus ? (
@@ -204,12 +229,14 @@ export function Arsenal() {
                 </>
               ) : (
                 <>
-                  <span className="graph__g">{skills.nodes.length} nodes · {skills.links.length} connections</span>
+                  <span className="graph__g">
+                    {skills.nodes.length} nodes · {skills.links.length} connections
+                  </span>
                   <b>Hover a skill to trace its connections.</b>
                   <p>
                     Dashed lines cross disciplines. There are{' '}
-                    {skills.links.filter(([a, b]) => nodes[idx[a]].group !== nodes[idx[b]].group).length} of them — that’s where the
-                    leverage lives.
+                    {skills.links.filter(([a, b]) => nodes[idx[a]].group !== nodes[idx[b]].group).length} of them —
+                    that’s where the leverage lives.
                   </p>
                 </>
               )}

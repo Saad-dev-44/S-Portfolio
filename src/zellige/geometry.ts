@@ -31,7 +31,7 @@ const D = Math.PI / 180
 const S2 = Math.SQRT2
 const S3 = Math.sqrt(3)
 
-const tri3 = (i: number, j: number) => ((((i - j) % 3) + 3) % 3)
+const tri3 = (i: number, j: number) => (((i - j) % 3) + 3) % 3
 
 export const TILINGS: Record<TilingId, Tiling> = {
   '488': (() => {
@@ -145,11 +145,56 @@ export type Palette = {
 }
 
 export const PALETTES: Palette[] = [
-  { id: 'fes', name: 'Fès', ground: '#ece4d2', c1: '#0d6a55', c2: '#1d3c86', c3: '#c48a2c', strip: '#16191c', grout: '#b7ae9c' },
-  { id: 'majorelle', name: 'Majorelle', ground: '#f1ece2', c1: '#4b3fd0', c2: '#2b7a5c', c3: '#e2bb39', strip: '#14143a', grout: '#c3bcae' },
-  { id: 'tetouan', name: 'Tétouan', ground: '#eeece6', c1: '#2f7d4f', c2: '#111614', c3: '#c9a44b', strip: '#0f1412', grout: '#bdb8ac' },
-  { id: 'sahara', name: 'Sahara', ground: '#e8d8bc', c1: '#a9502f', c2: '#5d3324', c3: '#d6a243', strip: '#2a211c', grout: '#b9a587' },
-  { id: 'indigo', name: 'Chefchaouen', ground: '#e9eef3', c1: '#2d5fa8', c2: '#7ea6d8', c3: '#1b2c4f', strip: '#162036', grout: '#b6bfca' },
+  {
+    id: 'fes',
+    name: 'Fès',
+    ground: '#ece4d2',
+    c1: '#0d6a55',
+    c2: '#1d3c86',
+    c3: '#c48a2c',
+    strip: '#16191c',
+    grout: '#b7ae9c',
+  },
+  {
+    id: 'majorelle',
+    name: 'Majorelle',
+    ground: '#f1ece2',
+    c1: '#4b3fd0',
+    c2: '#2b7a5c',
+    c3: '#e2bb39',
+    strip: '#14143a',
+    grout: '#c3bcae',
+  },
+  {
+    id: 'tetouan',
+    name: 'Tétouan',
+    ground: '#eeece6',
+    c1: '#2f7d4f',
+    c2: '#111614',
+    c3: '#c9a44b',
+    strip: '#0f1412',
+    grout: '#bdb8ac',
+  },
+  {
+    id: 'sahara',
+    name: 'Sahara',
+    ground: '#e8d8bc',
+    c1: '#a9502f',
+    c2: '#5d3324',
+    c3: '#d6a243',
+    strip: '#2a211c',
+    grout: '#b9a587',
+  },
+  {
+    id: 'indigo',
+    name: 'Chefchaouen',
+    ground: '#e9eef3',
+    c1: '#2d5fa8',
+    c2: '#7ea6d8',
+    c3: '#1b2c4f',
+    strip: '#162036',
+    grout: '#b6bfca',
+  },
 ]
 
 export const hexToLinear = (hex: string): [number, number, number] => {
@@ -205,16 +250,32 @@ export function buildMesh(tilingId: TilingId, thetaDeg: number, bounds: Bounds, 
   let polygons = 0
 
   const push = (
-    x: number, y: number, cx: number, cy: number, ed: number,
-    nx: number, ny: number, c: [number, number, number], s0: number, s1: number,
+    x: number,
+    y: number,
+    cx: number,
+    cy: number,
+    ed: number,
+    nx: number,
+    ny: number,
+    c: [number, number, number],
+    s0: number,
+    s1: number,
   ) => {
     out.push(x, y, cx, cy, ed, nx, ny, c[0], c[1], c[2], s0, s1)
   }
 
   /** Fan triangle: apex `o`, outer (strapwork) edge p→q. */
   const fan = (
-    ox: number, oy: number, px: number, py: number, qx: number, qy: number,
-    cx: number, cy: number, c: [number, number, number], seed: number,
+    ox: number,
+    oy: number,
+    px: number,
+    py: number,
+    qx: number,
+    qy: number,
+    cx: number,
+    cy: number,
+    c: [number, number, number],
+    seed: number,
   ) => {
     const ex = qx - px
     const ey = qy - py

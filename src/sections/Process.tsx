@@ -9,7 +9,12 @@ const add = (a: Pt, b: Pt, k = 1): Pt => [a[0] + b[0] * k, a[1] + b[1] * k]
 const sub = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1]]
 const ln = (a: Pt, b: Pt) => `M${a[0].toFixed(3)} ${a[1].toFixed(3)}L${b[0].toFixed(3)} ${b[1].toFixed(3)}`
 
-const CAPS = ['Fig. 3 — the polygon, measured', 'Fig. 4 — rays at θ = 67.5°', 'Fig. 5 — nine pieces, one rule', 'Fig. 6 — glazed, set, lit']
+const CAPS = [
+  'Fig. 3 — the polygon, measured',
+  'Fig. 4 — rays at θ = 67.5°',
+  'Fig. 5 — nine pieces, one rule',
+  'Fig. 6 — glazed, set, lit',
+]
 
 /** The four stages of one Khatam star — the same four stages as a build. */
 function StepFig({ step }: { step: number }) {
@@ -24,7 +29,7 @@ function StepFig({ step }: { step: number }) {
     const e = sub(b, a)
     const len = Math.hypot(e[0], e[1])
     const nrm: Pt = [e[1] / len, -e[0] / len]
-    const o = (M[4][0] * nrm[0] + M[4][1] * nrm[1]) > 0 ? 1 : -1
+    const o = M[4][0] * nrm[0] + M[4][1] * nrm[1] > 0 ? 1 : -1
     const off: Pt = [nrm[0] * 0.2 * o, nrm[1] * 0.2 * o]
     const a2 = add(a, off)
     const b2 = add(b, off)
@@ -33,7 +38,10 @@ function StepFig({ step }: { step: number }) {
       <>
         <circle className="pf__guide" r="1" pathLength={1} />
         <path className="pf__poly pf__draw" d={P} pathLength={1} />
-        <path className="pf__thin" d={`${ln(add(a, off, 0.25), add(a, off, 1.2))}${ln(add(b, off, 0.25), add(b, off, 1.2))}`} />
+        <path
+          className="pf__thin"
+          d={`${ln(add(a, off, 0.25), add(a, off, 1.2))}${ln(add(b, off, 0.25), add(b, off, 1.2))}`}
+        />
         <path className="pf__dim pf__draw" d={ln(a2, b2)} pathLength={1} />
         <text className="pf__lab" x={lab[0]} y={lab[1]}>
           a
@@ -83,7 +91,14 @@ function StepFig({ step }: { step: number }) {
         <path className="pf__piece pf__piece--star" d={pathOf(star)} />
         {kites.map((k, i) => {
           const v = V[i]
-          return <path key={i} className="pf__piece pf__lift" style={{ ['--x' as string]: v[0] * 0.16, ['--y' as string]: v[1] * 0.16 }} d={pathOf(k)} />
+          return (
+            <path
+              key={i}
+              className="pf__piece pf__lift"
+              style={{ ['--x' as string]: v[0] * 0.16, ['--y' as string]: v[1] * 0.16 }}
+              d={pathOf(k)}
+            />
+          )
         })}
       </>
     )
@@ -113,7 +128,9 @@ export function Process() {
       const r = el.getBoundingClientRect()
       const p = Math.max(0, Math.min(1, (innerHeight * 0.75 - r.top) / (r.height + innerHeight * 0.2)))
       el.style.setProperty('--prog', p.toFixed(3))
-      el.querySelectorAll<HTMLElement>('.step').forEach((s, i, all) => s.classList.toggle('is-on', p >= (i + 0.35) / all.length))
+      el.querySelectorAll<HTMLElement>('.step').forEach((s, i, all) =>
+        s.classList.toggle('is-on', p >= (i + 0.35) / all.length),
+      )
     }
     const on = () => {
       cancelAnimationFrame(raf)
@@ -148,7 +165,10 @@ export function Process() {
               note="A named, time-boxed process answers the silent question every buyer has: ‘what happens after I pay?’ Uncertainty kills more deals than price."
               place="bl"
             >
-              <p>The four stages a maâlem cuts a star in — and the four I build in. Each one ends with something you can hold: <strong>you see the drawing before a single piece is cut.</strong></p>
+              <p>
+                The four stages a master cuts a star in — and the four I build in. Each one ends with something you can
+                hold: <strong>you see the drawing before a single piece is cut.</strong>
+              </p>
             </X>
           }
         />

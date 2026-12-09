@@ -34,7 +34,14 @@ const NIGHT = (x: number, y: number): Lighting => ({
  * The hero: a zellige wall seen through a Maghrebi arch, at night, lit by a
  * pierced brass lantern that follows the visitor's hand.
  */
-export function ZelligeWall({ tiling = '488', theta, palette = PALETTES[0], density = 30, className = '', onInfo }: Props) {
+export function ZelligeWall({
+  tiling = '488',
+  theta,
+  palette = PALETTES[0],
+  density = 30,
+  className = '',
+  onInfo,
+}: Props) {
   const infoRef = useLatest(onInfo)
   const wrap = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -60,10 +67,22 @@ export function ZelligeWall({ tiling = '488', theta, palette = PALETTES[0], dens
     }
 
     const st = {
-      w: 0, h: 0, dpr: 1, scale: density, arch: null as Arch | null,
+      w: 0,
+      h: 0,
+      dpr: 1,
+      scale: density,
+      arch: null as Arch | null,
       mesh: null as ReturnType<typeof buildMesh> | null,
-      lx: 0, ly: 0, tx: 0, ty: 0, hasPointer: false,
-      assemble: reduce ? 1.1 : 0, started: reduce, visible: true, t0: performance.now(), last: performance.now(),
+      lx: 0,
+      ly: 0,
+      tx: 0,
+      ty: 0,
+      hasPointer: false,
+      assemble: reduce ? 1.1 : 0,
+      started: reduce,
+      visible: true,
+      t0: performance.now(),
+      last: performance.now(),
     }
 
     const build = () => {
@@ -85,14 +104,17 @@ export function ZelligeWall({ tiling = '488', theta, palette = PALETTES[0], dens
         cv.height = Math.round(st.h * st.dpr)
       }
       if (!st.hasPointer) {
-        st.tx = st.lx = -st.w * 0.12 / st.scale
-        st.ty = st.ly = st.h * 0.12 / st.scale
+        st.tx = st.lx = (-st.w * 0.12) / st.scale
+        st.ty = st.ly = (st.h * 0.12) / st.scale
       }
       setGeo({ w: st.w, h: st.h, arch: st.arch })
       infoRef.current?.({ tiles: st.mesh.tiles, polygons: st.mesh.polygons, triangles: st.mesh.vertices / 3 })
     }
 
-    const toWorld = (px: number, py: number): [number, number] => [(px - st.w / 2) / st.scale, -(py - st.h / 2) / st.scale]
+    const toWorld = (px: number, py: number): [number, number] => [
+      (px - st.w / 2) / st.scale,
+      -(py - st.h / 2) / st.scale,
+    ]
 
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect()
@@ -142,7 +164,7 @@ export function ZelligeWall({ tiling = '488', theta, palette = PALETTES[0], dens
           bevel: 0.065,
           assemble: st.assemble,
           focus: toWorld(st.w / 2, st.h * 0.38),
-          spread: Math.max(st.w, st.h) / st.scale * 0.62,
+          spread: (Math.max(st.w, st.h) / st.scale) * 0.62,
           arch: st.arch,
           mode: bpRef.current ? 1 : 0,
           lines: bpRef.current ? 0.32 : 0,
@@ -156,7 +178,10 @@ export function ZelligeWall({ tiling = '488', theta, palette = PALETTES[0], dens
       // the brass lantern + its chain, hung from the apex of the arch
       const sx = st.w / 2 + lx * st.scale
       const sy = st.h / 2 - ly * st.scale
-      lantern.current?.setAttribute('transform', `translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${(-sway * 40).toFixed(2)})`)
+      lantern.current?.setAttribute(
+        'transform',
+        `translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${(-sway * 40).toFixed(2)})`,
+      )
       if (chain.current && st.arch) {
         chain.current.setAttribute('x1', (st.w / 2).toFixed(1))
         chain.current.setAttribute('y1', (st.h - (st.arch.yc + Math.sqrt(st.arch.ra ** 2 - st.arch.e ** 2))).toFixed(1))

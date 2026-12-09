@@ -3,9 +3,11 @@ import { ui, useStore } from '../lib/store'
 import { leads, computeScore } from '../lib/leads'
 import { profile } from '../content/profile'
 import { track } from '../lib/leads'
+import { IdentitySwitch } from './Identity'
 
 function useClock(tz: string) {
-  const fmt = () => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(new Date())
+  const fmt = () =>
+    new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(new Date())
   const [t, setT] = useState(fmt)
   useEffect(() => {
     const i = window.setInterval(() => setT(fmt()), 15000)
@@ -63,9 +65,11 @@ export function Nav() {
           <span className="nav__name">{profile.name}</span>
         </a>
 
-        <div className="nav__where" aria-hidden="true">
-          <span className="nav__where-k">§</span>
-          <span key={label} className="nav__where-v">{label}</span>
+        <div className="nav__mid">
+          <IdentitySwitch />
+          <span key={label} className="nav__where-v" aria-hidden="true">
+            § {label}
+          </span>
         </div>
 
         <div className="nav__right">
@@ -86,7 +90,12 @@ export function Nav() {
             <kbd>X</kbd>
             <span>X-Ray</span>
           </button>
-          <button className="nav__btn nav__btn--term" onClick={() => ui.set({ terminal: true })} data-cursor="shell" title="Terminal (⌘K)">
+          <button
+            className="nav__btn nav__btn--term"
+            onClick={() => ui.set({ terminal: true })}
+            data-cursor="shell"
+            title="Terminal (⌘K)"
+          >
             <kbd>⌘K</kbd>
           </button>
           <a href="#contact" className={`nav__cta ${hot ? 'is-hot' : ''}`} data-cursor="let's go">

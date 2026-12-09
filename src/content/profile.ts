@@ -50,6 +50,40 @@ export const hero = {
 }
 
 /**
+ * Three interfaces, one record. Each identity rewrites the first screen —
+ * never the facts underneath it.
+ */
+export const identityCopy = {
+  human: {
+    kicker: 'The Expert',
+    lines: ['Systems that scale.', 'Revenue that'],
+    punch: 'compounds.',
+    sub: 'I architect software, AI and market systems for companies that cannot afford to get them wrong — then build the go-to-market that pays for them. **One accountable expert, from the first diagram to the signed contract.**',
+    plaqueWord: 'the expert',
+    plaqueAr: 'الخبير',
+    plaqueNote: 'one who has done the thing, under pressure, more than once — and can show the work on the same page.',
+  },
+  psycho: {
+    kicker: 'The Expert',
+    lines: ['I take systems', 'apart.'],
+    punch: 'Then they sell.',
+    sub: '',
+    plaqueWord: 'the expert',
+    plaqueAr: 'الخبير',
+    plaqueNote: 'everything on this page is watched, measured and kept. Including you.',
+  },
+  alien: {
+    kicker: 'Signal · Origin unverified',
+    lines: ['Signal acquired.', 'Origin:'],
+    punch: 'not standard.',
+    sub: 'One intelligence running four disciplines in parallel — architecture, frontier AI, on-chain markets and revenue. **No handoffs. No latency. No equivalent on this planet.**',
+    plaqueWord: 'the expert',
+    plaqueAr: 'الخبير',
+    plaqueNote: 'classification pending. Capability exceeds the local index by a wide margin.',
+  },
+} as const
+
+/**
  * The page re-composes itself for whoever is reading. Same proof — ordered by
  * what this reader values. `**bold**` is supported in `sub`.
  */
@@ -158,7 +192,7 @@ export const personas = [
 
 export const thesis = {
   statement:
-    'Most people operate in one silo. They *build,* or they *sell.* I dissect the *system,* interrogate the *intelligence* inside it, size the *risk* — then engineer the *demand* that pays for all of it. A *maâlem* never splits the craft. Neither do I.',
+    'Most people operate in one silo. They *build,* or they *sell.* I dissect the *system,* interrogate the *intelligence* inside it, size the *risk* — then engineer the *demand* that pays for all of it. An *expert* never splits the craft. Neither do I.',
   pillars: [
     {
       id: '01',
@@ -203,7 +237,7 @@ export const thesis = {
 export const mastery = {
   title: 'Certificate of Mastery',
   holder: 'Saad Bhalil',
-  rank: 'Maâlem — Systems, Intelligence, Markets & Growth',
+  rank: 'The Expert — Systems, Intelligence, Markets & Growth',
   issuer: 'Issued by the work itself',
   standard: 'Verified live, on this page',
   disciplines: [
@@ -453,4 +487,92 @@ export const skills = {
     ['ml', 'ab'],
     ['dbt', 'funnels'],
   ] as [string, string][],
+}
+
+/**
+ * The range: what one person owns end to end. Business and sales sit on the
+ * same footing as architecture and code — that is the whole point.
+ */
+export const range = {
+  chain: [
+    { k: 'Diagnose', note: 'find the real constraint' },
+    { k: 'Architect', note: 'design what survives growth' },
+    { k: 'Build', note: 'ship it, measured' },
+    { k: 'Price', note: 'make the economics work' },
+    { k: 'Sell', note: 'put it in front of buyers' },
+    { k: 'Scale', note: 'compound what works' },
+  ],
+  stops: [
+    { who: 'A consultant', at: 2 },
+    { who: 'An agency', at: 3 },
+    { who: 'A sales hire', at: 5, from: 4 },
+  ],
+  columns: [
+    {
+      id: 'arch',
+      name: 'Architecture',
+      level: 'Principal',
+      owns: [
+        'Domain models, bounded contexts and the boring decisions that keep a system cheap',
+        'Event-driven and streaming pipelines, multi-tenant SaaS, auth and billing',
+        'Cost, failure and threat models written before the first line of code',
+        'Architecture decision records a new team can inherit on day one',
+      ],
+      hold: 'A system diagram, an ADR log and a cost model — before you sign the build.',
+      proof: [
+        { label: 'This Site', href: '#sys-thissite' },
+        { label: 'Data River', href: '#sys-datariver' },
+        { label: 'Load Lab', href: '#sys-loadlab' },
+      ],
+    },
+    {
+      id: 'eng',
+      name: 'Engineering',
+      level: 'Staff',
+      owns: [
+        'TypeScript end to end — Next.js, React, Node — and Python for data and ML',
+        'Real-time graphics at 60 fps: WebGL2, three.js, custom shaders (you are inside one)',
+        'LLM products: retrieval, evaluation harnesses, red teaming, guardrails',
+        'CI/CD, observability and load tests that run before the launch, not after',
+      ],
+      hold: 'Production code, tests and dashboards — owned, documented, handed over clean.',
+      proof: [
+        { label: 'Zellige Engine', href: '#sys-zellige' },
+        { label: 'Red Team', href: '#sys-redteam' },
+        { label: 'Split Mind', href: '#sys-splitmind' },
+      ],
+    },
+    {
+      id: 'biz',
+      name: 'Business',
+      level: 'Operator',
+      owns: [
+        'Unit economics, pricing models and the margin each feature has to earn',
+        'Market sizing, positioning and the one sentence the category remembers',
+        'Risk sizing for capital decisions — drawdowns, leverage, Kelly, liquidation maths',
+        'Build-versus-buy, vendor strategy and the roadmap a CFO will approve',
+      ],
+      hold: 'A pricing model and a P&L view of the product, in the same deck as the architecture.',
+      proof: [
+        { label: 'Risk Engine', href: '#sys-risk' },
+        { label: 'Funnel Engine', href: '#sys-funnel' },
+      ],
+    },
+    {
+      id: 'sales',
+      name: 'Sales',
+      level: 'Closer',
+      owns: [
+        'Discovery that finds the real budget, the real buyer and the real deadline',
+        'Offers and proposals that close — scoped, priced, de-risked',
+        'Funnels, outbound sequences and CRM pipelines that report to the cent',
+        'Copy that converts, tested against a control — never guessed',
+      ],
+      hold: 'A working pipeline: offer, page, sequence and scoring — live, not on slides.',
+      proof: [
+        { label: 'Copy Forge', href: '#sys-copyforge' },
+        { label: 'Lead Radar', href: '#sys-leadradar' },
+      ],
+    },
+  ],
 }

@@ -11,6 +11,7 @@ import '@/styles/sections.css'
 import '@/styles/systems.css'
 import '@/styles/ornament.css'
 import '@/styles/world.css'
+import '@/styles/identity.css'
 import { profile } from '@/content/profile'
 
 const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -23,7 +24,13 @@ export const metadata: Metadata = {
   description: profile.summary,
   applicationName: profile.name,
   authors: [{ name: profile.name }],
-  openGraph: { type: 'website', title, description: profile.summary, siteName: profile.name, images: [{ url: 'og.png', width: 1200, height: 630, alt: title }] },
+  openGraph: {
+    type: 'website',
+    title,
+    description: profile.summary,
+    siteName: profile.name,
+    images: [{ url: 'og.png', width: 1200, height: 630, alt: title }],
+  },
   twitter: { card: 'summary_large_image', title, description: profile.summary, images: ['og.png'] },
 }
 

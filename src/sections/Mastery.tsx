@@ -69,7 +69,7 @@ export function Mastery() {
             place="tr"
           >
             <p className="transcript__lead" data-rv>
-              In the guilds of Fès, a maâlem’s rank was read in the walls they left behind. Mine are on this page: eleven
+              An expert is not a title you claim; it is a record you can audit. Mine is on this page: eleven
               disciplines, each one linked to a working system you can open, stress and judge for yourself.
             </p>
           </X>
@@ -136,8 +136,8 @@ export function Mastery() {
             <footer className="paper__foot">
               <div>
                 <span className="paper__k">Standing</span>
-                <b>Maâlem</b>
-                <span className="paper__small">the highest rank of the trade</span>
+                <b>The Expert</b>
+                <span className="paper__small">rank read from the work, not the résumé</span>
               </div>
               <div className="paper__sign">
                 <span className="paper__signature">{mastery.holder}</span>

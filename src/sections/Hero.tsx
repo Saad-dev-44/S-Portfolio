@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from 'react'
-import { hero, offers, personas, profile } from '../content/profile'
+import { hero, identityCopy, offers, personas, profile } from '../content/profile'
+import { identity } from '../lib/identity'
+import { Decode } from '../components/Decode'
 import { X } from '../components/XRay'
 import { ZelligeWall } from '../zellige/Wall'
 import { setPersona, usePersona, personaStore } from '../lib/persona'
@@ -8,6 +10,7 @@ import { Rich } from '../components/Rich'
 import { toast } from '../components/toast'
 import { worldOn } from '../world/state'
 import { HeroControls } from '../world/HeroControls'
+import { AlienReadout } from '../alien/Readout'
 
 const ZelligeAssembly = lazy(() => import('../zellige/Assembly'))
 
@@ -45,8 +48,12 @@ function Dimension({ target }: { target: RefObject<HTMLElement | null> }) {
 export function Hero() {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const [gl] = useState(hasWebGL)
-  const [palace] = useState(worldOn)
+  const [webgl2] = useState(worldOn)
+  const id = useStore(identity, (s) => s.id)
+  const copy = identityCopy[id]
+  const alien = id === 'alien'
   const p = usePersona()
+  const sub = p.id === 'any' && copy.sub ? copy.sub : p.sub
   const changedAt = useStore(personaStore, (s) => s.changedAt)
   const pick = (id: (typeof personas)[number]['id']) => {
     const next = p.id === id ? 'any' : id
@@ -78,13 +85,13 @@ export function Hero() {
               className="hero__titlewrap"
             >
               <h1 className="hero__title" ref={titleRef}>
-                {hero.lines.map((l, i) => (
-                  <span className="hero__line" key={l} style={{ ['--i' as string]: i }}>
-                    <span>{l}</span>
+                {copy.lines.map((l, i) => (
+                  <span className="hero__line" key={id + l} style={{ ['--i' as string]: i }}>
+                    <span>{alien ? <Decode text={l} delay={300 + i * 380} /> : l}</span>
                   </span>
                 ))}
-                <span className="hero__line" style={{ ['--i' as string]: hero.lines.length }}>
-                  <em>{hero.punch}</em>
+                <span className="hero__line" key={id + 'punch'} style={{ ['--i' as string]: copy.lines.length }}>
+                  <em>{alien ? <Decode text={copy.punch} delay={1100} /> : copy.punch}</em>
                 </span>
               </h1>
             </X>
@@ -92,12 +99,12 @@ export function Hero() {
 
             <X
               title="Authority by precedent"
-              note="Instead of listing adjectives, borrow seven centuries of authority: maâlem means master. The reader files me under ‘craftsman’ before reading a single claim."
+              note="Instead of listing adjectives, one claim the whole page has to back up: the expert. The reader files me under ‘proven’ before reading a single résumé line."
               place="r"
               className="xr--fit"
             >
-              <p className="hero__sub" key={p.id}>
-                <Rich text={p.sub} />
+              <p className="hero__sub" key={p.id + id}>
+                <Rich text={sub} />
               </p>
             </X>
             <div className="hero__ctas">
@@ -146,12 +153,10 @@ export function Hero() {
             title="Un-copyable identity"
             note="A template can’t produce this: it’s computed from a 1925 geometric method, lit in a custom shader, and rooted in where I’m from. Memorable beats ‘clean’."
             place="it"
-            className={`hero__wall ${palace ? 'hero__wall--world' : ''}`}
+            className={`hero__wall ${webgl2 && id !== 'human' ? 'hero__wall--world' : ''}`}
           >
-            {palace ? (
-              <div className="hero__gate">
-                <HeroControls />
-              </div>
+            {webgl2 && id !== 'human' ? (
+              <div className="hero__gate">{alien ? <AlienReadout /> : <HeroControls />}</div>
             ) : gl ? (
               <Suspense fallback={<div className="asm asm--loading" aria-hidden="true" />}>
                 <ZelligeAssembly />
@@ -160,13 +165,13 @@ export function Hero() {
               <ZelligeWall tiling="488" />
             )}
             <div className="hero__plaque">
-              <span className="hero__plaque-word">maâlem</span>
+              <span className="hero__plaque-word">{copy.plaqueWord}</span>
               <span className="hero__plaque-ar" lang="ar">
-                مْعلّم
+                {copy.plaqueAr}
               </span>
               <p>
-                <i>n.</i>a master craftsman. In Fès, the highest title of the trade — earned at the workbench, recognised
-                by the work.
+                <i>n.</i>
+                {copy.plaqueNote}
               </p>
             </div>
           </X>

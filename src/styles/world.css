@@ -124,7 +124,8 @@ html.has-world .frieze {
   .narr {
     left: 12px;
     right: 12px;
-    bottom: 64px;
+    top: calc(var(--nav-h) + 10px);
+    bottom: auto;
     max-width: none;
     padding: 9px 12px 10px;
     font-size: 0.95rem;

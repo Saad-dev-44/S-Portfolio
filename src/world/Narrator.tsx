@@ -10,6 +10,7 @@ import { worldUi } from './state'
 const LINES: Record<string, string> = {
   hero: 'Welcome to the palace. I keep everything I know in rooms. Scroll — and walk.',
   thesis: 'One rule. I take a system apart until I know exactly where it breaks.',
+  range: 'Six links in the chain. Other people own one or two. I own every link, and so I own the outcome.',
   work: 'The workshop. Ten machines, all running. Touch anything. I’m watching what you touch.',
   'sys-zellige': 'Seven centuries of geometry, recomputed while you read this sentence.',
   'sys-funnel': 'Every leak in a funnel has a number. I find the number first.',

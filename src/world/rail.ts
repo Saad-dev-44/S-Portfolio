@@ -66,6 +66,7 @@ export function measure(): Rail {
   const ids: [string, string][] = [
     ['hero', 'Gate'],
     ['thesis', 'The rule'],
+    ['range', 'The range'],
     ['work', 'Workshop'],
     ['arsenal', 'Arsenal'],
     ['mastery', 'Mastery'],

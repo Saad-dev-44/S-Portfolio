@@ -1,69 +1,43 @@
 import type { Metadata, Viewport } from 'next'
-import '@fontsource-variable/archivo/wdth.css'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
-import '@/styles/globals.css'
+import '@fontsource-variable/bodoni-moda/opsz.css'
+import '@fontsource-variable/bodoni-moda/opsz-italic.css'
+import '@fontsource-variable/reem-kufi'
+import '@/styles/tokens.css'
+import '@/styles/base.css'
+import '@/styles/shell.css'
+import '@/styles/sections.css'
+import '@/styles/systems.css'
+import '@/styles/ornament.css'
+import { profile } from '@/content/profile'
 
-import { identity } from '@/content/site'
-import SmoothScroll from '@/components/layout/SmoothScroll'
-import Preloader from '@/components/layout/Preloader'
-import Header from '@/components/layout/Header'
-import RevealController from '@/components/layout/RevealController'
-import Cursor from '@/components/cursor/Cursor'
-import SceneRoot from '@/components/scene/SceneRoot'
-
-const title = `${identity.name} — ${identity.positioning.join(' · ')}`
-const description =
-  'Saad Bhalil engineers high-craft software systems, stress-tests frontier AI, executes in digital-asset markets and builds the commercial pipelines that turn technical leverage into revenue.'
-
-/** Your final domain. On Vercel it is picked up automatically; set NEXT_PUBLIC_SITE_URL to override. */
 const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || (vercelUrl ? `https://${vercelUrl}/` : 'http://localhost:3000/')
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (vercelUrl ? `https://${vercelUrl}/` : 'http://localhost:3000/')
+const title = `${profile.name} — ${profile.role}`
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title,
-  description,
-  applicationName: identity.name,
-  authors: [{ name: identity.name }],
-  openGraph: {
-    type: 'website',
-    title,
-    description,
-    siteName: identity.name,
-    images: [{ url: 'og.png', width: 1200, height: 630, alt: title }],
-  },
-  twitter: { card: 'summary_large_image', title, description, images: ['og.png'] },
-  robots: { index: true, follow: true },
+  description: profile.summary,
+  applicationName: profile.name,
+  authors: [{ name: profile.name }],
+  openGraph: { type: 'website', title, description: profile.summary, siteName: profile.name, images: [{ url: 'og.png', width: 1200, height: 630, alt: title }] },
+  twitter: { card: 'summary_large_image', title, description: profile.summary, images: ['og.png'] },
 }
 
 export const viewport: Viewport = {
-  themeColor: '#060608',
+  themeColor: '#09090a',
   colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
 }
 
-/* Runs before paint: flags JS + reduced motion so reveal states never flash. */
-const boot = `(function(){var d=document.documentElement;d.classList.add('js');if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('reduced');})();`
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: boot }} />
-      </head>
-      <body>
-        <SmoothScroll />
-        <SceneRoot />
-        <Preloader />
-        <Header />
-        {children}
-        <RevealController />
-        <Cursor />
-      </body>
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <body>{children}</body>
     </html>
   )
 }

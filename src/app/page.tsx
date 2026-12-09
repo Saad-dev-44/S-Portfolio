@@ -1,22 +1,19 @@
-import Hero from '@/sections/Hero'
-import Thesis from '@/sections/Thesis'
-import Capabilities from '@/sections/Capabilities'
-import Work from '@/sections/Work'
-import Contact from '@/sections/Contact'
-import Footer from '@/components/layout/Footer'
-import styles from './page.module.css'
+import ClientApp from './ClientApp'
+import { profile, contactInfo } from '@/content/profile'
 
 export default function Home() {
   return (
     <>
-      <main className={styles.main}>
-        <Hero />
-        <Thesis />
-        <Capabilities />
-        <Work />
-        <Contact />
-      </main>
-      <Footer />
+      {/* Crawler / no-JS shell. Removed from view the moment the app mounts. */}
+      <div id="static-shell" className="static-shell">
+        <h1>{profile.name}</h1>
+        <p>{profile.role}</p>
+        <p>{profile.summary}</p>
+        <p>
+          <a href={`mailto:${contactInfo.email}`}>{contactInfo.email}</a> · {contactInfo.phoneDisplay}
+        </p>
+      </div>
+      <ClientApp />
     </>
   )
 }

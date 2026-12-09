@@ -1,72 +1,184 @@
-import { hero, identity, capabilities } from '@/content/site'
-import Split from '@/components/ui/Split'
-import Button from '@/components/ui/Button'
-import styles from './Hero.module.css'
+import { lazy, Suspense, useEffect, useRef, useState, type RefObject } from 'react'
+import { hero, offers, personas, profile } from '../content/profile'
+import { X } from '../components/XRay'
+import { ZelligeWall } from '../zellige/Wall'
+import { setPersona, usePersona, personaStore } from '../lib/persona'
+import { useStore } from '../lib/store'
+import { Rich } from '../components/Rich'
+import { toast } from '../components/toast'
 
-export default function Hero() {
+const ZelligeAssembly = lazy(() => import('../zellige/Assembly'))
+
+/** WebGL2 or bust: without it the flat, hand-drawn wall from V3 takes over. */
+function hasWebGL() {
+  try {
+    const c = document.createElement('canvas')
+    return !!(c.getContext('webgl2') || c.getContext('webgl'))
+  } catch {
+    return false
+  }
+}
+
+/** Architect's dimension line — measures the headline live. */
+function Dimension({ target }: { target: RefObject<HTMLElement | null> }) {
+  const [w, setW] = useState(0)
+  useEffect(() => {
+    const el = target.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setW(Math.round(el.getBoundingClientRect().width)))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [target])
   return (
-    <section id="top" className={styles.hero} data-scene="hero" aria-labelledby="hero-title">
-      <div className={`container ${styles.grid}`}>
-        <div className={styles.metaRow}>
-          <span className="mono" data-intro-reveal>
-            ( Portfolio — MMXXVI )
-          </span>
-          <span className="mono" data-intro-reveal>
-            {identity.location}
-          </span>
-          <span className={`mono ${styles.coords}`} data-intro-reveal>
-            {identity.coordinates}
-          </span>
-        </div>
+    <div className="dim" style={{ width: w || undefined }} aria-hidden="true">
+      <span className="dim__tick" />
+      <span className="dim__line" />
+      <span className="dim__label">{w} px · measured live</span>
+      <span className="dim__line" />
+      <span className="dim__tick" />
+    </div>
+  )
+}
 
-        <div className={styles.body}>
-          <p className={styles.eyebrow} data-intro-reveal>
-            <span className={styles.eyebrowRule} />
-            <span className="mono">{hero.eyebrow}</span>
-          </p>
+export function Hero() {
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const [gl] = useState(hasWebGL)
+  const p = usePersona()
+  const changedAt = useStore(personaStore, (s) => s.changedAt)
+  const pick = (id: (typeof personas)[number]['id']) => {
+    const next = p.id === id ? 'any' : id
+    setPersona(next)
+    const np = personas.find((x) => x.id === next)!
+    if (next !== 'any') toast(`Page re-composed for ${np.short}.`, 'accent')
+  }
 
-          <ul className={styles.roles} aria-label="Positioning">
-            {identity.positioning.map((role, i) => (
-              <li key={role} data-intro-reveal>
-                <span className={styles.roleIdx}>{String(i + 1).padStart(2, '0')}</span>
-                {role}
-              </li>
-            ))}
-          </ul>
+  return (
+    <section id="hero" className="hero" data-section="hero" data-label="Index">
+      <div className="wrap">
+        <div className="hero__grid">
+          <div className="hero__text">
+            <div className="hero__kicker">
+              <span>{profile.name}</span>
+              <span className="hero__kicker-sep hide-sm" />
+              <span className="hide-sm">{profile.role}</span>
+              <span className="hero__kicker-sep" />
+              <span className="hero__avail">
+                <span className="led led--ok led--pulse" />
+                {profile.availability}
+              </span>
+            </div>
 
-          <p className={styles.lead} data-intro-reveal>
-            {hero.lead}
-          </p>
+            <X
+              title="Pattern interrupt"
+              note="Outcome first, job title never. The promise (‘sells’) is in the first line; the craft (‘zellige’) is the only coloured, italic phrase — the eye lands on the difference."
+              place="r"
+              className="hero__titlewrap"
+            >
+              <h1 className="hero__title" ref={titleRef}>
+                {hero.lines.map((l, i) => (
+                  <span className="hero__line" key={l} style={{ ['--i' as string]: i }}>
+                    <span>{l}</span>
+                  </span>
+                ))}
+                <span className="hero__line" style={{ ['--i' as string]: hero.lines.length }}>
+                  <em>{hero.punch}</em>
+                </span>
+              </h1>
+            </X>
+            <Dimension target={titleRef} />
 
-          <div className={styles.ctas} data-intro-reveal>
-            <Button href="#work">{hero.ctaPrimary}</Button>
-            <Button href="#contact" variant="ghost">
-              {hero.ctaSecondary}
-            </Button>
+            <X
+              title="Authority by precedent"
+              note="Instead of listing adjectives, borrow seven centuries of authority: maâlem means master. The reader files me under ‘craftsman’ before reading a single claim."
+              place="r"
+              className="xr--fit"
+            >
+              <p className="hero__sub" key={p.id}>
+                <Rich text={p.sub} />
+              </p>
+            </X>
+            <div className="hero__ctas">
+              <a href="#work" className="btn btn--primary" data-cursor="proof">
+                {p.cta} <span aria-hidden="true">↓</span>
+              </a>
+              <a href="#contact" className="btn btn--ghost" data-cursor="let's go">
+                Start a project
+              </a>
+            </div>
+
+            <X
+              title="Message–market fit"
+              note="One click re-composes the page for the reader: the intro, the call to action, the order of the systems and the recommended engagement. Same proof, ordered by what this reader values."
+              place="r"
+              className="xr--fit"
+            >
+              <div className="persona" role="group" aria-label="Tailor this page for your role">
+                <span className="persona__k">Tailor this page for</span>
+                <div className="persona__opts">
+                  {personas
+                    .filter((x) => x.id !== 'any')
+                    .map((x) => (
+                      <button
+                        key={x.id}
+                        className={`persona__b ${p.id === x.id ? 'is-on' : ''}`}
+                        aria-pressed={p.id === x.id}
+                        onClick={() => pick(x.id)}
+                        data-cursor="tailor"
+                      >
+                        {x.label}
+                      </button>
+                    ))}
+                </div>
+              </div>
+              {p.id !== 'any' && changedAt > 0 && (
+                <p className="persona__note" key={changedAt}>
+                  Re-composed for {p.short}: intro rewritten · systems re-ordered ·{' '}
+                  {offers.find((o) => o.id === p.featured)?.name} recommended.
+                </p>
+              )}
+            </X>
           </div>
+
+          <X
+            title="Un-copyable identity"
+            note="A template can’t produce this: it’s computed from a 1925 geometric method, lit in a custom shader, and rooted in where I’m from. Memorable beats ‘clean’."
+            place="it"
+            className="hero__wall"
+          >
+            {gl ? (
+              <Suspense fallback={<div className="asm asm--loading" aria-hidden="true" />}>
+                <ZelligeAssembly />
+              </Suspense>
+            ) : (
+              <ZelligeWall tiling="488" />
+            )}
+            <div className="hero__plaque">
+              <span className="hero__plaque-word">maâlem</span>
+              <span className="hero__plaque-ar" lang="ar">
+                مْعلّم
+              </span>
+              <p>
+                <i>n.</i>a master craftsman. In Fès, the highest title of the trade — earned at the workbench, recognised
+                by the work.
+              </p>
+            </div>
+          </X>
         </div>
 
-        <h1 id="hero-title" className={styles.title}>
-          <Split as="span" mode="intro" text={[identity.first, identity.last]} className={styles.titleText} />
-          <span className="visually-hidden"> — {identity.positioning.join(', ')}</span>
-        </h1>
-
-        <div className={styles.footRow}>
-          <a href="#thesis" className={styles.scroll} data-intro-reveal data-cursor="link">
-            <span className={styles.scrollTrack}>
-              <span className={styles.scrollBead} />
-            </span>
-            <span className="mono">Scroll to enter</span>
-          </a>
-          <ol className={styles.pillars} data-intro-reveal>
-            {capabilities.pillars.map((p) => (
-              <li key={p.id}>
-                <span>{p.id}</span>
-                {p.short}
-              </li>
+        <X
+          title="Specificity > adjectives"
+          note="No ‘passionate’, no ‘innovative’. Countable claims the visitor can verify on this same page — every number here is literally true."
+          place="tr"
+        >
+          <dl className="hero__stats">
+            {hero.stats.map((s) => (
+              <div key={s.label} className="hero__stat" data-rv>
+                <dt>{s.value}</dt>
+                <dd>{s.label}</dd>
+              </div>
             ))}
-          </ol>
-        </div>
+          </dl>
+        </X>
       </div>
     </section>
   )

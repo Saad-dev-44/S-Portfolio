@@ -1,20 +1,28 @@
 import type { NextConfig } from 'next'
+import { execSync } from 'node:child_process'
 
-/**
- * Static export: the site is fully static, so it deploys to GitHub Pages,
- * Vercel, Netlify or any CDN. On GitHub Pages the workflow passes the
- * repository sub-path through NEXT_PUBLIC_BASE_PATH (e.g. "/S-Portfolio").
- */
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || ''
+/** The commit this build was made from: the host's env first, then git. */
+function commit(): string {
+  const env = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || process.env.COMMIT_REF
+  if (env) return env.slice(0, 7)
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+  } catch {
+    return 'local'
+  }
+}
 
 const config: NextConfig = {
   output: 'export',
-  basePath,
   trailingSlash: true,
   reactStrictMode: true,
   poweredByHeader: false,
   images: { unoptimized: true },
   transpilePackages: ['three'],
+  env: {
+    NEXT_PUBLIC_COMMIT: commit(),
+    NEXT_PUBLIC_BUILD_TIME: new Date().toISOString(),
+  },
 }
 
 export default config

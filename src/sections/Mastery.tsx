@@ -69,7 +69,7 @@ export function Mastery() {
             place="tr"
           >
             <p className="transcript__lead" data-rv>
-              In the guilds of Fès, a maâlem’s rank was read in the walls they left behind. Mine are on this page: nine
+              In the guilds of Fès, a maâlem’s rank was read in the walls they left behind. Mine are on this page: eleven
               disciplines, each one linked to a working system you can open, stress and judge for yourself.
             </p>
           </X>

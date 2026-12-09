@@ -1,81 +1,60 @@
-# Saad Bhalil — Portfolio
+# Saad Bhalil — Portfolio (V5)
 
 **Full-Stack Systems Architect · AI & Web3 Strategist · Growth Operator**
 
-An architectural, dark-mode portfolio built around one continuous 3D object: a liquid-obsidian monolith that responds to the cursor and moves through the page as you scroll.
+A workshop, not a brochure. Ten live systems run in the visitor's tab. Fig. 1 is a zellige panel
+built as real 3D geometry, which you can pull apart into an exploded axonometric view. The page
+watches politely, and nothing leaves the tab.
 
-**Stack:** Next.js 16 (App Router, static export) · React 19 · strict TypeScript · CSS Modules + design tokens · three.js / React Three Fiber / drei · custom GLSL · Lenis · GSAP ScrollTrigger
-**Hosting:** Vercel (static export, no backend, no environment variables required).
+**Stack:** Next.js 16 (App Router, static export) · React 19 · strict TypeScript · global CSS design
+tokens · three.js / React Three Fiber / drei for Fig. 1 · hand-written Canvas 2D for the systems.
+No animation or UI libraries.
+**Hosting:** Vercel (static files, no backend, no environment variables required).
 
 ---
 
-## Edit before deploying
+## Edit before going live
 
-All copy lives in **`src/content/site.ts`**. Search it for `EDIT ME`:
+All copy lives in **`src/content/profile.ts`**:
 
-- [ ] `contact.telegramHandle`: your Telegram handle, without the `@`.
-- [ ] `identity.availability`: keep it true.
-- [ ] `work.projects`: entries `02` (Adversarial Eval Harness) and `03` (Execution Console) are **placeholder slots** with illustrative metrics. Replace their copy and figures with real ones (or set different projects). Entries `01` and `04` are based on systems from the previous version of this site.
-- [ ] Custom domain: Vercel's production URL is used for Open Graph images automatically; set `NEXT_PUBLIC_SITE_URL` if you add your own domain.
+- [ ] `contactInfo.telegram`: your Telegram handle, without the `@` (currently `your_handle`).
+- [ ] `offers`: prices and scopes are starting points. Set your real ones.
+- [ ] `profile.availability`: keep it true.
+- [ ] Custom domain: Open Graph uses Vercel's production URL automatically. Set `NEXT_PUBLIC_SITE_URL` if you add a domain.
 
-The email (`saadbhl.n1@gmail.com`) and phone/WhatsApp (`+212 712 355 597`) are already set.
+The email (`saadbhl.n1@gmail.com`) and phone/WhatsApp (`+212 712 355 597`) are already set. There are
+no GitHub or LinkedIn links anywhere.
+
+## What's on the page
+
+| | |
+|---|---|
+| **Gate** | Reads the visitor's display, clock, cores, GPU and language locally, then states "transmitted: 0 bytes". |
+| **Fig. 1** (`src/zellige/solid.ts`, `Assembly.tsx`) | Hankin outlines → mitred grout joint → chamfered glaze → body, clipped to a pointed arch, in one draw call. Pieces fly in on load. **E** toggles the exploded view with layer callouts. Without WebGL it falls back to the flat V3 wall. |
+| **Systems** | SYS-00 Zellige Engine · 01 Funnel Engine · 02 Load Lab · 03 Split Mind · 04 Copy Forge · 05 Lead Radar · 06 This Site · 07 Data River · **08 Red Team** (AI attack/defence evaluation) · **09 Risk Engine** (position sizing, liquidation, Monte Carlo). Each sits in a machined chassis that turns to face the pointer and squares up when you reach inside. |
+| **Observer** | Crosshair cursor with live coordinates, a telemetry rail (time observed, depth, section, hesitations) and two remarks it can't keep to itself. |
+| Kept from V3 | Persona re-composition, X-Ray annotations, Blueprint mode, ⌘K terminal, achievements, lead scoring, the brief. |
 
 ## Architecture
 
 ```
 src/
-  app/                 layout (fonts, metadata, global shell), page, icon, 404
-  content/site.ts      every word on the site
-  styles/
-    variables.css      design tokens: colour, type scale, space, motion, layers
-    globals.css        reset, primitives, reveal hooks
-  sections/            Hero · Thesis · Capabilities · Work (+ WorkList) · Contact
-  components/
-    scene/             SceneRoot (tiering + lazy WebGL) · Experience (R3F canvas)
-                       choreography.ts (scroll poses) · shaders.ts (GLSL)
-    layout/            SmoothScroll (Lenis ⇄ GSAP) · RevealController · Preloader · Header · Footer
-    cursor/            Cursor (dot + damped ring, morphs on links and labels)
-    ui/                Split · Magnetic · Button · SectionHead · Glyph · Spotlight · ProjectVisual · CopyButton · LocalTime
-  lib/                 experience store (DOM ⇄ WebGL), device tiering, motion, intro, lenis
+  app/            layout (fonts, metadata, global CSS), page (static crawler shell + client app), icon, 404
+  App.tsx         the client app (rendered client-only via next/dynamic)
+  content/        profile.ts: every word on the site
+  sections/       Hero · Thesis · Systems · Arsenal · Mastery · Process · Offers · Contact · Footer
+  systems/        the ten live systems, each its own lazy chunk
+  zellige/        geometry.ts (Hankin construction) · solid.ts (3D pieces) · Assembly.tsx (R3F) · Wall/gl (2D fallback)
+  components/     Boot (gate) · Observer · Cursor · Nav · Terminal · XRay · Medals · Toasts · ui
+  lib/            store, hooks, lead model, achievements, stats, format
+  styles/         tokens · base · shell · sections · systems · ornament
 ```
 
-Every component has its own `.module.css`; all values come from `variables.css`. No Tailwind and no UI kit.
-
-### The monolith
-
-- **Geometry:** an icosphere projected onto a superellipsoid. The exponent `k` morphs it from a pebble (k = 2) to an architectural block (k ≈ 8). It's then stretched, twisted around Y and displaced by simplex noise. Normals are rebuilt in the vertex shader by finite differences, so lighting stays exact under any deformation.
-- **Shading:** black chrome with a procedural photo studio: a key softbox, a champagne rim strip, a top panel and a horizon line, all sampled by reflection direction. No HDRI, no environment map, no post-processing.
-- **Motion:** each section has a pose (position, scale, k, twist, noise, dim, ring tilt). The object damps toward the pose under the viewport's centre line and blends into the next one as it approaches. Cursor position adds parallax and moves the studio lights; scroll velocity adds a little kinetic distortion.
-- **Performance:** `dpr={[1, 2]}`, adaptive via `PerformanceMonitor`. The WebGL chunk is loaded lazily, only on devices that will run it. Geometries are disposed on unmount. Phones get lighter geometry and fewer particles. Reduced motion, data saver, very low-end hardware or no WebGL2 get a static CSS monolith instead.
-
-### Motion system
-
-- **Lenis** drives scrolling from GSAP's ticker, so ScrollTrigger and the WebGL scene read one synchronised position.
-- **RevealController** choreographs declarative attributes (`data-split`, `data-reveal`, `data-scrub`, `data-rule`), which keeps the sections themselves server components.
-- Reveal states are only hidden when JavaScript is running and motion is allowed, so the page always reads without JS.
-
-## Run it
-
-Requires Node 20.9+.
+## Commands
 
 ```bash
-npm install
+npm ci
+npm run dev       # http://localhost:3000
+npm run lint
+npm run build     # static export to out/
 ```
-
-```bash
-npm run dev
-```
-
-```bash
-npm run lint && npm run build
-```
-
-`npm run build` writes the static site to `out/`.
-
-## Deploy
-
-The repository is linked to Vercel: every push deploys. Build command `npm run build`, output directory `out` (Vercel detects both).
-
----
-
-© Saad Bhalil

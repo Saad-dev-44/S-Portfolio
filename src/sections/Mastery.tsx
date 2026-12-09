@@ -141,7 +141,7 @@ export function Mastery() {
               </div>
               <div className="paper__sign">
                 <span className="paper__signature">{mastery.holder}</span>
-                <span className="paper__k">Countersigned by eight running systems</span>
+                <span className="paper__k">Countersigned by ten running systems</span>
               </div>
             </footer>
             <Frieze height={16} className="paper__frieze paper__frieze--b" />

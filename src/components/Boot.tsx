@@ -3,18 +3,56 @@ import { profile } from '../content/profile'
 import { Field, hankin, pathOf } from '../zellige/ornament'
 import { archFor, archPath } from '../zellige/gl'
 
-const LINES = [
-  ['compiling shaders', 'ok'],
-  ['cutting the tiles · one rule', 'ok'],
-  ['waking 8 live systems', 'ok'],
-  ['lighting the lantern', 'ok'],
-] as const
+/** GPU name, if the browser is willing to say. Read once, context released. */
+function gpu(): string {
+  try {
+    const c = document.createElement('canvas')
+    const gl = c.getContext('webgl')
+    if (!gl) return 'no webgl'
+    const ext = gl.getExtension('WEBGL_debug_renderer_info')
+    const raw = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER))
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    const clean = raw
+      .replace(/^ANGLE \((.*)\)$/, '$1')
+      .replace(/Direct3D.*$|OpenGL.*$|vs_\d.*$|\(0x[0-9a-f]+\)/gi, '')
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean)
+    return (clean[1] ?? clean[0] ?? 'unknown').slice(0, 28)
+  } catch {
+    return 'withheld'
+  }
+}
+
+/**
+ * The intake. Everything here is read from this device, by this tab — and
+ * goes nowhere. The last line is the point.
+ */
+function profileVisitor(): [string, string][] {
+  const n = navigator as Navigator & { deviceMemory?: number }
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'unknown'
+  const time = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  const hw = [
+    n.hardwareConcurrency ? `${n.hardwareConcurrency} cores` : null,
+    n.deviceMemory ? `≥${n.deviceMemory} GB` : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  return [
+    ['display', `${screen.width} × ${screen.height} · @${Math.round(devicePixelRatio * 100) / 100}x`],
+    ['local time', `${time} · ${tz.split('/').pop()?.replace(/_/g, ' ')}`],
+    ['hardware', hw || 'withheld'],
+    ['graphics', gpu()],
+    ['language', n.language || 'unknown'],
+    ['transmitted', '0 bytes'],
+  ]
+}
 
 const KHATAM = hankin(8, 40, 67.5)
 const STAR = pathOf(KHATAM.star)
 const OCT = pathOf(KHATAM.V)
 
-const LOAD = 1650 // ms of "loading"
+const LOAD = 2350 // ms of "loading"
 const OPEN = 1150 // ms for the doors
 
 /**
@@ -33,6 +71,7 @@ export function Boot() {
   })
   const [phase, setPhase] = useState<'load' | 'open'>('load')
   const [lines, setLines] = useState(0)
+  const [LINES] = useState(() => (show ? profileVisitor() : []))
   const pctRef = useRef<HTMLSpanElement>(null)
   const barRef = useRef<HTMLSpanElement>(null)
   const cell = typeof window !== 'undefined' && window.innerWidth < 640 ? 78 : 118
@@ -61,7 +100,7 @@ export function Boot() {
       if (p < 1) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
-    LINES.forEach((_, i) => timers.push(window.setTimeout(() => setLines(i + 1), 220 + i * 340)))
+    LINES.forEach((_, i) => timers.push(window.setTimeout(() => setLines(i + 1), 200 + i * 330)))
     const open = () => {
       if (done) return
       done = true
@@ -82,7 +121,7 @@ export function Boot() {
       window.removeEventListener('pointerdown', skip)
       document.documentElement.classList.remove('is-booting')
     }
-  }, [show])
+  }, [show, LINES])
 
   if (!show) return null
   return (
@@ -105,7 +144,7 @@ export function Boot() {
           <circle r="13" pathLength={1} />
         </svg>
         <div className="boot__name">{profile.name}</div>
-        <div className="boot__cap">The workshop · Fès × the internet</div>
+        <div className="boot__cap">Observation in progress · nothing leaves this tab</div>
       </div>
 
       <div className="gate__load">
@@ -124,7 +163,7 @@ export function Boot() {
           <span>
             <span ref={pctRef}>000</span>%
           </span>
-          <span>click or press any key to enter</span>
+          <span>any key · you are expected</span>
         </div>
       </div>
     </div>

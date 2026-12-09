@@ -1,4 +1,13 @@
-import { lazy, Suspense, useMemo, useRef, type ComponentType, type LazyExoticComponent } from 'react'
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  type ComponentType,
+  type LazyExoticComponent,
+  type RefObject,
+} from 'react'
 import { Emblem } from '../zellige/ornament'
 import { SectionHead } from '../components/SectionHead'
 import { X } from '../components/XRay'
@@ -14,6 +23,8 @@ const CopyForge = lazy(() => import('../systems/CopyForge'))
 const LeadRadar = lazy(() => import('../systems/LeadRadar'))
 const ThisSite = lazy(() => import('../systems/ThisSite'))
 const DataRiver = lazy(() => import('../systems/DataRiver'))
+const RedTeam = lazy(() => import('../systems/RedTeam'))
+const RiskEngine = lazy(() => import('../systems/RiskEngine'))
 
 interface Sys {
   dom: string
@@ -43,7 +54,10 @@ const SYSTEMS: Sys[] = [
       'Every region emitted as a fan whose outer edge is a strapwork line — exact edge distance for free',
       'Raw WebGL2, one draw call: glaze tilt, bevels, grout, strapwork and a pierced-lantern light, all in the fragment shader',
     ],
-    proves: ['I turn mathematics into something people stop scrolling for', 'I go to the metal when the product needs it'],
+    proves: [
+      'I turn mathematics into something people stop scrolling for',
+      'I go to the metal when the product needs it',
+    ],
     Demo: ZelligeLab,
   },
   {
@@ -60,7 +74,10 @@ const SYSTEMS: Sys[] = [
       'Sensitivity engine re-runs the whole model once per lever and ranks the profit deltas',
       'Particle renderer on canvas; survival √-scaled so thin funnels stay visible',
     ],
-    proves: ['I think in CAC, LTV and payback — not likes', 'I can turn a business into a model, and a model into an interface'],
+    proves: [
+      'I think in CAC, LTV and payback — not likes',
+      'I can turn a business into a model, and a model into an interface',
+    ],
     Demo: FunnelEngine,
   },
   {
@@ -141,7 +158,7 @@ const SYSTEMS: Sys[] = [
     problem:
       'A portfolio that claims “architect” should survive an architecture review. So here is mine — with live metrics and the decisions written down.',
     arch: [
-      'Static bundle, React shell, eight systems code-split and mounted on approach',
+      'Static bundle, React shell, ten systems code-split and mounted on approach',
       'One event bus feeds Lead Radar, X-Ray and the terminal',
       'Build plugin measures the real bundle and injects the numbers at compile time',
     ],
@@ -162,13 +179,65 @@ const SYSTEMS: Sys[] = [
       'At-least-once vs exactly-once: replayed offsets double-count, transactional commits don’t (−15% throughput)',
       'Real sketches on every event in your tab: HyperLogLog (4 KB, ~1.6% error) and Count-Min (32 KB) checked live against the exact answer',
     ],
-    proves: ['I design data platforms that stay correct under failure', 'I know when an approximate answer is the right answer'],
+    proves: [
+      'I design data platforms that stay correct under failure',
+      'I know when an approximate answer is the right answer',
+    ],
     Demo: DataRiver,
+  },
+  {
+    dom: 'sys-redteam',
+    key: 'redteam',
+    code: 'SYS-08',
+    name: 'Red Team',
+    tagline: 'A model guarding a secret. Seven ways to make it talk.',
+    domains: ['AI red teaming', 'LLM evaluation', 'Statistics'],
+    problem:
+      'Teams ship a system prompt and call it security. Then a retrieved document, a role-play or a base64 string walks the secret out — and nobody can say how often, or what the fix costs the honest user.',
+    arch: [
+      'Seven attack classes (override, persona, encoding, splitting, indirect injection, many-shot, translation) against four defence layers',
+      'Common random numbers: every configuration replays the same 1,680 draws, so a change in success rate is the defence — not the dice',
+      'Wilson 95% intervals per attack, and the over-refusal each layer charges benign users, on the same screen',
+    ],
+    proves: [
+      'I break models methodically — taxonomy, budget, regression — not by folklore',
+      'I price safety as a trade-off, in numbers a product team can act on',
+    ],
+    Demo: RedTeam,
+  },
+  {
+    dom: 'sys-risk',
+    key: 'risk',
+    code: 'SYS-09',
+    name: 'Risk Engine',
+    tagline: 'Conviction is cheap. Sizing is the whole job.',
+    domains: ['Crypto markets', 'Risk management', 'Monte Carlo'],
+    problem:
+      'Most leveraged accounts do not die from bad ideas. They die from size: leverage picked first, a stop that sits beyond the liquidation price, and one equity curve mistaken for the future.',
+    arch: [
+      'Position size derived from the invalidation distance and the risk budget — leverage only sets the margin posted',
+      'Isolated-margin liquidation with maintenance margin, checked against the stop: the trade can be right and still be closed',
+      '320 seeded futures with fees and fixed-fraction compounding: percentile bands, Kelly multiple, odds of a 50% drawdown',
+    ],
+    proves: [
+      'I separate the thesis from the position — and the position from the emotion',
+      'I reason about markets in distributions, not anecdotes',
+    ],
+    Demo: RiskEngine,
   },
 ]
 
 /** Every system is a piece with its own symmetry. */
-const FOLD: Record<string, number> = { zellige: 8, funnel: 6, loadlab: 10, splitmind: 5, copyforge: 7, leadradar: 9, thissite: 4, datariver: 12 }
+const FOLD: Record<string, number> = {
+  zellige: 8,
+  funnel: 6,
+  loadlab: 10,
+  splitmind: 5,
+  copyforge: 7,
+  leadradar: 9,
+  thissite: 4,
+  datariver: 12,
+}
 
 function Booting({ code }: { code: string }) {
   return (
@@ -178,9 +247,66 @@ function Booting({ code }: { code: string }) {
   )
 }
 
+/**
+ * The chassis watches you. While the pointer is elsewhere on the page the
+ * module turns, a few degrees, to face it; the moment you reach inside, it
+ * squares up flat so every control is exactly where it looks.
+ */
+function useChassis(ref: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (matchMedia('(pointer: coarse)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    let inView = false
+    let px = -1
+    let py = -1
+    const io = new IntersectionObserver(([e]) => (inView = e.isIntersecting))
+    io.observe(el)
+    const apply = () => {
+      raf = 0
+      const r = el.getBoundingClientRect()
+      const inside = px >= r.left && px <= r.right && py >= r.top && py <= r.bottom
+      const dx = (px - (r.left + r.width / 2)) / (r.width / 2)
+      const dy = (py - (r.top + r.height / 2)) / (r.height / 2)
+      const out = Math.hypot(Math.max(r.left - px, 0, px - r.right), Math.max(r.top - py, 0, py - r.bottom))
+      const k = inside ? 0 : Math.max(0, 1 - out / 900)
+      const c = (v: number) => Math.max(-1.4, Math.min(1.4, v))
+      el.style.setProperty('--ry', `${(c(dx) * 4.2 * k).toFixed(2)}deg`)
+      el.style.setProperty('--rx', `${(-c(dy) * 3 * k).toFixed(2)}deg`)
+      el.style.setProperty('--gx', `${(((px - r.left) / r.width) * 100).toFixed(1)}%`)
+      el.style.setProperty('--gy', `${(((py - r.top) / r.height) * 100).toFixed(1)}%`)
+      el.classList.toggle('is-engaged', inside)
+    }
+    const onMove = (e: PointerEvent) => {
+      px = e.clientX
+      py = e.clientY
+      if (inView && !raf) raf = requestAnimationFrame(apply)
+    }
+    const onDown = () => {
+      el.classList.remove('is-act')
+      void el.offsetWidth
+      el.classList.add('is-act')
+    }
+    window.addEventListener('pointermove', onMove, { passive: true })
+    el.addEventListener('pointerdown', onDown)
+    return () => {
+      cancelAnimationFrame(raf)
+      io.disconnect()
+      window.removeEventListener('pointermove', onMove)
+      el.removeEventListener('pointerdown', onDown)
+    }
+  }, [ref])
+}
+
+const SCREWS = ['tl', 'tr', 'bl', 'br'] as const
+
 function SystemBlock({ s, i }: { s: Sys; i: number }) {
   const ref = useRef<HTMLDivElement>(null)
+  const chassis = useRef<HTMLDivElement>(null)
   const near = useInView(ref, '600px 0px', true)
+  useChassis(chassis)
+  const serial = `${s.code.replace(/\D/g, '').padStart(2, '0')}-${(s.key.length * 7919).toString(16).toUpperCase().padStart(4, '0')}`
   const Demo = s.Demo
   return (
     <article id={s.dom} className="sys" data-section={s.dom} data-label={`${s.code} — ${s.name}`}>
@@ -238,24 +364,46 @@ function SystemBlock({ s, i }: { s: Sys; i: number }) {
         onPointerDownCapture={() => track.demo(s.key, s.name)}
         onKeyDownCapture={() => track.demo(s.key, s.name)}
       >
-        <div className="sysframe">
+        <div className="sysframe" ref={chassis}>
+          {SCREWS.map((c, k) => (
+            <span
+              key={c}
+              className={`sysframe__screw sysframe__screw--${c}`}
+              style={{ ['--sr' as string]: `${(k * 53 + s.key.length * 29) % 180}deg` }}
+            />
+          ))}
           <div className="sysframe__bar">
             <span className="sysframe__id">
               <Emblem n={FOLD[s.key] ?? 8} size={14} />
               {s.code} <i>/</i> {s.name.toUpperCase()}
             </span>
-            <span className="sysframe__live">
-              <span className="led led--ok led--pulse" /> LIVE
+            <span className="sysframe__leds">
+              <span className="sysframe__act" title="activity" />
+              <span className="sysframe__live">
+                <span className="led led--ok led--pulse" /> LIVE
+              </span>
             </span>
           </div>
-          <div className="sysframe__body">
-            {near ? (
-              <Suspense fallback={<Booting code={s.code} />}>
-                <Demo />
-              </Suspense>
-            ) : (
-              <Booting code={s.code} />
-            )}
+          <div className="sysframe__glass">
+            <div className="sysframe__body">
+              {near ? (
+                <Suspense fallback={<Booting code={s.code} />}>
+                  <Demo />
+                </Suspense>
+              ) : (
+                <Booting code={s.code} />
+              )}
+            </div>
+            <span className="sysframe__sheen" aria-hidden="true" />
+          </div>
+          <div className="sysframe__plate" aria-hidden="true">
+            <span className="sysframe__vent" />
+            <span>
+              MODULE <b>{s.code}</b>
+            </span>
+            <span>S/N {serial}</span>
+            <span className="hide-sm">REV 5 · ASSEMBLED IN CASABLANCA</span>
+            <span className="sysframe__vent" />
           </div>
         </div>
       </div>
@@ -279,7 +427,7 @@ export function Systems() {
           kicker="The workshop"
           title={
             <>
-              Eight systems.
+              Ten systems.
               <br />
               <em>All of them live.</em>
             </>
@@ -291,8 +439,8 @@ export function Systems() {
               place="bl"
             >
               <p>
-                Running in this tab — not screenshots, not videos. Each one is a real problem I solve for clients, rebuilt
-                small enough to fit in a browser{persona.id !== 'any' ? `, ordered for ${persona.short}` : ''}.{' '}
+                Running in this tab — not screenshots, not videos. Each one is a real problem I solve for clients,
+                rebuilt small enough to fit in a browser{persona.id !== 'any' ? `, ordered for ${persona.short}` : ''}.{' '}
                 <strong>Touch everything.</strong>
               </p>
             </X>

@@ -24,6 +24,7 @@ import { Contact } from './sections/Contact'
 import { Footer } from './sections/Footer'
 import { Frieze } from './zellige/ornament'
 import { Medals } from './components/Medals'
+import { Observer } from './components/Observer'
 import { startAchievements, unlock } from './lib/achievements'
 
 /** Which section is under the reading line → nav label + lead tracking. */
@@ -193,6 +194,7 @@ export default function App() {
       <XRayHud />
       <Toasts />
       <Medals />
+      <Observer />
       <Cursor />
     </>
   )

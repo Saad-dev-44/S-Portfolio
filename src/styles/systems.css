@@ -1513,3 +1513,296 @@
     height: 320px;
   }
 }
+
+/* ── SYS-08 · RED TEAM ─────────────────────────────────────── */
+.rt__grid,
+.rk__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.rt__side,
+.rk__main,
+.rk__side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.demo__hint code,
+.rt__log code {
+  font-family: var(--mono);
+  font-size: 0.95em;
+  color: var(--data);
+}
+.rt__k0 {
+  color: var(--fg-3);
+}
+.rt__k1 {
+  color: var(--accent);
+}
+.rt__rows {
+  display: grid;
+  gap: 2px;
+}
+.rt__row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1.25fr) 40px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  color: var(--fg-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.rt__row:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+.rt__row.is-on {
+  border-color: var(--line-2);
+  background: rgba(var(--accent-rgb), 0.05);
+  color: var(--fg);
+}
+.rt__id {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--fg-3);
+}
+.rt__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rt__bar {
+  position: relative;
+  height: 10px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 25%);
+  border-radius: 2px;
+}
+.rt__b0,
+.rt__b1 {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 2px;
+  transition: width 0.3s var(--ease-out);
+}
+.rt__b0 {
+  background: rgba(236, 230, 218, 0.12);
+}
+.rt__b1 {
+  top: 2px;
+  bottom: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.45);
+}
+.rt__ci {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  border-left: 1px solid var(--fg);
+  border-right: 1px solid var(--fg);
+  opacity: 0.55;
+  transition:
+    left 0.3s var(--ease-out),
+    width 0.3s var(--ease-out);
+}
+.rt__v {
+  font-family: var(--mono);
+  font-size: 12px;
+  text-align: right;
+  color: var(--fg);
+}
+.rt__v.is-bad {
+  color: var(--accent-2);
+}
+.rt__row--axis {
+  padding-top: 2px;
+  padding-bottom: 0;
+  cursor: default;
+}
+.rt__row--axis:hover {
+  background: transparent;
+}
+.rt__axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -6px;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--fg-3);
+}
+.rt__defs {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.rt__def {
+  display: grid;
+  gap: 2px;
+}
+.rt__def small {
+  padding-left: 44px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--fg-3);
+}
+.rt__log {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.rt__line {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 10px;
+  color: var(--fg-2);
+}
+.rt__who {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.rt__leak {
+  color: var(--accent-2);
+}
+.rt__held {
+  color: var(--good);
+}
+.rt__dim {
+  color: var(--fg-3);
+}
+
+/* ── SYS-09 · RISK ENGINE ──────────────────────────────────── */
+.rk__fan .rk__grid {
+  stroke: var(--line);
+}
+.rk__one {
+  stroke: var(--fg-3);
+  stroke-dasharray: 3 4;
+}
+.rk__ruinline {
+  stroke: var(--accent);
+  stroke-dasharray: 2 4;
+  opacity: 0.7;
+}
+.rk__band--90 {
+  fill: rgba(216, 196, 154, 0.07);
+}
+.rk__band--50 {
+  fill: rgba(216, 196, 154, 0.12);
+}
+.rk__path {
+  fill: none;
+  stroke: rgba(236, 230, 218, 0.16);
+  stroke-width: 0.8;
+}
+.rk__med {
+  fill: none;
+  stroke: var(--data);
+  stroke-width: 1.8;
+}
+.rk__lab {
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: var(--data);
+}
+.rk__ladderwrap {
+  padding-bottom: 8px;
+}
+.rk__ladder {
+  display: block;
+  width: 100%;
+  max-height: 210px;
+}
+.rk__rail {
+  stroke: var(--line-2);
+}
+.rk__risk {
+  fill: rgba(var(--accent-rgb), 0.35);
+}
+.rk__reward {
+  fill: rgba(127, 209, 154, 0.3);
+}
+.rk__lv line {
+  stroke: var(--fg-2);
+}
+.rk__lv text {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  fill: var(--fg-2);
+}
+.rk__lv--entry line {
+  stroke: var(--fg);
+}
+.rk__lv--entry text {
+  fill: var(--fg);
+}
+.rk__lv--stop line,
+.rk__lv--stop text {
+  stroke: var(--accent);
+  fill: var(--accent);
+}
+.rk__lv--stop text {
+  stroke: none;
+}
+.rk__lv--target line {
+  stroke: var(--good);
+}
+.rk__lv--target text {
+  fill: var(--good);
+}
+.rk__lv--liq line {
+  stroke: var(--warn);
+  stroke-dasharray: 2 2;
+}
+.rk__lv--liq text {
+  fill: var(--warn);
+}
+.rk__lv--liq.is-danger line {
+  stroke: var(--bad);
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+.rk__lv--liq.is-danger text {
+  fill: var(--bad);
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .rt__grid,
+  .rk__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .rt__row {
+    grid-template-columns: 22px minmax(0, 1fr) 36px;
+  }
+  .rt__bar {
+    grid-column: 2 / 4;
+    grid-row: 2;
+  }
+  .rt__row--axis {
+    display: none;
+  }
+  .rk__main .metrics--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -34,6 +34,8 @@ const SYSTEMS: [string, string, string][] = [
   ['sys-05', 'sys-leadradar', 'Lead Radar — scoring you, right now'],
   ['sys-06', 'sys-thissite', 'This Site — the architecture of this page'],
   ['sys-07', 'sys-datariver', 'Data River — streaming pipeline, HyperLogLog & Count-Min live'],
+  ['sys-08', 'sys-redteam', 'Red Team — attack a guarded model, measure what leaks'],
+  ['sys-09', 'sys-risk', 'Risk Engine — size from the invalidation, then 320 futures'],
 ]
 
 const COMMANDS = [
@@ -61,7 +63,7 @@ function run(raw: string, history: string[]): Line[] | 'clear' {
         ...out(
           '  whoami              who is the maâlem',
           '  ls                  list sections',
-          '  systems             list the eight live systems',
+          '  systems             list the ten live systems',
           '  open <name|sys-0N>  jump anywhere  (e.g. open sys-02, open offers)',
           '  xray                toggle X-Ray: see the persuasion architecture',
           '  blueprint           toggle Blueprint mode (try: sudo psychopath)',
@@ -85,7 +87,7 @@ function run(raw: string, history: string[]): Line[] | 'clear' {
     case 'ls':
       return out('hero/  rule/  workshop/  arsenal/  mastery/  process/  offers/  contact/', 'certificate.pdf  → try `cat certificate.pdf`', 'systems/  → try `systems`')
     case 'systems':
-      return [acc('eight live systems — all running in this tab'), ...SYSTEMS.map(([k, , d]) => ({ kind: 'out' as const, text: `  ${k}   ${d}` }))]
+      return [acc('ten live systems — all running in this tab'), ...SYSTEMS.map(([k, , d]) => ({ kind: 'out' as const, text: `  ${k}   ${d}` }))]
     case 'open':
     case 'run':
     case 'cd': {

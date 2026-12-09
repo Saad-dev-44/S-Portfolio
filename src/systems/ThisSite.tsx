@@ -8,11 +8,11 @@ const COMMIT = process.env.NEXT_PUBLIC_COMMIT ?? 'local'
 const BUILD_TIME = process.env.NEXT_PUBLIC_BUILD_TIME ?? ''
 
 const NODES = [
-  { id: 'build', x: 20, y: 24, w: 132, label: 'Vite · Rolldown', sub: 'build + stats plugin', d: 'Compiles TypeScript, splits every system into its own chunk, then a custom plugin measures the output and injects the real numbers you see on this panel.' },
-  { id: 'cdn', x: 20, y: 124, w: 132, label: 'Static bundle', sub: 'any CDN · no server', d: 'No backend, no database, no cold starts. The whole site is static files — it deploys to GitHub Pages, Vercel, Netlify or a USB stick.' },
+  { id: 'build', x: 20, y: 24, w: 132, label: 'Next.js · Turbopack', sub: 'static export', d: 'Compiles strict TypeScript and exports plain static files. Every system and the 3D panel are split into their own chunks; the commit you see on this panel is stamped in at build time.' },
+  { id: 'cdn', x: 20, y: 124, w: 132, label: 'Static bundle', sub: 'any CDN · no server', d: 'No backend, no database, no cold starts. The whole site is static files on an edge CDN — it would run from a USB stick.' },
   { id: 'shell', x: 214, y: 124, w: 132, label: 'React shell', sub: 'sections · layout', d: 'React 19 renders the page. Global state is a 20-line store on useSyncExternalStore — no Redux, no Zustand.' },
-  { id: 'systems', x: 408, y: 24, w: 152, label: 'Systems ×6', sub: 'lazy · on approach', d: 'Each system is a separate chunk. It downloads only when you scroll within 600px of it, so first paint ships a fraction of the code.' },
-  { id: 'canvas', x: 408, y: 104, w: 152, label: 'Canvas renderers', sub: 'rAF · paused off-screen', d: 'Hand-written canvas loops. They pause when off-screen or when the tab is hidden — zero CPU for things you aren’t looking at.' },
+  { id: 'systems', x: 408, y: 24, w: 152, label: 'Systems ×10', sub: 'lazy · on approach', d: 'Each system is a separate chunk. It downloads only when you scroll within 600px of it, so first paint ships a fraction of the code.' },
+  { id: 'canvas', x: 408, y: 104, w: 152, label: 'Canvas · WebGL', sub: 'rAF · paused off-screen', d: 'Hand-written canvas loops for the systems; one three.js scene for Fig. 1, its tiles in a single draw call. Everything pauses when off-screen or when the tab is hidden.' },
   { id: 'bus', x: 214, y: 224, w: 132, label: 'Event bus', sub: 'behaviour signals', d: 'Every meaningful interaction becomes an event. One stream feeds the lead model, the pill, the terminal and the X-Ray layer.' },
   { id: 'radar', x: 408, y: 184, w: 152, label: 'Lead Radar', sub: 'scoring · rules engine', d: 'Weighted model + stages + next-best-action rules. Pure functions over the event stream. Runs locally.' },
   { id: 'xray', x: 408, y: 244, w: 70, label: 'X-Ray', sub: 'notes', d: 'An annotation layer: every persuasion decision on the page, written next to the element it explains.' },
@@ -31,10 +31,10 @@ const EDGES: [string, string][] = [
 ]
 
 const ADRS = [
-  { id: 'ADR-001', t: 'Static React + Vite, no meta-framework', why: 'A portfolio has no server-side data. SSR would add infrastructure without adding value. Static = free hosting, instant global CDN, nothing to patch.' },
-  { id: 'ADR-002', t: 'Zero animation & UI libraries', why: 'Every motion is CSS or a hand-written requestAnimationFrame loop. It keeps the bundle small — and it is the point: proof I can build it, not install it.' },
+  { id: 'ADR-001', t: 'Next.js, exported fully static', why: 'A portfolio has no server-side data. The framework is used as a compiler — routing, metadata, code-splitting — and the output is plain files. Free hosting, global CDN, nothing to patch.' },
+  { id: 'ADR-002', t: 'Zero animation & UI libraries', why: 'Every motion is CSS or a hand-written requestAnimationFrame loop. The one exception is three.js for Fig. 1 — and its geometry is still computed here, from the Hankin rule, not downloaded as a model.' },
   { id: 'ADR-003', t: 'Systems lazy-mount on approach', why: 'Eight interactive systems would make the first load heavy. Each is code-split and mounted 600px before it enters the viewport.' },
-  { id: 'ADR-004', t: 'Canvas 2D over WebGL', why: 'Enough for thousands of particles at 60fps, simpler to reason about, no GPU driver edge cases on cheap phones.' },
+  { id: 'ADR-004', t: 'WebGL only where depth is the point', why: 'Systems stay on Canvas 2D: thousands of particles at 60fps with no GPU-driver surprises on cheap phones. Fig. 1 earns its 3D — an exploded view is the argument — and falls back to a flat render without WebGL.' },
   { id: 'ADR-005', t: 'Analytics run on-device', why: 'Lead Radar demonstrates intent modeling without collecting anything. Privacy is a feature I can show, not a policy I ask you to trust.' },
   { id: 'ADR-006', t: 'All copy in one typed content file', why: 'Changing a word never means touching a component. Content and code have different change rates — so they live apart.' },
 ]

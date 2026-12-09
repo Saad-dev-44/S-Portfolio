@@ -70,7 +70,7 @@ export function Hero() {
 
             <X
               title="Pattern interrupt"
-              note="Outcome first, job title never. The promise (‘sells’) is in the first line; the craft (‘zellige’) is the only coloured, italic phrase — the eye lands on the difference."
+              note="Method first, job title never. The verb is clinical — ‘take apart’ — and the only coloured, italic phrase is the outcome. Fig. 1 does literally what the headline says: press E."
               place="r"
               className="hero__titlewrap"
             >

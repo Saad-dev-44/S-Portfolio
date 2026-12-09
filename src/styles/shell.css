@@ -195,10 +195,10 @@
   transform: scaleX(-1);
 }
 .gate__field {
-  --fz-ground: #121110;
-  --fz-c1: #0c3a30;
-  --fz-c2: #13243a;
-  --fz-c3: #4f3a17;
+  --fz-ground: #0f0f11;
+  --fz-c1: #3d0f0a;
+  --fz-c2: #18181b;
+  --fz-c3: #4a3616;
   --fz-edge: #030303;
   --fz-strap: #8a6d3f;
   position: absolute;
@@ -323,7 +323,7 @@
 .gate__load ul {
   display: grid;
   gap: 5px;
-  min-height: 82px;
+  min-height: 118px;
   margin-bottom: 12px;
   align-content: end;
 }
@@ -334,7 +334,10 @@
   animation: fadeUp 0.35s var(--ease-out);
 }
 .gate__load li b {
-  font-weight: 500;
+  font-weight: 400;
+  color: var(--fg);
+}
+.gate__load li:last-child b {
   color: var(--accent);
 }
 .gate__bar {
@@ -393,8 +396,11 @@
   animation: fadeUp 0.8s 0.35s var(--ease-out) both;
 }
 .boot__cap {
+  max-width: calc(100vw - 48px);
   font-family: var(--mono);
   font-size: 11px;
+  line-height: 1.7;
+  text-align: center;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--fg-3);
@@ -1013,5 +1019,91 @@ html.is-blueprint main *:not(svg *):not(.xr-note):not(.xr-note *) {
   }
   .bp-hud {
     font-size: 9.5px;
+  }
+}
+
+/* ── crosshair: the page is always being measured ──────────── */
+.cross {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 499;
+  pointer-events: none;
+  background: var(--fg);
+  opacity: 0.07;
+  will-change: transform;
+  transition: opacity 0.3s;
+}
+.cross--h {
+  width: 100vw;
+  height: 1px;
+}
+.cross--v {
+  width: 1px;
+  height: 100vh;
+}
+.cross__coord {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 499;
+  margin: 16px 0 0 16px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: var(--fg-3);
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 0.3s;
+}
+.cross.is-gone,
+.cross__coord.is-gone {
+  opacity: 0;
+}
+html.is-booting .cross,
+html.is-booting .cross__coord {
+  opacity: 0;
+}
+
+/* ── observer rail: telemetry, desktop only ─────────────────── */
+.obs {
+  position: fixed;
+  left: 14px;
+  top: 50%;
+  z-index: 60;
+  display: flex;
+  gap: 18px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--fg-3);
+  transform: translateY(-50%) rotate(180deg);
+  writing-mode: vertical-rl;
+  pointer-events: none;
+}
+.obs b {
+  font-weight: 400;
+  color: var(--fg-2);
+}
+.obs__rec {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: obsRec 1.6s steps(2, jump-none) infinite;
+}
+@keyframes obsRec {
+  50% {
+    opacity: 0.15;
+  }
+}
+@media (max-width: 1180px) {
+  .obs {
+    display: none;
   }
 }

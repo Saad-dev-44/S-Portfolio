@@ -1,0 +1,100 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-cursor);
+  pointer-events: none;
+}
+
+.dot,
+.ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: var(--c-ivory);
+  mix-blend-mode: difference;
+  transition: opacity var(--d-fast) linear;
+}
+
+.ring {
+  width: 0;
+  height: 0;
+}
+
+.ringShape {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 244, 246, 0.32);
+  translate: -50% -50%;
+  transition:
+    width var(--d-base) var(--ease-out),
+    height var(--d-base) var(--ease-out),
+    background-color var(--d-base) var(--ease-out),
+    border-color var(--d-base) var(--ease-out),
+    opacity var(--d-fast) linear,
+    scale 260ms var(--ease-out);
+}
+
+.label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-void);
+  opacity: 0;
+  scale: 0.6;
+  white-space: nowrap;
+  transition:
+    opacity var(--d-fast) linear,
+    scale var(--d-base) var(--ease-out);
+}
+
+/* link: the ring tightens and warms */
+.root[data-mode='link'] .ringShape {
+  width: 56px;
+  height: 56px;
+  border-color: var(--c-champagne-line);
+  background-color: rgba(216, 195, 160, 0.06);
+}
+.root[data-mode='link'] .dot {
+  opacity: 0;
+}
+
+/* label: a solid champagne lens */
+.root[data-mode='label'] .ringShape {
+  width: 92px;
+  height: 92px;
+  border-color: transparent;
+  background-color: var(--c-champagne);
+}
+.root[data-mode='label'] .label {
+  opacity: 1;
+  scale: 1;
+}
+.root[data-mode='label'] .dot {
+  opacity: 0;
+}
+
+.root[data-mode='hidden'] .ringShape,
+.root[data-mode='hidden'] .dot {
+  opacity: 0;
+}
+
+.root[data-pressed='true'] .ringShape {
+  scale: 0.82;
+}

@@ -46,14 +46,20 @@ export default function FaultLinesLab({ theme, onClose, onCommission }: LabProps
   const pal = PALETTES[theme]
   const w = work('faultlines')
   const sRef = useRef<FaultState>(null as unknown as FaultState)
-  if (sRef.current === null) {
-    sRef.current = new FaultState(STORY_SEED, BASE)
-    sRef.current.reset(STORY_SEED, BASE, { warm: 170 })
-  }
+  if (sRef.current === null) sRef.current = new FaultState(STORY_SEED, BASE, 170)
   const [step, setStepRaw] = useState(0)
   const [ready, setReady] = useState(false)
   const [params, setParams] = useState<Params>(BASE)
-  const [ui, setUi] = useState({ price: 100, fall: 0, liqs: 0, oi: 0, halted: false, queue: 0, fault: NaN, faultSize: 0 })
+  const [ui, setUi] = useState({
+    price: 100,
+    fall: 0,
+    liqs: 0,
+    oi: 0,
+    halted: false,
+    queue: 0,
+    fault: NaN,
+    faultSize: 0,
+  })
   const [raw, setRaw] = useState<Result | null>(null)
   const [eng, setEng] = useState<Result | null>(null)
   const [hist, setHist] = useState<{ now: number[]; ghost: number[] }>({ now: [], ghost: [] })
@@ -94,11 +100,11 @@ export default function FaultLinesLab({ theme, onClose, onCommission }: LabProps
         fault: f.price,
         faultSize: f.total,
       })
-      // the last 240 ticks of price, and the ghost over the same ticks
+      // the price on screen, and the ghost over the same ticks
       const now: number[] = []
       const ghost: number[] = []
       const g = S.ghost
-      for (let c = 170 - 240 < 0 ? 0 : 0; c < 170; c++) {
+      for (let c = 0; c < 170; c++) {
         const p = S.price[c]
         if (Number.isFinite(p)) now.push(p)
         if (g && S.colStep[c] >= 0) ghost.push(g[S.colStep[c]])
@@ -201,7 +207,13 @@ export default function FaultLinesLab({ theme, onClose, onCommission }: LabProps
         k="Risk engine"
         v={params.riskEngine ? (ui.halted ? 'paused' : 'on') : 'off'}
         tone={params.riskEngine ? 'good' : 'bad'}
-        sub={ui.queue > 1 ? `${Math.round(ui.queue)} units queued` : params.riskEngine ? 'bands · slices · breaker' : 'no protection'}
+        sub={
+          ui.queue > 1
+            ? `${Math.round(ui.queue)} units queued`
+            : params.riskEngine
+              ? 'bands · slices · breaker'
+              : 'no protection'
+        }
       />
       <Stat
         k="Fault line"

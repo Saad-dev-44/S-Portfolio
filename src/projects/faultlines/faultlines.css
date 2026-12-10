@@ -1,0 +1,135 @@
+.fl-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fl-tag,
+.fl-axis {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  transition: opacity 0.3s;
+}
+.fl-tag {
+  translate: -50% -100%;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-family: var(--f-mono);
+  font-size: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.fl-tag--price {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: transparent;
+  font-weight: 600;
+}
+.fl-tag--fault {
+  translate: -100% -50%;
+  max-width: 260px;
+  white-space: normal;
+  border-radius: 10px;
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 45%, transparent);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.fl-tag--fault b {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 10px;
+}
+.fl-tag--halt {
+  background: var(--warn);
+  color: #111;
+  border-color: transparent;
+  font-weight: 600;
+}
+.lab--clinic .fl-tag {
+  border-radius: 0;
+}
+.fl-axis {
+  translate: 0 -50%;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--dim);
+}
+.fl-strip {
+  display: grid;
+  grid-template-columns: 1fr 250px;
+  gap: 14px;
+  align-items: center;
+}
+.fl-strip svg {
+  width: 100%;
+  height: 60px;
+  overflow: visible;
+}
+.fl-strip path {
+  fill: none;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.fl-now {
+  stroke: var(--ink);
+}
+.fl-ghost {
+  stroke: var(--bad);
+  stroke-dasharray: 4 3;
+  opacity: 0.8;
+}
+.fl-compare {
+  display: grid;
+  gap: 6px;
+}
+.fl-compare p {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  font-size: 12.5px;
+}
+.fl-compare p.is-empty {
+  opacity: 0.45;
+}
+.fl-compare b {
+  font-family: var(--display);
+  font-weight: var(--display-w);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.fl-compare em {
+  grid-column: 2 / 4;
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--dim);
+}
+.fl-key {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+.fl-key--raw {
+  background: var(--bad);
+}
+.fl-key--eng {
+  background: var(--ink);
+}
+@media (max-width: 860px) {
+  .fl-strip {
+    grid-template-columns: 1fr;
+  }
+  .fl-strip svg {
+    display: none;
+  }
+  .fl-tag--fault {
+    display: none;
+  }
+}

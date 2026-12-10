@@ -12,11 +12,11 @@ import type { LabTheme, Palette } from '../lab/theme'
 import { COLS, HI, LO, ROWS, ROW_W, type FaultState } from './state'
 
 const W = 17
-const DZ = 10
+const DZ = 15
 const X0 = -11.5
 const xOf = (c: number) => X0 + (c / (COLS - 1)) * W
 const zOf = (p: number) => -((p - (LO + HI) / 2) / (HI - LO)) * DZ
-const hOf = (q: number) => Math.min(2.8, 1.45 * Math.sqrt(q / 90))
+const hOf = (q: number) => Math.min(2.2, 1.15 * Math.sqrt(q / 90))
 const MAXP = 500
 
 class World {
@@ -53,10 +53,10 @@ class World {
   constructor(pal: Palette, theme: LabTheme) {
     this.pal = pal
     const dark = pal.dark
-    this.c.low.set(dark ? '#0d1024' : theme === 'clinic' ? '#e6e6e3' : '#e6dcc8')
-    this.c.high.set(dark ? '#3a4a8a' : theme === 'clinic' ? '#3a3a3a' : '#6f6658')
-    this.c.bid.set(dark ? pal.good : theme === 'clinic' ? '#2a2a2a' : '#4f7a62')
-    this.c.ask.set(dark ? pal.accent2 : theme === 'clinic' ? '#9a9a9a' : '#5a7896')
+    this.c.low.set(dark ? '#0b0e22' : theme === 'clinic' ? '#ffffff' : '#f4eee2')
+    this.c.high.set(dark ? '#e8ecff' : theme === 'clinic' ? '#0b0b0c' : '#1f1b16')
+    this.c.bid.set(dark ? '#2f8f7a' : theme === 'clinic' ? '#555555' : '#5d8a6c')
+    this.c.ask.set(dark ? '#5a4fb0' : theme === 'clinic' ? '#b5b5b2' : '#7d93ab')
     this.c.liq.set(pal.bad)
     this.c.halt.set(pal.warn)
 
@@ -73,7 +73,7 @@ class World {
     for (let r = 0; r < ROWS - 1; r++)
       for (let c = 0; c < COLS - 1; c++) {
         const a = r * COLS + c
-        idx.push(a, a + COLS, a + 1, a + 1, a + COLS, a + COLS + 1)
+        idx.push(a, a + 1, a + COLS, a + 1, a + COLS + 1, a + COLS)
       }
     this.geo = new THREE.BufferGeometry()
     this.geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
@@ -89,7 +89,6 @@ class World {
         emissive: dark ? '#0a0f2a' : '#000000',
       }),
     )
-    this.terrain.receiveShadow = true
     this.terrain.frustumCulled = false
 
     // the price, and the other timeline's price
@@ -172,7 +171,7 @@ class World {
     this.tags.fault = mk('fl-tag fl-tag--fault')
     this.tags.halt = mk('fl-tag fl-tag--halt')
     this.tags.halt.textContent = 'Circuit breaker · paused'
-    for (let p = 70; p <= 110; p += 10) {
+    for (let p = 75; p <= 105; p += 5) {
       const d = mk('fl-axis')
       d.textContent = `$${p}`
       d.dataset.p = String(p)
@@ -182,7 +181,14 @@ class World {
     this.box = box
   }
 
-  place(el: HTMLElement | null, x: number, y: number, z: number, cam: THREE.Camera, size: { width: number; height: number }) {
+  place(
+    el: HTMLElement | null,
+    x: number,
+    y: number,
+    z: number,
+    cam: THREE.Camera,
+    size: { width: number; height: number },
+  ) {
     if (!el) return
     this.v.set(x, y, z).project(cam)
     const off = this.v.z > 1
@@ -212,10 +218,11 @@ class World {
           const q = S.depth[k]
           const h = hOf(q)
           P[i * 3 + 1] = h
-          tmp.copy(low).lerp(high, Math.min(1, h / 2.6) * 0.8)
-          tmp.lerp(S.bidSide[k] ? bid : ask, 0.22 * Math.min(1, h / 1.2))
+          const t = Math.min(1, h / 1.5)
+          tmp.copy(low).lerp(S.bidSide[k] ? bid : ask, 0.25 + 0.6 * t)
+          tmp.lerp(high, 0.25 * t * t)
           const l = S.liq[k]
-          if (l > 0) tmp.lerp(liq, Math.min(1, (l / 70) * glow))
+          if (l > 50) tmp.lerp(liq, Math.min(0.9, ((l - 50) / 160) * glow))
           if (halted) tmp.lerp(halt, 0.28)
           C[i * 3] = tmp.r
           C[i * 3 + 1] = tmp.g
@@ -250,7 +257,8 @@ class World {
       }
       ribbon(this.lineGeo, (c) => S.price[c], 0.22)
       const gh = S.ghost
-      this.ghost.visible = !!gh && ribbon(this.ghostGeo, (c) => (gh && S.colStep[c] >= 0 ? (gh[S.colStep[c]] ?? NaN) : NaN), 0.2)
+      this.ghost.visible =
+        !!gh && ribbon(this.ghostGeo, (c) => (gh && S.colStep[c] >= 0 ? (gh[S.colStep[c]] ?? NaN) : NaN), 0.2)
     }
 
     // the head of the price
@@ -365,11 +373,11 @@ function Stage({ s, pal, theme }: { s: RefObject<FaultState>; pal: Palette; them
     const px = state.pointer.x
     const py = state.pointer.y
     const want = narrow
-      ? new THREE.Vector3(-1.5 + px * 0.6, 12.5 + py * 0.4, z + 12.5)
-      : new THREE.Vector3(-3.2 + px * 0.9, 7.4 + py * 0.5, z + 10.6)
+      ? new THREE.Vector3(-1.5 + px * 0.6, 15 + py * 0.4, z + 11)
+      : new THREE.Vector3(-2.6 + px * 0.9, 10.5 + py * 0.5, z + 9.8)
     const k = Math.min(1, dt * 1.4)
     cam.position.lerp(want, k)
-    look.current.lerp(new THREE.Vector3(narrow ? 1.6 : 1.2, 0.5, z - 0.6), k)
+    look.current.lerp(new THREE.Vector3(narrow ? 1.6 : 1.4, 0.3, z - 1.2), k)
     cam.lookAt(look.current)
     const Wd = state.size.width
     if (lastW.current !== Wd) {
@@ -389,13 +397,23 @@ export default function FaultScene({ s, pal, theme }: { s: RefObject<FaultState>
       dpr={[1, 1.75]}
       camera={{ position: [-3, 7.4, 10.6], fov: 42, near: 0.1, far: 200 }}
       gl={{ antialias: true }}
-      shadows="percentage"
     >
       <color attach="background" args={[pal.bg]} />
-      <fog attach="fog" args={[pal.fog, 14, 34]} />
-      <hemisphereLight args={[pal.dark ? '#8fa0ff' : '#ffffff', pal.dark ? '#05060d' : '#c9bea8', pal.dark ? 0.7 : 1.1]} />
-      <directionalLight position={[6, 10, 4]} intensity={pal.dark ? 1.6 : 1.9} castShadow shadow-mapSize={[1024, 1024]} />
-      <directionalLight position={[-8, 3, -6]} intensity={pal.dark ? 0.9 : 0.35} color={pal.dark ? pal.accent2 : '#ffffff'} />
+      <fog attach="fog" args={[pal.fog, 16, 38]} />
+      <hemisphereLight
+        args={[pal.dark ? '#8fa0ff' : '#ffffff', pal.dark ? '#05060d' : '#c9bea8', pal.dark ? 0.7 : 1.1]}
+      />
+      <directionalLight
+        position={[6, 10, 4]}
+        intensity={pal.dark ? 1.6 : 1.9}
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+      />
+      <directionalLight
+        position={[-8, 3, -6]}
+        intensity={pal.dark ? 0.9 : 0.35}
+        color={pal.dark ? pal.accent2 : '#ffffff'}
+      />
       <Stage s={s} pal={pal} theme={theme} />
     </Canvas>
   )

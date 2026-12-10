@@ -4,9 +4,9 @@
  */
 import { Market, type Params, type Snap } from './engine'
 
-export const LO = 64
-export const HI = 112
-export const ROWS = 96
+export const LO = 70
+export const HI = 110
+export const ROWS = 80
 export const COLS = 170
 export const ROW_W = (HI - LO) / ROWS
 
@@ -50,10 +50,11 @@ export class FaultState {
   /** How strongly the fault line glows: the story turns it up. */
   faultGlow = 0.6
 
-  constructor(seed: number, params: Params) {
+  constructor(seed: number, params: Params, warm = 0) {
     this.seed = seed
     this.params = { ...params }
     this.m = new Market(seed, this.params)
+    if (warm) this.reset(seed, params, { warm })
   }
 
   /** Start a fresh market; fast-forward `warm` ticks so the terrain has a past. */
@@ -124,10 +125,22 @@ export class FaultState {
     const d = m.depth(LO, HI, ROWS)
     const l = m.liquidations(LO, HI, ROWS)
     const o = (COLS - 1) * ROWS
+    const prev = (COLS - 2) * ROWS
+    // smooth across price and a little across time, so the land reads as land
     for (let r = 0; r < ROWS; r++) {
-      this.depth[o + r] = d.bids[r] + d.asks[r]
+      let q = 0
+      let wsum = 0
+      for (let k = -3; k <= 3; k++) {
+        const rr = r + k
+        if (rr < 0 || rr >= ROWS) continue
+        const wgt = 4 - Math.abs(k)
+        q += (d.bids[rr] + d.asks[rr]) * wgt
+        wsum += wgt
+      }
+      q /= wsum
+      this.depth[o + r] = this.colStep[COLS - 2] >= 0 ? this.depth[prev + r] * 0.45 + q * 0.55 : q
       this.bidSide[o + r] = d.bids[r] >= d.asks[r] ? 1 : 0
-      this.liq[o + r] = l[r]
+      this.liq[o + r] = l[r] + (r > 0 ? l[r - 1] * 0.5 : 0) + (r < ROWS - 1 ? l[r + 1] * 0.5 : 0)
     }
     this.price[COLS - 1] = s.mid
     this.halted[COLS - 1] = s.halted ? 1 : 0
@@ -140,13 +153,13 @@ export class FaultState {
     if (!this.playing) return
     // slow motion while the cascade runs, so it can be watched
     const near = this.whaleAt >= 0 && this.m.step >= this.whaleAt - 4 && this.m.step < this.whaleAt + 60
-    this.acc += Math.min(dt, 0.1) * this.speed * (near ? 0.55 : 1)
+    this.acc += Math.min(dt, 0.3) * this.speed * (near ? 0.55 : 1)
     let n = 0
-    while (this.acc >= 1 && this.m.step < this.stopAt && n++ < 6) {
+    while (this.acc >= 1 && this.m.step < this.stopAt && n++ < 8) {
       this.tickOnce()
       this.acc -= 1
     }
-    if (this.acc > 2) this.acc = 0
+    if (this.acc > 3) this.acc = 0
   }
 
   /** The fault line now: where the most forced selling waits, and how much. */

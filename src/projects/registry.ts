@@ -13,8 +13,8 @@ export interface LabProps {
 export const LOADERS: Record<ProjectId, () => Promise<{ default: ComponentType<LabProps> }>> = {
   simulacra: () => import('./simulacra/SimulacraLab'),
   genesis: () => import('./genesis/GenesisLab'),
-  faultlines: () => import('./simulacra/SimulacraLab'),
-  crowd: () => import('./simulacra/SimulacraLab'),
+  faultlines: () => import('./faultlines/FaultLinesLab'),
+  crowd: () => import('./crowd/CrowdLab'),
 }
 
 export const IDS = Object.keys(LOADERS) as ProjectId[]

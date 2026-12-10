@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { LabTheme } from './theme'
+import { labs } from '../registry'
 import './lab.css'
 
 export interface Step {
@@ -30,15 +31,19 @@ interface Props {
   overlay?: ReactNode
   onClose: () => void
   onCommission: () => void
+  /** "Run it on your numbers": the same engine on the reader's own company. */
+  yours?: { label: string; title: string; body: ReactNode }
 }
 
 export function Lab(p: Props) {
-  const [auto, setAuto] = useState(true)
+  const [auto, setAuto] = useState(() => !labs.get().mine)
   const [tab, setTab] = useState<'story' | 'try'>('story')
+  const [mine, setMine] = useState(() => !!p.yours && labs.get().mine)
   const title = useRef<HTMLHeadingElement>(null)
   const { step, ready, onStep, steps, onClose } = p
 
   useEffect(() => {
+    if (labs.get().mine) labs.set({ mine: false })
     title.current?.focus({ preventScroll: true })
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -58,7 +63,10 @@ export function Lab(p: Props) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        if (mine) setMine(false)
+        else onClose()
+      }
       if (e.key === 'ArrowRight' && step < steps.length - 1) {
         setAuto(false)
         onStep(step + 1)
@@ -70,7 +78,7 @@ export function Lab(p: Props) {
     }
     addEventListener('keydown', key)
     return () => removeEventListener('keydown', key)
-  }, [step, steps.length, onStep, onClose])
+  }, [step, steps.length, onStep, onClose, mine])
 
   const pick = (i: number) => {
     setAuto(false)
@@ -89,6 +97,19 @@ export function Lab(p: Props) {
           </h2>
           <p className="lab__claim">{p.claim}</p>
         </div>
+        {p.yours && (
+          <button
+            className={`lab__mine ${mine ? 'is-on' : ''}`}
+            onClick={() => {
+              setAuto(false)
+              setMine(!mine)
+            }}
+            aria-expanded={mine}
+          >
+            <i aria-hidden="true" />
+            {p.yours.label}
+          </button>
+        )}
         <button className="lab__close" onClick={onClose} aria-label="Close the lab">
           <span aria-hidden="true">×</span>
           <small>Esc</small>
@@ -152,6 +173,19 @@ export function Lab(p: Props) {
           {p.controls}
         </div>
       </section>
+
+      {p.yours && mine && (
+        <aside className="lab-yours" aria-label={p.yours.title}>
+          <div className="lab-yours__head">
+            <span className="lab__kicker">Your numbers</span>
+            <h3>{p.yours.title}</h3>
+            <button className="lab-yours__x" onClick={() => setMine(false)} aria-label="Back to the demo">
+              ←
+            </button>
+          </div>
+          {p.yours.body}
+        </aside>
+      )}
 
       <footer className="lab__why">
         <p>

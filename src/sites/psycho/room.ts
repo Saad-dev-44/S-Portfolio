@@ -11,9 +11,9 @@ export const RULES = [
   { id: 'away', k: 'Look away and I talk about you.', v: 'Switch tabs. Come back. I will have counted.' },
   { id: 'idle', k: 'Stop moving and I start guessing.', v: 'Silence is data. Seven seconds of it is a confession.' },
   { id: 'copy', k: 'Everything you take is signed.', v: 'Copy anything. Read what you pasted.' },
-  { id: 'fast', k: 'Run and you get caught.', v: 'Scroll too fast and the room punishes it.' },
-  { id: 'almost', k: 'Hesitation is a confession.', v: 'Hover a button, pull away. I keep the tally.' },
-  { id: 'seal', k: 'I decide before you do.', v: 'My prediction is sealed before you choose. Check the hash.' },
+  { id: 'clock', k: 'Every answer is timed.', v: 'Fast means you knew. Slow means you rehearsed.' },
+  { id: 'almost', k: 'I keep what you almost said.', v: 'Hover one answer, give another. Both go in your file.' },
+  { id: 'seal', k: 'I write your last answer before you give it.', v: 'Sealed with SHA-256 while you decide. Check the hash.' },
   { id: 'levers', k: 'Every lever is labelled while it pulls.', v: 'I show you how I sell. It still works.' },
 ] as const
 
@@ -27,12 +27,11 @@ export interface Whisper {
 
 export const room = createStore({
   counts: {} as Partial<Record<RuleId, number>>,
-  scrollBacks: 0,
   away: 0,
   awayMs: 0,
   almost: 0,
-  offersMs: 0,
-  caseStop: '',
+  /** What they answered, for the idle guesses. */
+  last: '',
 })
 
 const bump = (r: RuleId) => room.set((s) => ({ counts: { ...s.counts, [r]: (s.counts[r] ?? 0) + 1 } }))
@@ -49,7 +48,7 @@ export function useRoom(t: React.RefObject<Traits>, reduced: boolean) {
   const [flash, setFlash] = useState(0)
   const said = useRef(new Set<string>())
   const wid = useRef(0)
-  const last = useRef({ whisper: 0, exit: 0, exits: 0, fast: 0, idleAt: 0, lastY: 0, dir: 0 })
+  const last = useRef({ whisper: 0, exit: -1e9, exits: 0, idleAt: 0 })
 
   const say = (text: string, rule?: RuleId, force = false) => {
     const now = performance.now()
@@ -108,23 +107,6 @@ export function useRoom(t: React.RefObject<Traits>, reduced: boolean) {
       bump('copy')
       say('Copied. Now read what you pasted.', 'copy', true)
     }
-    // Rule 05 — running; and the scroll-backs
-    const onScroll = () => {
-      active()
-      const y = scrollY
-      const dir = Math.sign(y - L.lastY)
-      if (dir < 0 && L.dir > 0 && y > innerHeight * 0.6) room.set((x) => ({ scrollBacks: x.scrollBacks + 1 }))
-      if (dir) L.dir = dir
-      L.lastY = y
-      const T = t.current
-      const now = performance.now()
-      if (T && T.scrollSpeed > 7000 && now - L.fast > 14000 && now - started > 4000) {
-        L.fast = now
-        bump('fast')
-        if (!reduced) setFlash((n) => n + 1)
-        say('Slow down. You just ran past the part about you.', 'fast', true)
-      }
-    }
     // Rule 06 — almost clicking
     let hoverAt = 0
     let hoverEl: Element | null = null
@@ -172,10 +154,8 @@ export function useRoom(t: React.RefObject<Traits>, reduced: boolean) {
       const h = new Date().getHours()
       const options: [string, string][] = []
       if (h >= 23 || h < 5) options.push(['night', `It is ${clock()} where you are. People who read portfolios at this hour have a problem that keeps them up.`])
-      if (r.scrollBacks >= 2) options.push(['back', `You scrolled back up ${r.scrollBacks} times. Comparing. People compare right before they decide.`])
-      if (r.almost >= 1) options.push(['almost', `You have hovered a button and pulled away ${r.almost} time${r.almost > 1 ? 's' : ''}. Your hand knows.`])
-      if (r.offersMs > 9000) options.push(['offers', `You spent ${Math.round(r.offersMs / 1000)} seconds on the offers. Nobody reads offers that long unless they need one.`])
-      if (r.caseStop) options.push([`case-${r.caseStop}`, `You stopped longest on ${r.caseStop}. That is the one you need. Isn't it.`])
+      if (r.almost >= 1) options.push(['almost', `You have reached for one answer and given another ${r.almost} time${r.almost > 1 ? 's' : ''}. I wrote each one down.`])
+      if (r.last) options.push([`last-${r.last}`, `"${r.last}". You answered that quickly enough. This one is harder, isn't it.`])
       if (r.away >= 1) options.push(['away', `You left the room ${r.away} time${r.away > 1 ? 's' : ''}. You came back every time.`])
       if (T && T.pauses > 6) options.push(['pauses', `${T.pauses} hesitations so far. Thinking is free. Waiting is not.`])
       if (T && T.peak > 2500) options.push(['fast', 'Your hand moves fast. Impatient people make the best clients. They decide.'])
@@ -198,8 +178,7 @@ export function useRoom(t: React.RefObject<Traits>, reduced: boolean) {
     document.addEventListener('pointerout', onLeave)
     document.addEventListener('click', onClickCta, true)
     document.addEventListener('contextmenu', onContext)
-    addEventListener('scroll', onScroll, { passive: true })
-    addEventListener('pointermove', active, { passive: true })
+        addEventListener('pointermove', active, { passive: true })
     addEventListener('keydown', onKey)
     return () => {
       document.title = title
@@ -211,11 +190,13 @@ export function useRoom(t: React.RefObject<Traits>, reduced: boolean) {
       document.removeEventListener('pointerout', onLeave)
       document.removeEventListener('click', onClickCta, true)
       document.removeEventListener('contextmenu', onContext)
-      removeEventListener('scroll', onScroll)
-      removeEventListener('pointermove', active)
+            removeEventListener('pointermove', active)
       removeEventListener('keydown', onKey)
     }
   }, [t, reduced])
 
-  return { whisper, exit, closeExit: () => setExit(false), flash, say }
+  const punish = () => {
+    if (!reduced) setFlash((n) => n + 1)
+  }
+  return { whisper, exit, closeExit: () => setExit(false), flash, punish, say }
 }

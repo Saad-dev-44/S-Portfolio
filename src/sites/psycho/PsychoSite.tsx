@@ -1,317 +1,167 @@
 'use client'
 /**
- * THE PSYCHOPATH — a room with rules. The page watches the visitor the way I
- * watch a system: by what it does, not what it says. Eight rules, each enforced
- * live and counted back to them. A prediction sealed with SHA-256 before they
- * choose. Five case files, dissected in red on a live model of each system.
- * Offers with their persuasion levers labelled while they pull. Contact is a
- * confession, signed by hand. Nothing leaves the device.
+ * THE PSYCHOPATH — an interrogation, not a page. Nothing scrolls. One question
+ * at a time, under a lamp, with a whole company on the table behind it. Every
+ * answer is timed, what the visitor almost answered is kept, and their last
+ * answer is sealed with SHA-256 before they give it. The answers decide which
+ * case is opened, which offer is prescribed, and what the confession says.
+ * The room's rules stay enforced throughout. Nothing leaves the device.
  */
 import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
-import { WORK } from '@/content/work'
-import { contact, contactInfo, nextOpening, offers, offersNote, profile } from '@/content/profile'
+import { WORK, type ProjectId } from '@/content/work'
+import { afterSend, contactInfo, nextOpening, offers, offersNote, profile } from '@/content/profile'
 import { openLab } from '@/projects/registry'
 import { useStore } from '@/lib/store'
-import {
-  CHANNELS,
-  prefersReduced,
-  startApplication,
-  useApply,
-  useCommission,
-  useCopy,
-  useGraphScroll,
-  useSiteTwin,
-  useTelegram,
-  useWide,
-} from '../shared'
+import { CHANNELS, prefersReduced, useApply, useCommission, useCopy, useSiteTwin, useTelegram, useWide } from '../shared'
 import { briefLinks } from '@/shell/brief'
 import { Traits } from './traits'
 import { markRule, room, RULES, useRoom } from './room'
+import { Pulse, Signature, Typed, wrap } from './parts'
+import { prescribe, prior, questions, remark, type Question } from './script'
 import './psycho.css'
 
 const TwinScene = dynamic(() => import('@/twin/TwinScene'), { ssr: false })
 
-/* ── the sealed prediction ────────────────────────────────────────────────── */
-const CARDS = ['circle', 'cross', 'waves', 'square', 'star'] as const
-type Card = (typeof CARDS)[number]
-/** Where people tend to land in a row of five, as a small head start in ms. */
-const PRIOR = [0, 60, 160, 90, 20]
-
-function Glyph({ c }: { c: Card }) {
-  const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 5, strokeLinecap: 'round' as const }
-  return (
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-      {c === 'circle' && <circle cx="50" cy="50" r="28" {...p} />}
-      {c === 'cross' && <path d="M50 20v60M20 50h60" {...p} />}
-      {c === 'waves' && <path d="M18 36q8-10 16 0t16 0 16 0 16 0M18 52q8-10 16 0t16 0 16 0 16 0M18 68q8-10 16 0t16 0 16 0 16 0" {...p} />}
-      {c === 'square' && <rect x="24" y="24" width="52" height="52" {...p} />}
-      {c === 'star' && <path d="M50 18l9.4 19.1 21.1 3.1-15.3 14.9 3.6 21L50 66.2 31.2 76.1l3.6-21L19.5 40.2l21.1-3.1z" {...p} strokeLinejoin="round" />}
-    </svg>
-  )
-}
-
+/* ── the sealed answer ────────────────────────────────────────────────────── */
 interface Seal {
-  card: Card
+  value: string
   salt: string
   hash: string
   t: number
 }
 const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('')
-async function seal(card: Card): Promise<Seal> {
+async function seal(value: string): Promise<Seal> {
   const salt = hex(crypto.getRandomValues(new Uint8Array(4)).buffer)
-  const hash = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${card}:${salt}`)))
-  return { card, salt, hash, t: performance.now() }
+  const hash = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${value}:${salt}`)))
+  return { value, salt, hash, t: performance.now() }
 }
 
-class Predictor {
-  dwell = [0, 0, 0, 0, 0]
+/** Watches the hand over the answers of the current question. */
+class Watch {
+  dwell: number[] = []
   over = -1
   last = performance.now()
+  shown = performance.now()
   seals: Seal[] = []
-  order: Card[] = [...CARDS]
   busy = false
-  guess(): number {
+  reset(n: number) {
+    this.dwell = new Array(n).fill(0)
+    this.over = -1
+    this.last = this.shown = performance.now()
+    this.seals = []
+  }
+  tick() {
     const t = performance.now()
-    const dt = t - this.last
+    if (this.over >= 0) this.dwell[this.over] = (this.dwell[this.over] ?? 0) + (t - this.last)
     this.last = t
-    for (let i = 0; i < 5; i++) this.dwell[i]! *= 0.985
-    if (this.over >= 0) this.dwell[this.over]! += dt
+  }
+  guess(head: number[]) {
+    this.tick()
     let best = 0
-    for (let i = 1; i < 5; i++) if (this.dwell[i]! + PRIOR[i]! > this.dwell[best]! + PRIOR[best]!) best = i
+    this.dwell.forEach((d, i) => {
+      if (d + (head[i] ?? 0) > (this.dwell[best] ?? 0) + (head[best] ?? 0)) best = i
+    })
     return best
   }
-  /** The newest seal made at least 300 ms before the click: never a seal made by the click itself. */
+  /** The longest-hovered answer that was not chosen, if it was held long enough to mean something. */
+  almost(chosen: number) {
+    this.tick()
+    let k = -1
+    this.dwell.forEach((d, i) => {
+      if (i !== chosen && d > 650 && (k < 0 || d > this.dwell[k]!)) k = i
+    })
+    return k
+  }
+  /** The newest seal made at least 300 ms before now: never one made by the click itself. */
   sealedNow() {
     const t = performance.now()
     let s = this.seals[0]
     for (const x of this.seals) if (x.t <= t - 300) s = x
     return s ? { s, ago: (t - s.t) / 1000 } : null
   }
-  shuffle() {
-    const a = [...CARDS]
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1))
-      ;[a[i], a[j]] = [a[j]!, a[i]!]
-    }
-    this.order = a
-    this.dwell = [0, 0, 0, 0, 0]
-    this.seals = []
-  }
 }
+
+interface Answer {
+  label: string
+  value: string
+  ms: number
+  almost: string | null
+}
+type Answers = Partial<Record<Question['id'], Answer>>
+type Phase = 'door' | 'ask' | 'verdict' | 'files' | 'confess'
 
 interface Snap {
   id: string
   time: number
   speed: number
   pauses: number
-  read: number
   verdict: string
   fine: boolean
 }
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
-/** Typed, one letter at a time, like someone is writing it as you watch. */
-function Typed({ text }: { text: string }) {
-  const [n, setN] = useState(0)
-  useEffect(() => {
-    if (prefersReduced()) {
-      const t = window.setTimeout(() => setN(text.length), 0)
-      return () => window.clearTimeout(t)
-    }
-    let i = 0
-    const iv = window.setInterval(() => {
-      i++
-      setN(i)
-      if (i >= text.length) window.clearInterval(iv)
-    }, 28)
-    return () => window.clearInterval(iv)
-  }, [text])
-  return (
-    <>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true">{text.slice(0, n)}</span>
-    </>
-  )
-}
-
-/** The heartbeat of the subject: rate rises with how fast they move. */
-function Pulse({ t }: { t: React.RefObject<Traits> }) {
-  const cv = useRef<HTMLCanvasElement>(null)
-  const bpm = useRef<HTMLSpanElement>(null)
-  useEffect(() => {
-    const c = cv.current
-    if (!c) return
-    const g = c.getContext('2d')!
-    const W = (c.width = 220)
-    const H = (c.height = 44)
-    const ys = new Array(W).fill(H / 2)
-    let phase = 0
-    let raf = 0
-    let last = performance.now()
-    let shown = 62
-    const beat = (p: number) => {
-      // a crude QRS complex
-      if (p < 0.04) return -p * 60
-      if (p < 0.07) return 18 - (p - 0.04) * 900
-      if (p < 0.1) return -9 + (p - 0.07) * 300
-      if (p > 0.3 && p < 0.42) return -Math.sin(((p - 0.3) / 0.12) * Math.PI) * 5
-      return 0
-    }
-    const loop = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000)
-      last = now
-      const T = t.current
-      const target = 62 + Math.min(90, (T?.speed ?? 0) / 40 + (T?.scrollSpeed ?? 0) / 120)
-      shown += (target - shown) * Math.min(1, dt * 1.5)
-      phase = (phase + dt * (shown / 60)) % 1
-      ys.shift()
-      ys.push(H / 2 - beat(phase))
-      g.clearRect(0, 0, W, H)
-      g.strokeStyle = '#ff1f1f'
-      g.lineWidth = 1.5
-      g.shadowColor = '#ff1f1f'
-      g.shadowBlur = 6
-      g.beginPath()
-      ys.forEach((y, x) => (x ? g.lineTo(x, y) : g.moveTo(x, y)))
-      g.stroke()
-      if (bpm.current) bpm.current.textContent = String(Math.round(shown))
-      raf = requestAnimationFrame(loop)
-    }
-    raf = requestAnimationFrame(loop)
-    return () => cancelAnimationFrame(raf)
-  }, [t])
-  return (
-    <div className="ps-pulse">
-      <canvas ref={cv} aria-hidden="true" />
-      <span>
-        <b ref={bpm}>62</b> bpm
-      </span>
-    </div>
-  )
-}
-
-/** Sign here. */
-function Signature({ onChange }: { onChange: (data: string) => void }) {
-  const cv = useRef<HTMLCanvasElement>(null)
-  const [signed, setSigned] = useState(false)
-  useEffect(() => {
-    const c = cv.current
-    if (!c) return
-    const r = c.getBoundingClientRect()
-    const d = Math.min(2, devicePixelRatio || 1)
-    c.width = r.width * d
-    c.height = r.height * d
-    const g = c.getContext('2d')!
-    g.scale(d, d)
-    g.strokeStyle = '#ff1f1f'
-    g.lineWidth = 2.2
-    g.lineCap = 'round'
-    g.lineJoin = 'round'
-    let down = false
-    const pos = (e: PointerEvent) => {
-      const b = c.getBoundingClientRect()
-      return [e.clientX - b.left, e.clientY - b.top] as const
-    }
-    const start = (e: PointerEvent) => {
-      down = true
-      c.setPointerCapture(e.pointerId)
-      const [x, y] = pos(e)
-      g.beginPath()
-      g.moveTo(x, y)
-    }
-    const move = (e: PointerEvent) => {
-      if (!down) return
-      const [x, y] = pos(e)
-      g.lineTo(x, y)
-      g.stroke()
-    }
-    const end = () => {
-      if (!down) return
-      down = false
-      setSigned(true)
-      onChange(c.toDataURL('image/png'))
-    }
-    c.addEventListener('pointerdown', start)
-    c.addEventListener('pointermove', move)
-    c.addEventListener('pointerup', end)
-    c.addEventListener('pointercancel', end)
-    return () => {
-      c.removeEventListener('pointerdown', start)
-      c.removeEventListener('pointermove', move)
-      c.removeEventListener('pointerup', end)
-      c.removeEventListener('pointercancel', end)
-    }
-  }, [onChange])
-  const clear = () => {
-    const c = cv.current
-    if (!c) return
-    c.getContext('2d')!.clearRect(0, 0, c.width, c.height)
-    setSigned(false)
-    onChange('')
-  }
-  return (
-    <div className={`ps-sign ${signed ? 'is-signed' : ''}`}>
-      <canvas ref={cv} aria-label="Signature pad: draw your signature" role="img" />
-      <span className="ps-sign__x" aria-hidden="true">
-        ✕ sign here
-      </span>
-      {signed && (
-        <button type="button" onClick={clear}>
-          Clear
-        </button>
-      )}
-    </div>
-  )
-}
-
 export default function PsychoSite() {
   const t = useRef<Traits>(null as unknown as Traits)
   if (t.current === null) t.current = new Traits()
-  const pr = useRef<Predictor>(null as unknown as Predictor)
-  if (pr.current === null) pr.current = new Predictor()
-  const root = useRef<HTMLElement>(null)
-  const contactRef = useRef<HTMLElement>(null)
+  const wt = useRef<Watch>(null as unknown as Watch)
+  if (wt.current === null) wt.current = new Watch()
   const ghost = useRef<HTMLDivElement>(null)
   const reticle = useRef<HTMLDivElement>(null)
   const twin = useSiteTwin()
   const wide = useWide()
-  useGraphScroll(root, twin)
-  useCommission(contactRef)
   const [reduced] = useState(prefersReduced)
-  const { whisper, exit, closeExit, flash } = useRoom(t, reduced)
+  const { whisper, exit, closeExit, flash, punish } = useRoom(t, reduced)
   const counts = useStore(room, (s) => s.counts)
   const roomStats = useStore(room, (s) => s)
-  const { b, set, links } = useApply('the room')
+  const { b, set, links } = useApply('the interrogation room')
   const { copied, copy } = useCopy()
   const tg = useTelegram()
   const [sig, setSig] = useState('')
 
-  const [snap, setSnap] = useState<Snap>({ id: '----', time: 0, speed: 0, pauses: 0, read: 0, verdict: 'Still reading you.', fine: true })
-  const [order, setOrder] = useState<Card[]>([...CARDS])
+  const [phase, setPhase] = useState<Phase>('door')
+  const [qi, setQi] = useState(0)
+  const [ans, setAns] = useState<Answers>({})
+  const [said, setSaid] = useState<string | null>(null)
   const [hash, setHash] = useState('')
   const [reseals, setReseals] = useState(0)
-  const [result, setResult] = useState<null | { pick: Card; s: Seal; ago: number }>(null)
-  const [tally, setTally] = useState({ hit: 0, n: 0 })
+  const [reveal, setReveal] = useState<null | { s: Seal; ago: number; hit: boolean }>(null)
+  const [rules, setRules] = useState(false)
+  const [snap, setSnap] = useState<Snap>({ id: '----', time: 0, speed: 0, pauses: 0, verdict: 'Still reading you.', fine: true })
+  const [toConfess] = useState(() => () => setPhase('confess'))
+  useCommission(toConfess)
 
+  const proj = (ans.run?.value as ProjectId | undefined) ?? null
+  const qs = questions(proj)
+  const q = qs[qi]!
+  const w = proj ? WORK.find((x) => x.id === proj)! : null
+  const offerId = prescribe(ans.cost?.value ?? '', ans.body?.value ?? '', ans.time?.value ?? '')
+  const offer = offers.find((o) => o.id === offerId)!
+
+  // The table: where the twin sits, and how hard the company bleeds
   useEffect(() => {
     const T = twin.current
-    T.place(wide ? 0.22 : 0, wide ? 0.02 : 0.05, wide ? 0.98 : 0.8)
-    T.setAmbient(1.1)
-  }, [wide, twin])
+    if (phase === 'door') T.place(wide ? 0.24 : 0, wide ? 0.03 : 0.08, wide ? 1 : 0.78)
+    else T.place(wide ? 0.27 : 0, wide ? 0.02 : 0.08, wide ? 0.94 : 0.74)
+    T.setAmbient(1 + Object.keys(ans).length * 0.3)
+  }, [wide, twin, phase, ans])
 
-  // Watch: pointer, scroll, clicks. The reticle sits on the hand; the ghost runs ahead of it.
+  useEffect(() => {
+    if (phase === 'door' || phase === 'files') twin.current.setGraph('company')
+    else if (w) twin.current.setGraph(w.graph)
+  }, [phase, w, twin])
+
+  // Watch: the hand, the clicks. The reticle sits on the hand; the ghost runs ahead of it.
   useEffect(() => {
     const T = t.current
     const id = String(1000 + Math.floor(Math.random() * 9000))
     const fine = matchMedia('(pointer: fine)').matches
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' || e.pointerType === 'pen') T.move(e.clientX, e.clientY)
+      twin.current.point((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1)
     }
-    const onScroll = () => T.scroll(scrollY, document.documentElement.scrollHeight - innerHeight)
     const onClick = () => T.clicks++
     addEventListener('pointermove', onMove, { passive: true })
-    addEventListener('scroll', onScroll, { passive: true })
     addEventListener('click', onClick)
     let raf = 0
     const loop = () => {
@@ -328,111 +178,129 @@ export default function PsychoSite() {
     }
     raf = requestAnimationFrame(loop)
     const iv = window.setInterval(() => {
-      setSnap({
-        id,
-        time: (performance.now() - T.started) / 1000,
-        speed: T.speed,
-        pauses: T.pauses,
-        read: T.maxScroll,
-        verdict: T.verdict(),
-        fine,
-      })
+      setSnap({ id, time: (performance.now() - T.started) / 1000, speed: T.speed, pauses: T.pauses, verdict: T.verdict(), fine })
     }, 300)
     return () => {
       removeEventListener('pointermove', onMove)
-      removeEventListener('scroll', onScroll)
       removeEventListener('click', onClick)
       cancelAnimationFrame(raf)
       window.clearInterval(iv)
     }
-  }, [reduced])
+  }, [reduced, twin])
 
-  // Where they linger: the offers, and the case they stop on longest
+  // The last question: my guess at your answer, sealed, and re-sealed whenever your hand changes it
+  const sealing = phase === 'ask' && q.id === 'time' && !said
+  const head = prior(ans.cost?.value ?? '', ans.body?.value ?? '')
+  const headKey = head.join(',')
   useEffect(() => {
-    const el = root.current
-    if (!el) return
-    const dwell = new Map<string, number>()
-    let on: string | null = null
-    let since = 0
-    const io = new IntersectionObserver(
-      (es) => {
-        for (const e of es) {
-          const k = (e.target as HTMLElement).dataset.dwell!
-          if (e.isIntersecting && e.intersectionRatio > 0.5) {
-            on = k
-            since = performance.now()
-          } else if (on === k) {
-            dwell.set(k, (dwell.get(k) ?? 0) + performance.now() - since)
-            on = null
-          }
-        }
-      },
-      { threshold: [0, 0.5] },
-    )
-    el.querySelectorAll('[data-dwell]').forEach((n) => io.observe(n))
+    if (!sealing || !crypto?.subtle) return
+    const W = wt.current
+    const h = headKey.split(',').map(Number)
     const iv = window.setInterval(() => {
-      if (on) {
-        dwell.set(on, (dwell.get(on) ?? 0) + performance.now() - since)
-        since = performance.now()
-      }
-      let best = ''
-      let bestMs = 4000
-      dwell.forEach((ms, k) => {
-        if (k !== 'offers' && ms > bestMs) {
-          best = k
-          bestMs = ms
-        }
-      })
-      room.set({ offersMs: dwell.get('offers') ?? 0, caseStop: best })
-    }, 1000)
-    return () => {
-      io.disconnect()
-      window.clearInterval(iv)
-    }
-  }, [])
-
-  // The sealed prediction: re-sealed whenever the guess changes
-  useEffect(() => {
-    const P = pr.current
-    if (!crypto?.subtle) return
-    const iv = window.setInterval(() => {
-      if (P.busy) return
-      const g = P.order[P.guess()]!
-      const last = P.seals[P.seals.length - 1]
-      if (last && last.card === g) return
-      P.busy = true
+      if (W.busy) return
+      const g = qs[4]!.options[W.guess(h)]!.value
+      const last = W.seals[W.seals.length - 1]
+      if (last && last.value === g) return
+      W.busy = true
       void seal(g).then((s) => {
-        P.seals.push(s)
-        P.busy = false
+        W.seals.push(s)
+        W.busy = false
         setHash(s.hash)
-        setReseals(P.seals.length)
+        setReseals(W.seals.length)
       })
     }, 200)
     return () => window.clearInterval(iv)
-  }, [order])
+    // qs[4] never changes: the timeline answers are the same for everyone
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sealing, headKey])
 
-  const pick = (i: number) => {
-    const P = pr.current
-    if (result) return
-    const r = P.sealedNow()
-    if (!r) return
-    const c = P.order[i]!
-    setResult({ pick: c, s: r.s, ago: r.ago })
-    setTally((x) => ({ hit: x.hit + (r.s.card === c ? 1 : 0), n: x.n + 1 }))
-    markRule('seal')
-    const T = twin.current
-    if (r.s.card === c) T.pulse('api', 'db', 'bad', 6)
+  const begin = () => {
+    wt.current.reset(qs[0]!.options.length)
+    setPhase('ask')
+    setQi(0)
   }
-  const again = () => {
-    pr.current.shuffle()
-    setOrder([...pr.current.order])
-    setResult(null)
+
+  const answer = (i: number) => {
+    if (said) return
+    const W = wt.current
+    const o = q.options[i]!
+    const ms = performance.now() - W.shown
+    const k = W.almost(i)
+    const almost = k >= 0 ? q.options[k]!.label : null
+    if (almost) {
+      markRule('almost')
+      room.set((x) => ({ almost: x.almost + 1 }))
+    }
+    markRule('clock')
+    room.set({ last: o.label })
+    if (ms < 900) punish()
+    let line = remark(q.id, o.value, ms, almost)
+    if (q.id === 'time') {
+      const r = W.sealedNow()
+      if (r) {
+        const hit = r.s.value === o.value
+        setReveal({ s: r.s, ago: r.ago, hit })
+        markRule('seal')
+        line = hit ? `I wrote that down ${r.ago.toFixed(1)} seconds ago.` : 'You got away from me. This time.'
+      }
+    }
+    if (q.id === 'run') twin.current.setGraph(WORK.find((x) => x.id === o.value)!.graph)
+    const next = { ...ans, [q.id]: { label: o.label, value: o.value, ms, almost } }
+    setAns(next)
+    setSaid(line)
+    window.setTimeout(
+      () => {
+        setSaid(null)
+        if (qi < 4) {
+          const nq = questions((next.run?.value as ProjectId) ?? null)[qi + 1]!
+          wt.current.reset(nq.options.length)
+          setQi(qi + 1)
+        } else {
+          const p = WORK.find((x) => x.id === next.run?.value)!
+          const of = offers.find((x) => x.id === prescribe(next.cost?.value ?? '', next.body?.value ?? '', next.time?.value ?? ''))!
+          set({
+            offer: of.name,
+            need: p.need,
+            stage: next.body?.value ?? '',
+            timeline: next.time?.value ?? '',
+            note: `Where it bleeds: ${next.bleed?.label ?? '?'}. What it costs: ${next.cost?.label ?? '?'}.`,
+          })
+          setPhase('verdict')
+        }
+      },
+      reduced ? 900 : 2100,
+    )
+  }
+
+  // Keys 1-5 answer; arrows are for the cowardly
+  useEffect(() => {
+    if (phase !== 'ask') return
+    const k = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      const n = Number(e.key)
+      if (n >= 1 && n <= q.options.length) answer(n - 1)
+    }
+    addEventListener('keydown', k)
+    return () => removeEventListener('keydown', k)
+  })
+
+  const hoverRun = (i: number) => {
+    wt.current.tick()
+    wt.current.over = i
+    if (q.id === 'run') twin.current.setGraph(WORK[i]!.graph)
+  }
+  const leave = () => {
+    wt.current.tick()
+    wt.current.over = -1
+  }
+
+  const restart = () => {
+    setAns({})
+    setReveal(null)
     setHash('')
     setReseals(0)
+    setPhase('door')
   }
-
-  const go = (sel: string) =>
-    root.current?.querySelector(sel)?.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' })
 
   const download = () => {
     const c = document.createElement('canvas')
@@ -445,29 +313,28 @@ export default function PsychoSite() {
     g.fillStyle = '#ff1f1f'
     g.fillRect(0, 0, 1200, 12)
     g.font = '700 30px "Geist Mono Variable", monospace'
-    g.fillText(`SUBJECT FILE ${snap.id}`, 80, 110)
+    g.fillText(`SUBJECT FILE ${snap.id}${w ? ` · CASE: ${w.name.toUpperCase()}` : ''}`, 80, 110)
     g.fillStyle = '#f3eded'
-    g.font = '800 70px "Unbounded Variable", sans-serif'
-    wrap(g, snap.verdict.toUpperCase(), 80, 260, 1040, 84)
+    g.font = '800 64px "Unbounded Variable", sans-serif'
+    wrap(g, snap.verdict.toUpperCase(), 80, 240, 1040, 76)
     const rows: [string, string][] = [
-      ['Time observed', mmss(snap.time)],
-      ['Peak hand speed', `${Math.round(t.current.peak)} px/s`],
-      ['Hesitations', String(snap.pauses)],
-      ['Scrolled back up', String(roomStats.scrollBacks)],
+      ...qs
+        .filter((x) => ans[x.id])
+        .map((x): [string, string] => [x.ask, `${ans[x.id]!.label} (${(ans[x.id]!.ms / 1000).toFixed(1)}s)`]),
+      ['Almost said', String(roomStats.almost)],
       ['Left the room', String(roomStats.away)],
-      ['Almost clicked', String(roomStats.almost)],
-      ['Predictions', tally.n ? `${tally.hit} of ${tally.n} called before you chose` : 'not taken'],
+      ['Sealed answer', reveal ? (reveal.hit ? `called, ${reveal.ago.toFixed(1)}s early` : 'escaped') : 'not taken'],
     ]
-    g.font = '400 28px "Geist Mono Variable", monospace'
+    g.font = '400 24px "Geist Mono Variable", monospace'
     rows.forEach(([k, v], i) => {
-      const y = 600 + i * 76
+      const y = 560 + i * 72
       g.fillStyle = 'rgba(255,31,31,0.3)'
-      g.fillRect(80, y + 24, 1040, 2)
+      g.fillRect(80, y + 22, 1040, 2)
       g.fillStyle = '#9a8585'
-      g.fillText(k.toUpperCase(), 80, y)
+      g.fillText(k.toUpperCase().slice(0, 38), 80, y)
       g.fillStyle = '#f3eded'
       g.textAlign = 'right'
-      g.fillText(v, 1120, y)
+      g.fillText(v.slice(0, 44), 1120, y)
       g.textAlign = 'left'
     })
     const finish = () => {
@@ -488,23 +355,24 @@ export default function PsychoSite() {
       im.onload = () => {
         g.fillStyle = '#9a8585'
         g.font = '400 22px "Geist Mono Variable", monospace'
-        g.fillText('SIGNED', 80, 1200)
-        g.drawImage(im, 80, 1210, 520, (520 * im.height) / im.width)
+        g.fillText('SIGNED', 80, 1250)
+        g.drawImage(im, 80, 1262, 420, (420 * im.height) / im.width)
         finish()
       }
       im.src = sig
     } else finish()
   }
 
-  const hit = result && result.s.card === result.pick
-  const signed = briefLinks({ ...b, note: `${b.note}${b.note ? '\n\n' : ''}Signed by hand in the room.` }, 'the room')
-  const lever = (k: string) => <span className="ps-lever">[ lever: {k} ]</span>
+  const signed = briefLinks({ ...b, note: `${b.note}${b.note ? '\n\n' : ''}Signed by hand in the room.` }, 'the interrogation room')
+  const enforced = Object.values(counts).reduce((s, n) => s + (n ?? 0), 0)
+  const answered = qs.filter((x) => ans[x.id])
 
   return (
-    <main id="main" className="ps" ref={root}>
+    <main id="main" className={`ps ps--${phase}`}>
       <div className="ps-stage" aria-hidden="true">
         <TwinScene s={twin} skin="blood" />
       </div>
+      <div className="ps-lamp" aria-hidden="true" />
       <div className="ps-crt" aria-hidden="true" />
       {flash > 0 && <div className="ps-flash" key={flash} aria-hidden="true" />}
       <div className="ps-reticle" ref={reticle} aria-hidden="true" />
@@ -514,16 +382,33 @@ export default function PsychoSite() {
 
       <header className="ps-top">
         <span>
-          <b className="ps-rec">● REC</b> CAM 02<i className="ps-top__room"> · The room</i>
+          <b className="ps-rec">● REC</b>
+          <i className="ps-top__room"> Interview room 2 · {profile.name}</i>
         </span>
+        <button className="ps-top__rules" onClick={() => setRules(true)}>
+          Rules · {enforced ? `enforced ×${enforced}` : '8 armed'}
+        </button>
         <span>
           Subject {snap.id} · {mmss(snap.time)}
         </span>
       </header>
 
+      {/* the file the room keeps on you */}
       <aside className="ps-file" aria-label="Your file, live">
-        <p className="ps-file__k">Subject {snap.id}</p>
+        <p className="ps-file__k">File · subject {snap.id}</p>
         <Pulse t={t} />
+        <ol className="ps-file__ans">
+          {answered.map((x) => (
+            <li key={x.id}>
+              <span>{x.ask}</span>
+              <b>{ans[x.id]!.label}</b>
+              <small>
+                {(ans[x.id]!.ms / 1000).toFixed(1)}s{ans[x.id]!.almost ? ` · almost "${ans[x.id]!.almost}"` : ''}
+              </small>
+            </li>
+          ))}
+          {!answered.length && <li className="ps-file__none">Nothing yet. That is also something.</li>}
+        </ol>
         <dl>
           <div>
             <dt>Hand</dt>
@@ -534,20 +419,12 @@ export default function PsychoSite() {
             <dd>{snap.pauses}</dd>
           </div>
           <div>
-            <dt>Scroll-backs</dt>
-            <dd>{roomStats.scrollBacks}</dd>
+            <dt>Almost said</dt>
+            <dd>{roomStats.almost}</dd>
           </div>
           <div>
             <dt>Left the room</dt>
             <dd>{roomStats.away}</dd>
-          </div>
-          <div>
-            <dt>Almost clicked</dt>
-            <dd>{roomStats.almost}</dd>
-          </div>
-          <div>
-            <dt>Read</dt>
-            <dd>{Math.round(snap.read * 100)}%</dd>
           </div>
         </dl>
         <p className="ps-file__v">{snap.verdict}</p>
@@ -568,147 +445,133 @@ export default function PsychoSite() {
               NOT YET.
             </h2>
             <p>
-              You reached for the door. You leave when I am done with you. Your file so far: <b>{snap.verdict}</b>{' '}
-              {mmss(snap.time)} observed, {snap.pauses} hesitations.
+              You reached for the door. You leave when I am done with you.{' '}
+              {answered.length ? (
+                <>
+                  You have answered <b>{answered.length} of 5</b>. The case opens at five.
+                </>
+              ) : (
+                <>
+                  Your file so far: <b>{snap.verdict}</b> {mmss(snap.time)} observed.
+                </>
+              )}
             </p>
             <button className="ps-btn ps-btn--red" onClick={closeExit} autoFocus>
-              Fine. Show me the rest.
+              Fine. Ask me.
             </button>
           </div>
         </div>
       )}
 
-      {/* Intake */}
-      <section className="ps-sec ps-intake" data-graph="company" aria-labelledby="ps-title">
-        <div className="ps-col">
-          <p className="ps-k">Intake · {profile.name}</p>
-          <h1 id="ps-title" className="ps-glitch" data-text="You are not reading this.">
-            You are not reading this.
-          </h1>
-          <p className="ps-h1b">I am reading you.</p>
-          <p className="ps-lede">
-            I take companies apart the way this room takes you apart: by what they do, not what they say. Every system has a
-            leak. I find it, I cut it out, and I build what replaces it. The red model behind this text is a whole company
-            on the table. Hover a part. Then read the rules.
-          </p>
-          <div className="ps-actions">
-            <button className="ps-btn ps-btn--red" data-cta onClick={() => go('#ps-rules')}>
-              Read the rules
-            </button>
-            <button className="ps-btn" data-cta onClick={() => startApplication({ offer: 'The X-Ray' }, root.current)}>
-              Skip to the confession
+      {rules && (
+        <div className="ps-rulesbox" role="dialog" aria-modal="true" aria-labelledby="ps-rules-h" onClick={() => setRules(false)}>
+          <div onClick={(e) => e.stopPropagation()}>
+            <p className="ps-k">House rules · enforced on you, live</p>
+            <h2 id="ps-rules-h">The rules of this room.</h2>
+            <RuleList counts={counts} />
+            <button className="ps-btn ps-btn--red" onClick={() => setRules(false)} autoFocus>
+              Understood
             </button>
           </div>
         </div>
-      </section>
+      )}
 
-      {/* Rules */}
-      <section className="ps-sec" id="ps-rules" data-graph="company" aria-labelledby="ps-rules-h">
-        <div className="ps-col ps-col--wide">
-          <p className="ps-k">House rules · enforced on you, live</p>
-          <h2 id="ps-rules-h">The rules of this room.</h2>
-          <ol className="ps-rules">
-            {RULES.map((r, i) => {
-              const n = counts[r.id] ?? 0
-              return (
-                <li key={r.id} className={n ? 'is-hit' : ''}>
-                  <span className="ps-rules__n">{String(i + 1).padStart(2, '0')}</span>
-                  <div>
-                    <b>{r.k}</b>
-                    <p>{r.v}</p>
-                  </div>
-                  <span className="ps-rules__c">{n ? `enforced ×${n}` : 'armed'}</span>
-                </li>
-              )
-            })}
-          </ol>
-        </div>
-      </section>
-
-      {/* Test */}
-      <section className="ps-sec" id="ps-test" data-graph="company" aria-labelledby="ps-t1">
-        <div className="ps-col ps-col--wide">
-          <p className="ps-k">Rule 07 · I decide before you do</p>
-          <h2 id="ps-t1">Pick a card. I already wrote down which one.</h2>
-          <p className="ps-body">
-            My guess is sealed with SHA-256 before you click, and re-sealed every time your hand changes my mind. When you
-            choose, I open the newest seal made at least 0.3 s earlier. You can verify I never peeked.
-          </p>
-          <div className="ps-seal" aria-live="polite">
-            <span>Sealed note {reseals > 0 && <small>· re-sealed {reseals}×</small>}</span>
-            <code>{hash ? `${hash.slice(0, 40)}…` : 'sealing…'}</code>
-          </div>
-          <div className="ps-cards" role="group" aria-label="Five cards">
-            {order.map((c, i) => (
-              <button
-                key={c}
-                className={`ps-card ${result?.pick === c ? 'is-pick' : ''} ${result && result.s.card === c ? 'is-sealed' : ''}`}
-                onPointerEnter={() => (pr.current.over = i)}
-                onPointerLeave={() => (pr.current.over = -1)}
-                onFocus={() => (pr.current.over = i)}
-                onClick={() => pick(i)}
-                aria-label={c}
-                disabled={!!result}
-              >
-                <Glyph c={c} />
+      <section className="ps-desk" aria-live="polite">
+        {phase === 'door' && (
+          <div className="ps-door">
+            <p className="ps-k">Intake · {profile.name} · {profile.role}</p>
+            <h1 className="ps-glitch" data-text="Sit down.">
+              Sit down.
+            </h1>
+            <p className="ps-h1b">Five questions.</p>
+            <p className="ps-lede">
+              I take companies apart by what they do, not what they say. Answer five questions and I put the right case on
+              the table: the system that is bleeding you, opened up and running. I time every answer. I keep what you
+              almost said. And I write down your last answer before you give it.
+            </p>
+            <div className="ps-actions">
+              <button className="ps-btn ps-btn--red" onClick={begin} autoFocus>
+                Sit down
               </button>
-            ))}
-          </div>
-          {result ? (
-            <div className={`ps-result ${hit ? 'is-hit' : 'is-miss'}`}>
-              <p className="ps-big">
-                {hit ? 'Called it.' : 'You got away. This time.'}{' '}
-                <span>
-                  I sealed <b>{result.s.card}</b> {result.ago.toFixed(1)} s before you chose <b>{result.pick}</b>.
-                </span>
-              </p>
-              <p className="ps-proofline">
-                sha256(&quot;{result.s.card}:{result.s.salt}&quot;) = <code>{result.s.hash}</code>
-              </p>
-              <p className="ps-small">
-                Paste the quoted text into any SHA-256 tool. {snap.fine ? '' : 'On a phone I cannot see your hand, so I guessed from where people usually tap. '}
-                Score: {tally.hit} of {tally.n}.
-              </p>
-              <button className="ps-btn" onClick={again}>
-                Again. New order.
+              <button className="ps-btn" onClick={() => setPhase('files')}>
+                Just show me the files
               </button>
             </div>
-          ) : (
-            <p className="ps-small">Hover before you choose, the way you normally would. Your hand gives you away.</p>
-          )}
-        </div>
-      </section>
+            <RuleList counts={counts} compact />
+          </div>
+        )}
 
-      {/* Case files */}
-      <section className="ps-sec ps-cases-h" data-graph="company" aria-labelledby="ps-cases">
-        <div className="ps-col ps-col--wide">
-          <p className="ps-k">Case files · five systems, opened up</p>
-          <h2 id="ps-cases">The same method, pointed at things that cost money.</h2>
-          <p className="ps-body">Each file below is a working system. The red model behind it is its anatomy: hover a part to see what it does. Open the case and it runs.</p>
-        </div>
-      </section>
-      {WORK.map((w) => (
-        <section key={w.id} className="ps-sec ps-case" data-graph={w.graph} data-dwell={w.name} aria-labelledby={`ps-${w.id}`}>
-          <article className="ps-col ps-dossier">
-            <header>
-              <span>Case {w.n}</span>
-              <span>{w.discipline}</span>
-            </header>
-            <h2 id={`ps-${w.id}`} className="ps-glitch" data-text={w.name}>
-              {w.name}
+        {phase === 'ask' && (
+          <div className="ps-q" key={qi}>
+            <p className="ps-k">
+              Question {qi + 1} of 5{q.id === 'time' && hash ? ' · answer sealed' : ''}
+            </p>
+            <h2 className="ps-ask">
+              <Typed text={q.ask} />
             </h2>
+            <p className="ps-sub">{q.sub}</p>
+            {q.id === 'time' && (
+              <div className="ps-seal">
+                <span>Your answer, sealed {reseals > 1 && <small>· re-sealed {reseals}× as your hand moved</small>}</span>
+                <code>{hash ? `sha256 ${hash.slice(0, 40)}…` : 'sealing…'}</code>
+              </div>
+            )}
+            <ol className={`ps-opts ${said ? 'is-locked' : ''}`}>
+              {q.options.map((o, i) => (
+                <li key={o.value}>
+                  <button
+                    onPointerEnter={() => hoverRun(i)}
+                    onPointerLeave={leave}
+                    onFocus={() => hoverRun(i)}
+                    onBlur={leave}
+                    onClick={() => answer(i)}
+                    aria-disabled={!!said}
+                    className={ans[q.id]?.value === o.value && said ? 'is-picked' : ''}
+                  >
+                    <b>{i + 1}</b>
+                    {o.label}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <p className={`ps-said ${said ? 'is-on' : ''}`} role="status">
+              {said ?? (snap.fine ? 'Keys 1 to 5 work too. I time those as well.' : '')}
+            </p>
+          </div>
+        )}
+
+        {phase === 'verdict' && w && (
+          <div className="ps-verdict">
+            <p className="ps-k">The verdict · the case on the table</p>
+            <h1 className="ps-glitch" data-text={w.name}>
+              {w.name}
+            </h1>
             <p className="ps-claim">{w.claim}</p>
-            <div className="ps-ev">
-              <b>The victims</b>
-              <p>{w.sector}</p>
-            </div>
-            <div className="ps-ev">
-              <b>Cause of death</b>
-              <p>{w.problem}</p>
-            </div>
-            <div className="ps-ev">
-              <b>What I did to it</b>
-              <p>{w.see}</p>
+            {reveal && (
+              <div className={`ps-reveal ${reveal.hit ? 'is-hit' : ''}`}>
+                <b>{reveal.hit ? 'Called it.' : 'You got away.'}</b> I sealed &quot;{qs[4]!.options.find((o) => o.value === reveal.s.value)?.label}&quot;{' '}
+                {reveal.ago.toFixed(1)} s before you answered.{' '}
+                <code>
+                  sha256(&quot;{reveal.s.value}:{reveal.s.salt}&quot;) = {reveal.s.hash.slice(0, 24)}…
+                </code>
+              </div>
+            )}
+            <div className="ps-grid">
+              <div className="ps-ev">
+                <b>You said</b>
+                <p>
+                  &quot;{ans.bleed?.label.replace(/\.$/, '')}.&quot;{' '}
+                  {ans.cost?.value === 'I do not know' ? 'And you do not know what it costs.' : `It costs ${ans.cost?.label.replace('Under', 'under')}.`}
+                </p>
+              </div>
+              <div className="ps-ev">
+                <b>Cause of death</b>
+                <p>{w.problem}</p>
+              </div>
+              <div className="ps-ev">
+                <b>What I would do to it</b>
+                <p>{w.see}</p>
+              </div>
             </div>
             <dl className="ps-evidence">
               {w.proof.map((p) => (
@@ -719,192 +582,198 @@ export default function PsychoSite() {
               ))}
             </dl>
             <div className="ps-actions">
-              <button className="ps-btn ps-btn--red" data-cta onClick={() => openLab(w.id)}>
-                Open the case
+              <button className="ps-btn ps-btn--red" onClick={() => openLab(w.id, true)}>
+                Run it on your numbers
               </button>
-              <button className="ps-btn" data-cta onClick={() => startApplication({ offer: 'The Build', need: w.need }, root.current)}>
-                This is my problem
+              <button className="ps-btn" onClick={() => openLab(w.id)}>
+                Watch it run
               </button>
             </div>
-          </article>
-        </section>
-      ))}
 
-      {/* Levers */}
-      <section className="ps-sec ps-levers" data-graph="company" data-dwell="offers" aria-labelledby="ps-terms">
-        <div className="ps-col ps-col--wide">
-          <p className="ps-k">Rule 08 · every lever labelled while it pulls</p>
-          <h2 id="ps-terms" className="ps-glitch" data-text="I am about to manipulate you.">
-            I am about to manipulate you.
-          </h2>
-          <p className="ps-body">
-            Below are three ways to work with me. Each one is built to make you reach out, and I have labelled exactly how.
-            Read the labels. It will still work. It works on me too.
-          </p>
-          <div className="ps-plans">
-            {offers.map((o) => (
-              <div key={o.id} className={`ps-plan ${o.featured ? 'is-featured' : ''}`}>
-                {lever(o.lever.k)}
-                <h3>{o.name}</h3>
-                <p className="ps-promise">{o.promise}</p>
-                <p className="ps-who">{o.who}</p>
-                <ul>
-                  {o.items.map((it) => (
-                    <li key={it}>{it}</li>
-                  ))}
-                </ul>
-                <p className="ps-why">{o.lever.v}</p>
-                <button className={`ps-btn ${o.featured ? 'ps-btn--red' : ''}`} data-cta onClick={() => startApplication({ offer: o.name }, root.current)}>
-                  {o.cta}
+            <div className="ps-rx">
+              <span className="ps-lever">[ lever: {offer.lever.k} ]</span>
+              <p className="ps-k">The prescription</p>
+              <h3>{offer.name}</h3>
+              <p className="ps-promise">{offer.promise}</p>
+              <ul>
+                {offer.items.map((it) => (
+                  <li key={it}>{it}</li>
+                ))}
+              </ul>
+              <p className="ps-why">{offer.lever.v}</p>
+              <div className="ps-actions">
+                <button className="ps-btn ps-btn--red" onClick={() => setPhase('confess')}>
+                  Confess
                 </button>
-                <small>
-                  {o.note}
-                  {o.id === 'build' ? ` Next start: ${nextOpening()}.` : ''}
-                </small>
+                <button className="ps-btn" onClick={restart}>
+                  Start over
+                </button>
               </div>
-            ))}
+              <small>
+                {offer.note}
+                {offer.id === 'build' ? ` Next start: ${nextOpening()}.` : ''} {offersNote.price}
+              </small>
+            </div>
+            <OtherFiles but={w.id} />
           </div>
-          <div className="ps-other">
-            <p className="ps-k">Other levers on this page</p>
-            <ul>
-              {offersNote.levers.map((l) => (
-                <li key={l.k}>
-                  {lever(l.k)} {l.v}
+        )}
+
+        {phase === 'files' && (
+          <div className="ps-verdict ps-files">
+            <p className="ps-k">The files · five systems, opened up</p>
+            <h1 className="ps-glitch" data-text="Coward.">
+              Coward.
+            </h1>
+            <p className="ps-claim">Fine. Every case is a working system. Open one and it runs; give it your numbers and it prices your leak.</p>
+            <ul className="ps-cases">
+              {WORK.map((x) => (
+                <li key={x.id} onPointerEnter={() => twin.current.setGraph(x.graph)}>
+                  <span>Case {x.n}</span>
+                  <b>{x.name}</b>
+                  <p>{x.claim}</p>
+                  <div className="ps-actions">
+                    <button className="ps-btn ps-btn--red" onClick={() => openLab(x.id)}>
+                      Open
+                    </button>
+                    <button className="ps-btn" onClick={() => openLab(x.id, true)}>
+                      My numbers
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="ps-actions">
+              <button className="ps-btn ps-btn--red" onClick={begin}>
+                Fine. Ask me.
+              </button>
+              <button className="ps-btn" onClick={() => setPhase('confess')}>
+                Skip to the confession
+              </button>
+            </div>
+          </div>
+        )}
+
+        {phase === 'confess' && (
+          <div className="ps-verdict ps-confess" id="contact">
+            <p className="ps-k">The confession</p>
+            <h2>Sign it. I answer the same day.</h2>
+            <p className="ps-body">{profile.availability}. Everything you answered is already written in. Add your name and sign.</p>
+            <form className="ps-form" onSubmit={(e) => e.preventDefault()}>
+              <div className="ps-chips" aria-label="What goes in the brief">
+                {[b.offer, b.need, b.stage, b.timeline].filter(Boolean).map((x) => (
+                  <span key={x}>{x}</span>
+                ))}
+                {!b.offer && (
+                  <button type="button" onClick={begin}>
+                    Answer the five questions first
+                  </button>
+                )}
+              </div>
+              <div className="ps-two">
+                <label>
+                  <span>Name</span>
+                  <input value={b.name} onChange={(e) => set({ name: e.target.value })} autoComplete="name" />
+                </label>
+                <label>
+                  <span>Company</span>
+                  <input value={b.company} onChange={(e) => set({ company: e.target.value })} autoComplete="organization" />
+                </label>
+              </div>
+              <label>
+                <span>The confession</span>
+                <textarea rows={3} value={b.note} onChange={(e) => set({ note: e.target.value })} />
+              </label>
+              <Signature onChange={setSig} />
+              <div className="ps-actions">
+                <a className="ps-btn ps-btn--red" href={sig ? signed.whatsapp : links.whatsapp} target="_blank" rel="noreferrer">
+                  {sig ? 'Confess on WhatsApp' : 'Confess unsigned (WhatsApp)'}
+                </a>
+                <a className="ps-btn" href={links.mail}>
+                  By email
+                </a>
+                <a className="ps-btn" href={tg.href} target="_blank" rel="noreferrer" onClick={() => tg.send(sig ? signed.text : links.text)}>
+                  On Telegram
+                </a>
+                <button type="button" className="ps-btn" onClick={download}>
+                  Take your file
+                </button>
+              </div>
+              <p className="ps-sent" role="status">
+                {tg.sent ? 'Your confession is copied. Paste it in the Telegram chat that just opened.' : ''}
+              </p>
+            </form>
+            <ol className="ps-after">
+              {afterSend.map((x) => (
+                <li key={x.k}>
+                  <b>{x.k}</b> {x.v}
+                </li>
+              ))}
+            </ol>
+            <ul className="ps-channels">
+              {CHANNELS.map((c) => (
+                <li key={c.id}>
+                  <span>{c.k}</span>
+                  <a href={c.href} target={c.id === 'email' ? undefined : '_blank'} rel="noreferrer">
+                    {c.v}
+                  </a>
+                  <button onClick={() => copy(c.v)} aria-label={`Copy ${c.k}`}>
+                    {copied === c.v ? 'Copied' : 'Copy'}
+                  </button>
                 </li>
               ))}
             </ul>
             <p className="ps-small">
-              {offersNote.price} {offersNote.guarantee}
+              {w ? (
+                <button className="ps-link" onClick={() => setPhase('verdict')}>
+                  ← Back to the verdict
+                </button>
+              ) : (
+                <button className="ps-link" onClick={() => setPhase('files')}>
+                  ← Back to the files
+                </button>
+              )}{' '}
+              · Everything I learned about you stayed on your device. I did not.
             </p>
           </div>
-        </div>
+        )}
       </section>
-
-      {/* Confession */}
-      <section className="ps-sec ps-contact" id="contact" ref={contactRef} data-graph="company" aria-labelledby="ps-contact">
-        <div className="ps-col ps-col--wide">
-          <p className="ps-k">The confession</p>
-          <h2 id="ps-contact">Tell me what is leaking. Then sign it.</h2>
-          <p className="ps-body">I read every confession myself and answer the same day. {profile.availability}.</p>
-          <form className="ps-form" onSubmit={(e) => e.preventDefault()}>
-            <fieldset>
-              <legend>I want</legend>
-              <div className="ps-chips">
-                {offers.map((o) => (
-                  <button type="button" key={o.id} aria-pressed={b.offer === o.name} onClick={() => set({ offer: b.offer === o.name ? '' : o.name })}>
-                    {o.name}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend>The problem</legend>
-              <div className="ps-chips">
-                {contact.needs.map((n) => (
-                  <button type="button" key={n} aria-pressed={b.need === n} onClick={() => set({ need: b.need === n ? '' : n })}>
-                    {n}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend>Where the body is</legend>
-              <div className="ps-chips">
-                {contact.stages.map((n) => (
-                  <button type="button" key={n} aria-pressed={b.stage === n} onClick={() => set({ stage: b.stage === n ? '' : n })}>
-                    {n}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend>How long you can let it bleed</legend>
-              <div className="ps-chips">
-                {contact.timelines.map((n) => (
-                  <button type="button" key={n} aria-pressed={b.timeline === n} onClick={() => set({ timeline: b.timeline === n ? '' : n })}>
-                    {n}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <div className="ps-two">
-              <label>
-                <span>Name</span>
-                <input value={b.name} onChange={(e) => set({ name: e.target.value })} autoComplete="name" />
-              </label>
-              <label>
-                <span>Company</span>
-                <input value={b.company} onChange={(e) => set({ company: e.target.value })} autoComplete="organization" />
-              </label>
-            </div>
-            <label>
-              <span>The confession (optional)</span>
-              <textarea rows={3} value={b.note} onChange={(e) => set({ note: e.target.value })} />
-            </label>
-            <Signature onChange={setSig} />
-            <div className="ps-actions">
-              <a
-                className="ps-btn ps-btn--red"
-                data-cta
-                href={sig ? signed.whatsapp : links.whatsapp}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {sig ? 'Confess on WhatsApp' : 'Confess unsigned (WhatsApp)'}
-              </a>
-              <a className="ps-btn" data-cta href={links.mail}>
-                By email
-              </a>
-              <a
-                className="ps-btn"
-                data-cta
-                href={tg.href}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => tg.send(sig ? signed.text : links.text)}
-              >
-                On Telegram
-              </a>
-              <button type="button" className="ps-btn" onClick={download}>
-                Take your file (PNG)
-              </button>
-            </div>
-            <p className="ps-sent" role="status">
-              {tg.sent ? 'Your confession is copied. Paste it in the Telegram chat that just opened.' : ''}
-            </p>
-          </form>
-          <ul className="ps-channels">
-            {CHANNELS.map((c) => (
-              <li key={c.id}>
-                <span>{c.k}</span>
-                <a href={c.href} target={c.id === 'email' ? undefined : '_blank'} rel="noreferrer">
-                  {c.v}
-                </a>
-                <button onClick={() => copy(c.v)} aria-label={`Copy ${c.k}`}>
-                  {copied === c.v ? 'Copied' : 'Copy'}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <footer className="ps-foot">
-        © {new Date().getFullYear()} {profile.name} · {profile.location} · Everything I learned about you stayed on your device. I did not.
-      </footer>
     </main>
   )
 }
 
-function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, w: number, lh: number) {
-  let line = ''
-  for (const word of text.split(' ')) {
-    const next = line ? `${line} ${word}` : word
-    if (g.measureText(next).width > w && line) {
-      g.fillText(line, x, y)
-      y += lh
-      line = word
-    } else line = next
-  }
-  g.fillText(line, x, y)
+function RuleList({ counts, compact }: { counts: Partial<Record<string, number>>; compact?: boolean }) {
+  return (
+    <ol className={`ps-rules ${compact ? 'is-compact' : ''}`}>
+      {RULES.map((r, i) => {
+        const n = counts[r.id] ?? 0
+        return (
+          <li key={r.id} className={n ? 'is-hit' : ''}>
+            <span className="ps-rules__n">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <b>{r.k}</b>
+              {!compact && <p>{r.v}</p>}
+            </div>
+            <span className="ps-rules__c">{n ? `×${n}` : 'armed'}</span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function OtherFiles({ but }: { but: ProjectId }) {
+  return (
+    <div className="ps-others">
+      <p className="ps-k">The other files on the table</p>
+      <ul>
+        {WORK.filter((x) => x.id !== but).map((x) => (
+          <li key={x.id}>
+            <button onClick={() => openLab(x.id)}>
+              <b>{x.name}</b> {x.claim}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
 }

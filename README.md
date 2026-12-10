@@ -2,15 +2,25 @@
 
 **Systems for companies: blockchain rails, SaaS platforms, growth engines, operating models.**
 
-One record, built three ways. The switch at the bottom of the screen ("Built by") does not recolour the site: it swaps it for a different site, built the way that mind would build it. Deep link: `?as=human|psycho|alien`.
+One record, built three ways. The switch at the bottom of the screen ("Built by") does not recolour the site: it swaps it for a different product, built the way that mind would build it. A corporate site you scroll, an interrogation you answer, an observatory you navigate. Deep link: `?as=human|psycho|alien`.
 
 ## The 3D is the work
 
-There is no decorative 3D. Every site is built around **the Twin** (`src/twin`): a live architecture model of a real system, layers stacked in depth, modules you can hover for their role, stack and live numbers, and packets that flow at the rate the system is actually running. As you scroll past a project, the model becomes that project's architecture. In a lab, the project's engine drives it: a forged signature turns the gate red, a lying sequencer is caught by the watcher, a rogue tenant heats up the rate limiter.
+There is no decorative 3D. Every site is built around **the Twin** (`src/twin`): a live architecture model of a real system, layers stacked in depth, modules you can hover for their role, stack and live numbers, and packets that flow at the rate the system is actually running. On the human site the model becomes each project's architecture as you scroll past it; in the interrogation your answer puts it on the table; in the observatory you fly to it. In a lab, the project's engine drives it: a forged signature turns the gate red, a lying sequencer is caught by the watcher, a rogue tenant heats up the rate limiter, a launch-day crowd melts the database.
 
 ## The five systems (the proof)
 
 Five working products in `src/projects`, each a full lab (`#lab-<id>`): a story in steps, the twin, a console, and controls to break it yourself. No client logos and no invented results: every number the sites quote is measured by these engines, in the browser.
+
+Every lab also runs **on the visitor's own numbers** (the button top right, `src/projects/*/…Yours.tsx`): their figures in, a result they can download as a PDF and forward internally, and "Send this to Saad", which closes the lab and attaches the summary to their enquiry. Nothing leaves the browser until they press send.
+
+| Lab | Your numbers |
+| --- | --- |
+| Ledgerline | Payments a month, ticket, card and FX fees, settlement days, gas → fees per year today vs on a batch rail, cost per payment, cash freed |
+| Meterline | MRR, usage share, retries, idempotency, overage, proration → billed twice / never billed per year; upload a usage CSV and get the exact duplicates per customer |
+| Signal | Paste or upload weekly spend per channel and sales → a marketing mix model (adstock + saturation, scored on unseen weeks): return per channel, next-dollar return, a better split of the same budget |
+| Boardroom | Cash, revenue, growth ± uncertainty, churn, margin, costs, hires → odds of running out in 12/24/36 months, when to start raising, the raise that makes 24 months safe, what the hires cost in risk |
+| Surge | Normal peak, expected surge, boot time, revenue per hour, cache, replicas → what breaks first, pages failed and revenue at risk, the warm-up plan, what it costs |
 
 | System | Discipline | What it is | Measured |
 | --- | --- | --- | --- |
@@ -18,15 +28,15 @@ Five working products in `src/projects`, each a full lab (`#lab-<id>`): a story 
 | **Meterline** | SaaS | Multi-tenant usage billing: 12 tenants on 3 plans, network retries, idempotency store, per-tenant token buckets, queueing latency vs SLO, prorated mid-month upgrades, invoices line by line. | $3,278 overbilled without idempotency; 11 of 11 tenants hurt by one rogue, 0 with limits |
 | **Signal** | Digital marketing | 40,000 simulated customer journeys across 5 channels with a known truth. Last/first/linear/Markov attribution vs holdout tests, response curves, a greedy budget optimiser. | last click over-credits search +143%; holdout −4%; +29% sales, same budget |
 | **Boardroom** | Business systems | A driver-based operating model (marketing → leads → reps with ramp → deals → churn → cash) run as 1,000 Monte Carlo futures over 36 months, with a fan chart and levers. | 43% of futures run out of cash; 86% after "cut marketing"; 8% after the plan |
-| **Simulacra** | Engineering | Deterministic simulation of a 5-node Raft cluster in a worker: thousands of universes, one stale read, shrunk and replayed, then fixed with ReadIndex. | ~1 in 130 universes break; 0 in 20,000 with the fix |
+| **Surge** | Engineering | Launch-day capacity: an hour of traffic through web, API and database as M/M/c queues (Erlang C, backlog and timeout above capacity), an autoscaler that arrives late, a database that does not scale, cache, replicas, warm-up to the forecast, losing a zone at the peak, load shedding. | 96% of pages fail at 12× with a typical setup; 0% with cache, replicas and a warm-up that costs ~$60 for the hour |
 
 ## The three sites
 
 | Build | What it is |
 | --- | --- |
 | **The Human** (default) | A corporate site: cool grey, ink, one cobalt accent. The twin sits beside the text and becomes each system as you read. Problem, measured proof, what a client walks away with, "Run it live", and "I need this" which pre-fills the application. Then method, engagements, questions, and what happens after you write. |
-| **The Psychopath** | The room. Red twin under a scanning blade, a CRT, a reticle with a ghost of your own hand, and a live file on you with a heartbeat. **The rules nobody else plays by:** leaving with your cursor stops you ("NOT YET."), switching tabs changes the title to *I can still see you*, copying text signs it, scrolling too fast flashes the screen, hesitating over a button is counted, a prediction is sealed with SHA-256 before you choose and opened after, and the offers show the lever they pull on you. You sign the brief by hand. |
-| **The Alien** | First contact. A 4D tesseract sliced by your scroll, then the holographic twin. **Its protocol:** numbers are written in base six (hover for yours), your device is scanned and read back to you, scrolling fast dilates its time (γ shown live), the text bends around your cursor like a gravity lens, and if you stop moving the organism comes closer. Transmissions are encoded in its glyphs. |
+| **The Psychopath** | **An interrogation, not a page.** Nothing scrolls. "Sit down." Five questions, one at a time, under a flickering lamp, with a whole company on the table behind them: hover an answer to the first and the table becomes that system. Your answers pick the case that is opened, the offer that is prescribed and the brief you sign. **The rules nobody else plays by:** every answer is timed and commented on, what you *almost* answered (hovered, then didn't pick) goes in your file, your last answer is sealed with SHA-256 *before* you give it and revealed after, leaving with your cursor stops you ("NOT YET."), switching tabs changes the title to *I can still see you*, copying text signs it, seven seconds of stillness gets a guess about you, and the prescription shows the lever it pulls. You sign the confession by hand and can take your file as a PNG. "Just show me the files" skips the questions. |
+| **The Alien** | **An observatory, not a page.** Nothing scrolls. A 4D organism holds the centre; the five systems orbit it and stop when your hand is on one. Point at one and the organism takes its shape; open it and the viewport becomes that system's live holographic architecture. Everything else is reached through the ship's console, which takes typed commands (`help`, `scan`, `3`, `price`, `translate`, `transmit`, `/` to focus, Esc for orbit). **Its protocol:** numbers in base six (point to translate, or type `translate`), your device scanned and read back to you, your hand's speed dilates its time (γ live), text bends toward your cursor, stillness draws it closer, and nothing is transmitted without your hand. |
 
 ## Offers (no prices)
 
@@ -40,11 +50,11 @@ src/
   App.tsx         the shell: loads the current site, dock, lab host
   shell/          Dock (identity switch), LabHost (#lab-<id>), brief → email/WhatsApp/Telegram, GLGuard
   twin/           TwinScene (R3F: modules, flows, skins steel/blood/holo), TwinFlat (no-WebGL diagram), graphs, state
-  projects/       ledger, meter, signal, boardroom, simulacra (engine + lab each), lab/ (shell, theme, twin stage)
+  projects/       ledger, meter, signal, boardroom, surge (engine + lab + your-numbers each), lab/ (shell, Yours, theme, twin stage)
   sites/
     human/        HumanSite
-    psycho/       PsychoSite, room (the rules), traits (reading the visitor)
-    alien/        AlienSite, HyperScene (4D)
+    psycho/       PsychoSite (the interrogation), script (questions, remarks, prescription), room (the rules), traits, parts
+    alien/        AlienSite (the observatory + console), HyperScene (4D), parts (cipher, base six, scan)
     shared.ts     twin per site, scroll → graph, application store
   content/        profile.ts (facts, contact, offers) · work.ts (the five systems)
   lib/            identity, store, format
@@ -62,6 +72,8 @@ Search `src/content/profile.ts` for `EDIT ME`. Each one is a promise the site ma
 - `offersNote.guarantee`: the X-Ray money-back promise.
 - `afterSend`: same-day reply, 30-minute call, written scope within 48 hours.
 - `faq`: NDA, code ownership, working with the client's team, hours.
+
+The "your numbers" tools make assumptions a buyer may quote back to you; they are written in each PDF's notes (e.g. a 40% price gap on plan changes in Meterline, a stack shaped like the demo in Surge). Check you are comfortable defending them.
 
 Contact is direct only: email, phone/WhatsApp and Telegram (@saadtheone). Telegram cannot pre-fill a message, so its button copies the brief and opens the chat.
 

@@ -33,9 +33,9 @@ export function LabHost() {
     key: open,
     theme: themeFor(id),
     onClose: closeLab,
-    onCommission: () => {
+    onCommission: (note?: string) => {
       closeLab()
-      labs.set((s) => ({ commission: s.commission + 1 }))
+      labs.set((s) => ({ commission: s.commission + 1, note: typeof note === 'string' ? note : '' }))
     },
   })
 }

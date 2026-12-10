@@ -7,7 +7,8 @@ import { createStore } from '@/lib/store'
 export interface LabProps {
   theme: LabTheme
   onClose: () => void
-  onCommission: () => void
+  /** Close the lab and take the reader to the application, with an optional summary attached. */
+  onCommission: (note?: string) => void
 }
 
 export const LOADERS: Record<ProjectId, () => Promise<{ default: ComponentType<LabProps> }>> = {
@@ -15,7 +16,7 @@ export const LOADERS: Record<ProjectId, () => Promise<{ default: ComponentType<L
   meter: () => import('./meter/MeterLab'),
   signal: () => import('./signal/SignalLab'),
   boardroom: () => import('./boardroom/BoardroomLab'),
-  simulacra: () => import('./simulacra/SimulacraLab'),
+  surge: () => import('./surge/SurgeLab'),
 }
 
 export const IDS = Object.keys(LOADERS) as ProjectId[]
@@ -28,13 +29,19 @@ const fromHash = (): ProjectId | null => {
 }
 
 /** Which lab is open, shared by every site. */
-export const labs = createStore<{ open: ProjectId | null; commission: number }>({ open: fromHash(), commission: 0 })
+export const labs = createStore<{ open: ProjectId | null; commission: number; note: string; mine: boolean }>({
+  open: fromHash(),
+  commission: 0,
+  note: '',
+  mine: false,
+})
 
-export function openLab(id: ProjectId) {
+/** Open a lab; `mine` opens it straight on "your numbers". */
+export function openLab(id: ProjectId, mine = false) {
   const url = new URL(location.href)
   url.hash = `lab-${id}`
   history.replaceState(null, '', url)
-  labs.set({ open: id })
+  labs.set({ open: id, mine })
 }
 
 export function closeLab() {

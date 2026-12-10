@@ -7,7 +7,7 @@
  */
 import type { GraphId } from '@/twin/graphs'
 
-export type ProjectId = 'ledger' | 'meter' | 'signal' | 'boardroom' | 'simulacra'
+export type ProjectId = 'ledger' | 'meter' | 'signal' | 'boardroom' | 'surge'
 export type Discipline = 'Blockchain' | 'SaaS' | 'Digital marketing' | 'Business systems' | 'Engineering'
 
 export interface Work {
@@ -147,30 +147,31 @@ export const WORK: Work[] = [
     ],
   },
   {
-    id: 'simulacra',
+    id: 'surge',
     need: 'Fix what we have',
-    graph: 'simulacra',
+    graph: 'surge',
     n: '05',
     discipline: 'Engineering',
-    name: 'Simulacra',
-    sector: 'Infrastructure teams · databases · anyone whose outage costs money',
-    claim: 'I find the outage before your users do.',
+    name: 'Surge',
+    sector: 'E-commerce · ticketing · media · fintech · anyone with a launch day',
+    claim: 'Your biggest day, without the outage.',
     problem:
-      'Distributed systems fail in orders of events nobody thought to test. The bug shows up once a month in production and never on a laptop.',
-    see: 'A five-node replicated database is tested in thousands of simulated universes until one breaks. The failure is shrunk to a few hundred events, replayed millisecond by millisecond, then fixed and re-proven.',
+      'The campaign works and the site falls over. Autoscaling arrives minutes late, the database never scales at all, and every timeout is a customer who was holding a card.',
+    see: 'An hour of launch-day traffic through web, API and database, queue by queue. Twelve times the usual crowd lands in two minutes. Watch what breaks first, what it costs, and what fixes it: cache, replicas, warming up before the doors open, losing a zone at the peak.',
     proof: [
-      { k: 'Universes per second', v: '~2,500' },
-      { k: 'Failure rate before the fix', v: '1 in 130' },
-      { k: 'After the fix', v: '0 in 20,000' },
+      { k: 'Pages failed at 12× with a typical setup', v: '96%' },
+      { k: 'With cache, replicas and a warm-up', v: '0%' },
+      { k: 'Extra cost of the warm-up for the hour', v: '~$60' },
     ],
-    why: 'A stale read is a double-spend, a lost order, a ticket nobody can reproduce. Finding it on a laptop costs minutes; finding it in production costs customers.',
-    how: 'Raft (elections, log replication, check-quorum) over a seeded network that delays, reorders, drops and partitions; a linearizability check on every read; delta-debugging to shrink; ReadIndex as the fix.',
-    stack: ['Deterministic simulation', 'Raft', 'Go / Rust', 'Property testing', 'Chaos engineering'],
+    why: 'A launch-day outage costs the revenue of the biggest hour of the year and the trust of everyone who came for it. Capacity planned from the numbers costs a fraction of one minute of that.',
+    how: 'Each tier is an M/M/c queue: Erlang C below capacity, a backlog with a timeout above it. The autoscaler polls every 30 seconds and its instances arrive after a boot lag; the database does not scale. Three zones, N+1 headroom, load shedding to a lighter page.',
+    stack: ['Capacity planning', 'Kubernetes / ECS autoscaling', 'Postgres replicas', 'Redis', 'Load testing (k6)', 'SLOs'],
     ships: [
-      'Simulation test harness for your system',
-      'Failure reports with exact replays',
-      'Fixes, re-proven across thousands of runs',
-      'SLOs, on-call and incident playbooks',
+      'A capacity plan for your next launch, tier by tier',
+      'Load tests that reproduce the real crowd',
+      'Pre-scaling tied to the marketing calendar',
+      'Caching, replicas and graceful degradation',
+      'SLOs, dashboards and on-call playbooks',
     ],
   },
 ]

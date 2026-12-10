@@ -30,6 +30,8 @@ export class HyperState {
   timeScale = 1
   /** Read by the HUD. */
   angles = [0, 0, 0]
+  /** The orbit holds still while a hand is on a specimen. */
+  hold = false
 }
 
 const FRAG = /* glsl */ `

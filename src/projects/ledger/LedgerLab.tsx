@@ -4,6 +4,7 @@ import { Lab, Slider, Stat, Toggle, type Step } from '../lab/Lab'
 import { flash, TwinStage, useTwin } from '../lab/TwinStage'
 import type { LabProps } from '../registry'
 import { work } from '@/content/work'
+import { LedgerYours } from './LedgerYours'
 import { hex, Ledger, NAMES, SEQ_OWNER, settlement, type Block, type ProofStep } from './engine'
 
 const STEPS: Step[] = [
@@ -333,6 +334,7 @@ export default function LedgerLab({ theme, onClose, onCommission }: LabProps) {
       why={w.why}
       onClose={onClose}
       onCommission={onCommission}
+      yours={{ label: 'Price my settlement', title: 'Your settlement bill', body: <LedgerYours onSend={onCommission} /> }}
       scene={<TwinStage s={twin} theme={theme} />}
       overlay={
         <div className="lab-strip cx-strip">

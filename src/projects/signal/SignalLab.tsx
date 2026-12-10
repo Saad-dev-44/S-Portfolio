@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Lab, Slider, Stat, type Step } from '../lab/Lab'
 import { flash, TwinStage, useTwin } from '../lab/TwinStage'
 import type { LabProps } from '../registry'
+import { SignalYours } from './SignalYours'
 import { work } from '@/content/work'
 import {
   AOV,
@@ -214,6 +215,7 @@ export default function SignalLab({ theme, onClose, onCommission }: LabProps) {
       why={w.why}
       onClose={onClose}
       onCommission={onCommission}
+      yours={{ label: 'Model my spend', title: 'Your marketing mix', body: <SignalYours onSend={onCommission} /> }}
       scene={<TwinStage s={twin} theme={theme} />}
       overlay={
         <div className="lab-strip cx-strip">

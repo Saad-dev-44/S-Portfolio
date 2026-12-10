@@ -4,6 +4,7 @@ import { Lab, Slider, Stat, Toggle, type Step } from '../lab/Lab'
 import { flash, TwinStage, useTwin } from '../lab/TwinStage'
 import type { LabProps } from '../registry'
 import { work } from '@/content/work'
+import { MeterYours } from './MeterYours'
 import { HOURS, Meter, PLANS, ROGUE, SLO_MS, type Line, type Settings } from './engine'
 
 const STEPS: Step[] = [
@@ -218,6 +219,7 @@ export default function MeterLab({ theme, onClose, onCommission }: LabProps) {
       why={w.why}
       onClose={onClose}
       onCommission={onCommission}
+      yours={{ label: 'Find my billing leak', title: 'Your billing leak', body: <MeterYours onSend={onCommission} /> }}
       scene={<TwinStage s={twin} theme={theme} />}
       overlay={
         <div className="lab-strip cx-strip">

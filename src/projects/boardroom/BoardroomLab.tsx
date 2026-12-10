@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Lab, Slider, Stat, Toggle, type Step } from '../lab/Lab'
 import { flash, TwinStage, useTwin } from '../lab/TwinStage'
 import type { LabProps } from '../registry'
+import { BoardroomYours } from './BoardroomYours'
 import { work } from '@/content/work'
 import { BASE_LEVERS, COMPANY, MONTHS, RUNS, run, type Levers, type Outcome } from './engine'
 
@@ -144,6 +145,7 @@ export default function BoardroomLab({ theme, onClose, onCommission }: LabProps)
       why={w.why}
       onClose={onClose}
       onCommission={onCommission}
+      yours={{ label: 'Run my runway', title: 'Your next 36 months', body: <BoardroomYours onSend={onCommission} /> }}
       scene={<TwinStage s={twin} theme={theme} />}
       overlay={
         <div className="lab-strip cx-strip">

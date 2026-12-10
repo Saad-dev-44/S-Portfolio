@@ -14,17 +14,21 @@ export const CHANNELS = [
 ] as const
 
 /** When a lab's "Build this for me" is pressed, bring the contact section into view. */
-export function useCommission(ref: RefObject<HTMLElement | null>) {
+/** When a lab sends the reader on to the application: scroll to it, or let the site take them there itself. */
+export function useCommission(target: RefObject<HTMLElement | null> | (() => void)) {
   useEffect(() => {
     let seen = labs.get().commission
     return labs.subscribe(() => {
       const c = labs.get().commission
       if (c !== seen) {
         seen = c
-        window.setTimeout(() => ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
+        const note = labs.get().note
+        if (note) applyStore.set({ note })
+        if (typeof target === 'function') target()
+        else window.setTimeout(() => target.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
       }
     })
-  }, [ref])
+  }, [target])
 }
 
 export const prefersReduced = () =>

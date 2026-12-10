@@ -34,7 +34,7 @@ export interface Graph {
   edges: TEdge[]
 }
 
-export type GraphId = 'company' | 'ledger' | 'meter' | 'signal' | 'boardroom' | 'simulacra'
+export type GraphId = 'company' | 'ledger' | 'meter' | 'signal' | 'boardroom' | 'surge'
 
 export const edgeKey = (a: string, b: string) => `${a}>${b}`
 
@@ -227,36 +227,37 @@ export const GRAPHS: Record<GraphId, Graph> = {
     ),
   },
 
-  simulacra: {
-    id: 'simulacra',
-    title: 'Simulacra · a replicated database under attack',
-    layers: ['Clients', 'Routing', 'Consensus', 'Storage', 'Verification'],
+  surge: {
+    id: 'surge',
+    title: 'Surge · launch-day capacity',
+    layers: ['Customers', 'Edge', 'Compute', 'Data', 'Revenue'],
     nodes: [
-      n('cl', 'Clients', 0, 0, 0, 'client', 'Reads and writes that must never lie', 'Linearizable API'),
-      n('lb', 'Leader routing', 1, 0, 0, 'edge', 'Finds the current leader', 'Raft redirect'),
-      n('n1', 'Node 1', 2, -2.4, 0, 'service', 'A replica of the database', 'Raft'),
-      n('n2', 'Node 2', 2, -1.2, 0.3, 'service', 'A replica of the database', 'Raft'),
-      n('n3', 'Node 3', 2, 0, -0.3, 'service', 'A replica of the database', 'Raft'),
-      n('n4', 'Node 4', 2, 1.2, 0.3, 'service', 'A replica of the database', 'Raft'),
-      n('n5', 'Node 5', 2, 2.4, 0, 'service', 'A replica of the database', 'Raft'),
-      n('wal', 'Write-ahead logs', 3, 0, 0, 'data', 'Nothing confirmed is ever lost', 'fsync · snapshots'),
-      n('sim', 'Simulator', 4, -1.2, 0, 'service', 'Thousands of seeded universes per second', 'Deterministic simulation'),
-      n('chk', 'Checker', 4, 1.3, 0, 'service', 'Flags any read that went back in time', 'Linearizability'),
+      n('campaign', 'Campaign', 0, -1.4, 0, 'external', 'The email, the ad, the TV spot that sends everyone at once', 'Your marketing calendar'),
+      n('users', 'Shoppers', 0, 1.4, 0, 'client', 'Twelve times the usual crowd, in two minutes', 'Web · mobile'),
+      n('cdn', 'CDN & WAF', 1, -1.3, 0.1, 'edge', 'Serves what does not change, stops what should not get in', 'Cloudflare · CloudFront'),
+      n('lb', 'Load balancer', 1, 1.3, -0.1, 'edge', 'Spreads requests across healthy instances in three zones', 'L7 · health checks'),
+      n('web', 'Web tier', 2, -2, 0, 'service', 'Renders pages; scales out, a few minutes late', 'Next.js · containers'),
+      n('scaler', 'Autoscaler', 2, 0, 0.25, 'service', 'Adds instances when load rises, or before it does', 'Forecast + reactive'),
+      n('api', 'API tier', 2, 2, 0, 'service', 'Carts, stock, prices; the expensive part', 'Node · Go'),
+      n('cache', 'Cache', 3, -1.9, 0, 'data', 'Answers repeated reads without touching the database', 'Redis'),
+      n('db', 'Primary database', 3, 0, -0.2, 'data', 'Does not autoscale. The usual place launches die.', 'Postgres'),
+      n('rep', 'Read replicas', 3, 1.9, 0.1, 'data', 'Take the reads so the primary can take the orders', 'Streaming replication'),
+      n('checkout', 'Checkout', 4, -1.2, 0, 'money', 'Where a timeout becomes lost revenue', 'Payments · orders'),
+      n('slo', 'SLOs & alerts', 4, 1.3, 0.05, 'service', 'Tells you it is breaking before Twitter does', 'p99 · error budget'),
     ],
     edges: e(
-      'cl>lb',
-      'lb>n1',
-      'lb>n2',
-      'lb>n3',
-      'lb>n4',
-      'lb>n5',
-      'n1>wal',
-      'n2>wal',
-      'n3>wal',
-      'n4>wal',
-      'n5>wal',
-      'wal>chk',
-      'sim>chk',
+      'campaign>users',
+      'users>cdn',
+      'cdn>lb',
+      'lb>web',
+      'web>api',
+      'scaler>web',
+      'scaler>api',
+      'api>cache',
+      'api>db',
+      'db>rep',
+      'api>checkout',
+      'api>slo',
     ),
   },
 }

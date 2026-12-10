@@ -7,7 +7,6 @@ import '@fontsource/special-elite/400.css'
 import '@fontsource-variable/caveat'
 import '@fontsource-variable/unbounded'
 import '@/shell/core.css'
-import '@/tools/kit/kit.css'
 import { profile } from '@/content/profile'
 
 const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL

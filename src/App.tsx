@@ -8,7 +8,7 @@ import { useStore } from './lib/store'
 import { identity } from './lib/identity'
 import { Dock, IdentityFx } from './shell/Dock'
 import { loadSite, preloadSites, sites } from './shell/sites'
-import { startLeadEngine } from './lib/leads'
+import { LabHost } from './shell/LabHost'
 
 export default function App() {
   const id = useStore(identity, (s) => s.id)
@@ -17,7 +17,6 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.add('has-app')
     void loadSite(identity.get().id).then(() => preloadSites(identity.get().id))
-    return startLeadEngine()
   }, [])
 
   return (
@@ -29,6 +28,7 @@ export default function App() {
       {Site ? createElement(Site, { key: id }) : <div className="site-loading" aria-busy="true" />}
       <Dock />
       <IdentityFx />
+      <LabHost />
     </>
   )
 }

@@ -249,7 +249,7 @@ class World {
   narrow = false
 
   update(S: GenState, dt: number, time: number, cam: THREE.Camera, size: { width: number; height: number }) {
-    this.narrow = size.width < size.height
+    this.narrow = size.width < 700 || size.width < size.height
     const k = 1 - Math.exp(-dt * 2.4)
     if (S.has) for (let i = 0; i < V * 3; i++) this.cur[i] += (S.target[i] - this.cur[i]) * k
     const attend = S.mode === 'attend'
@@ -432,7 +432,7 @@ function Stage({ g, pal, theme }: { g: RefObject<GenState>; pal: Palette; theme:
     // keep the constellation clear of the panels on wide screens
     const W = state.size.width
     const H = state.size.height
-    const narrow = W < H
+    const narrow = W < 700 || W < H
     const lift = narrow ? 0 : Math.round(H * 0.06)
     if (lastLift.current !== lift || lastW.current !== W) {
       lastLift.current = lift

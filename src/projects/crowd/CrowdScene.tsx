@@ -365,7 +365,7 @@ function Stage({
     const w = world.current
     if (!S || !w) return
     w.update(S, Math.min(dt, 0.05), state.clock.elapsedTime, state.camera, state.size, share.current ?? [0, 0, 0, 0, 0])
-    const narrow = state.size.width < state.size.height
+    const narrow = state.size.width < 700
     const px = state.pointer.x
     const py = state.pointer.y
     const mountain = S.view === 'mountain'
@@ -373,7 +373,7 @@ function Stage({
     const want = mountain
       ? new THREE.Vector3(MX - 6 + Math.sin(a) * 3, 11 + py * 0.4, 15.5 + Math.cos(a) * 1.5)
       : narrow
-        ? new THREE.Vector3(px * 0.8, 17 + py * 0.5, 21)
+        ? new THREE.Vector3(px * 0.8, 18.5 + py * 0.5, 23)
         : new THREE.Vector3(px * 1.2, 11.5 + py * 0.5, 17.5)
     const k = Math.min(1, dt * 1.5)
     state.camera.position.lerp(want, k)
@@ -384,8 +384,8 @@ function Stage({
       lastW.current = W
       const H = state.size.height
       const cam = state.camera as THREE.PerspectiveCamera
-      if (!narrow) cam.setViewOffset(W, H, 0, Math.round(H * 0.07), W, H)
-      else cam.clearViewOffset()
+      // narrow: push the plaza down so the podium tags clear the title
+      cam.setViewOffset(W, H, 0, Math.round(H * (narrow ? -0.16 : 0.07)), W, H)
     }
   })
   return null

@@ -365,7 +365,7 @@ function Stage({ s, pal, theme }: { s: RefObject<FaultState>; pal: Palette; them
     if (!S || !w) return
     S.advance(dt)
     w.update(S, dt, state.clock.elapsedTime, state.camera, state.size)
-    const narrow = state.size.width < state.size.height
+    const narrow = state.size.width < 700 || state.size.width < state.size.height
     const cam = state.camera as THREE.PerspectiveCamera
     // follow the price: the camera leans toward where it is now
     const pNow = S.price[COLS - 1]

@@ -7,8 +7,7 @@
   --f-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --f-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --f-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
-  --f-type: 'Special Elite', 'Courier New', monospace;
-  --f-hand: 'Caveat Variable', 'Segoe Print', cursive;
+  --f-type: var(--f-mono);
   --f-wide: 'Unbounded Variable', 'Geist Variable', sans-serif;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-io: cubic-bezier(0.76, 0, 0.18, 1);
@@ -42,12 +41,12 @@ html[data-identity='human'] body {
   color: #14161b;
 }
 html[data-identity='psycho'] body {
-  background: #120f0c;
-  color: #efe6d4;
+  background: #f2f2f0;
+  color: #0b0b0c;
 }
 html[data-identity='alien'] body {
-  background: #010307;
-  color: #d8fff6;
+  background: #05060a;
+  color: #ebe8f4;
 }
 img,
 svg,
@@ -213,22 +212,25 @@ html[data-identity='human'] .dock__b:not(.is-on) {
 }
 
 html[data-identity='psycho'] .dock {
-  background: rgba(24, 19, 14, 0.86);
-  border: 1px solid rgba(239, 230, 212, 0.14);
-  border-radius: 4px;
-  box-shadow:
-    0 16px 40px -14px rgba(0, 0, 0, 0.9),
-    inset 0 0 0 1px rgba(0, 0, 0, 0.4);
-  color: #efe6d4;
-  font-family: var(--f-type);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #0b0b0c;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #e10600;
+  color: #0b0b0c;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 html[data-identity='psycho'] .dock__thumb {
-  background: #b3221a;
-  border-radius: 2px;
+  background: #0b0b0c;
+  border-radius: 0;
 }
 html[data-identity='psycho'] .dock__b {
-  border-radius: 2px;
-  letter-spacing: 0.02em;
+  border-radius: 0;
+}
+html[data-identity='psycho'] .dock__b.is-on {
+  color: #f2f2f0;
 }
 html[data-identity='psycho'] .dock__b:not(.is-on) {
   opacity: 0.6;
@@ -236,20 +238,20 @@ html[data-identity='psycho'] .dock__b:not(.is-on) {
 
 html[data-identity='alien'] .dock {
   background: rgba(2, 12, 16, 0.6);
-  border: 1px solid rgba(80, 255, 214, 0.28);
+  border: 1px solid rgba(235, 232, 244, 0.28);
   border-radius: 6px;
   box-shadow:
     0 0 0 1px rgba(0, 0, 0, 0.6),
-    0 0 40px -8px rgba(61, 255, 208, 0.35);
-  color: #c9fff1;
+    0 0 40px -8px rgba(185, 164, 255, 0.3);
+  color: #ebe8f4;
   font-family: var(--f-mono);
   font-size: 11.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 html[data-identity='alien'] .dock__thumb {
-  background: linear-gradient(90deg, rgba(61, 255, 208, 0.22), rgba(61, 255, 208, 0.08));
-  box-shadow: inset 0 0 0 1px rgba(61, 255, 208, 0.7);
+  background: linear-gradient(100deg, rgba(185, 164, 255, 0.28), rgba(127, 224, 240, 0.22), rgba(242, 211, 154, 0.22));
+  box-shadow: inset 0 0 0 1px rgba(235, 232, 244, 0.45);
   border-radius: 4px;
 }
 html[data-identity='alien'] .dock__b {
@@ -344,14 +346,13 @@ html[data-identity='alien'] .dock__b:not(.is-on) {
   animation: fxSlash 0.55s 0.05s cubic-bezier(0.8, 0, 0.2, 1) both;
 }
 .idfx--psycho .idfx__card {
-  font-family: var(--f-type);
-  color: #d42a1e;
-  border: 4px double #d42a1e;
+  font-family: var(--f-mono);
+  color: #e10600;
+  border: 4px double #e10600;
   padding: 14px 26px 10px;
   transform: rotate(-7deg);
   animation: fxStamp 1.9s cubic-bezier(0.2, 1.6, 0.4, 1) both;
-  background: rgba(18, 15, 12, 0.35);
-  mix-blend-mode: screen;
+  background: rgba(242, 242, 240, 0.85);
 }
 .idfx--psycho .idfx__k {
   font-size: 12px;
@@ -403,8 +404,8 @@ html[data-identity='alien'] .dock__b:not(.is-on) {
   height: 20px;
   margin: -10px 0 0 -10px;
   border-radius: 50%;
-  border: 1px solid rgba(61, 255, 208, 0.9);
-  box-shadow: 0 0 30px rgba(61, 255, 208, 0.6);
+  border: 1px solid rgba(185, 164, 255, 0.9);
+  box-shadow: 0 0 30px rgba(185, 164, 255, 0.6);
   animation: fxRing 1.4s var(--ease-out) both;
 }
 .idfx--alien .idfx__ring:nth-child(2) {
@@ -415,9 +416,9 @@ html[data-identity='alien'] .dock__b:not(.is-on) {
 }
 .idfx--alien .idfx__card {
   font-family: var(--f-mono);
-  color: #3dffd0;
+  color: #b9a4ff;
   text-transform: uppercase;
-  text-shadow: 0 0 18px rgba(61, 255, 208, 0.6);
+  text-shadow: 0 0 18px rgba(185, 164, 255, 0.6);
   animation: fxAlien 1.9s steps(1, end) both;
 }
 .idfx--alien .idfx__k {

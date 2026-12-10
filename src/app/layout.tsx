@@ -3,15 +3,13 @@ import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
 import '@fontsource/instrument-serif/400.css'
 import '@fontsource/instrument-serif/400-italic.css'
-import '@fontsource/special-elite/400.css'
-import '@fontsource-variable/caveat'
 import '@fontsource-variable/unbounded'
 import '@/shell/core.css'
 import { profile } from '@/content/profile'
 
 const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (vercelUrl ? `https://${vercelUrl}/` : 'http://localhost:3000/')
-const title = `${profile.name} — ${profile.role}`
+const title = `The expert · ${profile.name} — ${profile.roleShort}`
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

@@ -324,7 +324,7 @@ function Rig({ s }: { s: RefObject<SimState> }) {
   useFrame((state, dt) => {
     const S = s.current
     const cam = state.camera
-    const narrow = state.size.width < state.size.height
+    const narrow = state.size.width < 700 || state.size.width < state.size.height
     const pointer = state.pointer
     if (S.view === 'wall') {
       S.approach(dt)
@@ -344,7 +344,7 @@ function Rig({ s }: { s: RefObject<SimState> }) {
     // keep the subject clear of the panels: lift the picture on wide screens
     const w = state.size.width
     const h = state.size.height
-    const lift = narrow || S.view === 'wall' ? 0 : Math.round(h * 0.11)
+    const lift = S.view === 'wall' ? 0 : Math.round(h * (narrow ? -0.1 : 0.11))
     if (lastLift.current !== lift || lastW.current !== w) {
       lastLift.current = lift
       lastW.current = w

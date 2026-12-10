@@ -1,0 +1,405 @@
+/* THE HUMAN — a book on a desk at night. Captions are paper cards in the lamp light. */
+.hb {
+  --paper: #f5eedf;
+  --ink: #221d17;
+  --dim: #6f6658;
+  --red: #c23a22;
+  --line: rgba(34, 29, 23, 0.16);
+  position: relative;
+  color: var(--ink);
+  background: #120d09;
+  font-family: var(--f-sans);
+}
+.hb-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+.hb-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 60% 45%, transparent 55%, rgba(8, 5, 3, 0.65)),
+    linear-gradient(90deg, rgba(10, 7, 4, 0.55), transparent 42%);
+}
+.hb-ch {
+  position: relative;
+  z-index: 1;
+  min-height: 118vh;
+  display: flex;
+  align-items: center;
+  padding: 12vh 0 12vh clamp(20px, 5vw, 72px);
+  pointer-events: none;
+}
+.hb-cover {
+  min-height: 100vh;
+}
+.hb-card {
+  pointer-events: auto;
+  width: min(440px, 100%);
+  padding: 30px 30px 26px;
+  background: var(--paper);
+  border-radius: 4px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 30px 60px -20px rgba(0, 0, 0, 0.65),
+    0 2px 6px rgba(0, 0, 0, 0.25);
+  background-image:
+    radial-gradient(rgba(120, 90, 50, 0.06) 1px, transparent 1px), linear-gradient(180deg, #f8f2e5, #efe6d3);
+  background-size:
+    4px 4px,
+    100% 100%;
+}
+.hb-card--wide {
+  width: min(760px, 100%);
+}
+.hb-kicker {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.hb h1,
+.hb h2 {
+  font-family: var(--f-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+  margin: 10px 0 12px;
+}
+.hb h1 {
+  font-size: clamp(64px, 8vw, 112px);
+}
+.hb h1 em {
+  font-style: italic;
+  color: var(--red);
+}
+.hb h2 {
+  font-size: clamp(48px, 5vw, 72px);
+}
+.hb-lede,
+.hb-card > p {
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #3b342b;
+  margin-bottom: 12px;
+}
+.hb-claim {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: 23px !important;
+  line-height: 1.25 !important;
+  color: var(--ink) !important;
+}
+.hb-proof {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 16px 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.hb-proof dt {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--dim);
+  order: 2;
+}
+.hb-proof div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+.hb-proof dd {
+  font-family: var(--f-serif);
+  font-size: 30px;
+  line-height: 1;
+}
+.hb-why {
+  font-size: 14px !important;
+}
+.hb-why b {
+  display: block;
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.hb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.hb-btn {
+  padding: 12px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 29, 23, 0.35);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+  transition:
+    transform 0.2s var(--ease-out),
+    background 0.2s;
+}
+.hb-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(34, 29, 23, 0.06);
+}
+.hb-btn--ink {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: transparent;
+}
+.hb-btn--ink:hover {
+  background: var(--red);
+}
+.hb-hint {
+  margin-top: 18px;
+  font-family: var(--f-mono);
+  font-size: 11px !important;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dim) !important;
+}
+.hb-how {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.hb-how summary {
+  cursor: pointer;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.hb-how p {
+  margin-top: 8px;
+  line-height: 1.55;
+}
+
+.hb-offers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 10px;
+}
+.hb-offer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.4);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.hb-offer.is-featured {
+  border-color: var(--red);
+  box-shadow: 0 0 0 1px var(--red) inset;
+}
+.hb-offer h3 {
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.hb-price {
+  font-family: var(--f-serif);
+  font-size: 38px;
+  line-height: 1;
+}
+.hb-price small {
+  font-family: var(--f-sans);
+  font-size: 12px;
+  color: var(--dim);
+}
+.hb-offer ul {
+  margin: 0;
+  padding-left: 16px;
+  color: #3b342b;
+  flex: 1;
+}
+.hb-offer .hb-btn {
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.hb-note {
+  margin-top: 14px;
+  font-size: 13px !important;
+}
+.hb-note span {
+  color: var(--dim);
+}
+
+.hb-channels {
+  list-style: none;
+  margin: 18px 0;
+  padding: 0;
+  display: grid;
+}
+.hb-channels li {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.hb-channels li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.hb-channels span {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.hb-channels a {
+  font-family: var(--f-serif);
+  font-size: 22px;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.hb-channels a:hover {
+  color: var(--red);
+}
+.hb-channels button {
+  border: 1px solid var(--line);
+  background: transparent;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.hb-sign {
+  position: relative;
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: 18px !important;
+  padding-right: 70px;
+}
+.hb-seal {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e0553a, #9e2412 70%);
+  color: rgba(255, 230, 210, 0.85);
+  font-style: normal;
+  font-size: 24px;
+  box-shadow:
+    0 0 0 4px rgba(158, 36, 18, 0.35),
+    0 6px 12px rgba(0, 0, 0, 0.3);
+  rotate: -12deg;
+}
+.hb-foot {
+  position: relative;
+  z-index: 1;
+  padding: 0 clamp(20px, 5vw, 72px) 120px;
+  color: rgba(245, 238, 223, 0.55);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.hb-ribbons {
+  position: fixed;
+  right: 18px;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 5;
+  display: grid;
+  gap: 6px;
+}
+.hb-ribbons button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  border: 0;
+  background: none;
+  color: rgba(245, 238, 223, 0.7);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 2px 0;
+}
+.hb-ribbons span {
+  opacity: 0;
+  translate: 6px 0;
+  transition:
+    opacity 0.25s,
+    translate 0.25s;
+}
+.hb-ribbons button:hover span,
+.hb-ribbons button.is-on span,
+.hb-ribbons button:focus-visible span {
+  opacity: 1;
+  translate: 0 0;
+}
+.hb-ribbons i {
+  width: 6px;
+  height: 22px;
+  background: rgba(245, 238, 223, 0.3);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  transition:
+    height 0.25s,
+    background 0.25s;
+}
+.hb-ribbons button.is-on i {
+  height: 34px;
+  background: var(--red);
+}
+
+@media (max-width: 860px) {
+  .hb-ch {
+    min-height: 120vh;
+    align-items: flex-end;
+    padding: 52vh 14px 96px;
+  }
+  .hb-ch article > p:not(.hb-claim):not(.hb-kicker),
+  .hb-ch .hb-how {
+    display: none;
+  }
+  .hb-cover {
+    min-height: 100vh;
+  }
+  .hb-card {
+    width: 100%;
+    padding: 22px 20px;
+  }
+  .hb-glow {
+    background: linear-gradient(180deg, transparent 40%, rgba(10, 7, 4, 0.7));
+  }
+  .hb-offers {
+    grid-template-columns: 1fr;
+  }
+  .hb-proof dd {
+    font-size: 24px;
+  }
+  .hb-channels li {
+    grid-template-columns: 1fr auto;
+  }
+  .hb-channels span {
+    grid-column: 1 / -1;
+  }
+  .hb-ribbons {
+    display: none;
+  }
+}

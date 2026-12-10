@@ -8,7 +8,7 @@
 import dynamic from 'next/dynamic'
 import { useEffect, useRef } from 'react'
 import { WORK } from '@/content/work'
-import { contact, nextOpening, offers, offersNote, profile } from '@/content/profile'
+import { afterSend, contact, faq, nextOpening, offers, offersNote, profile } from '@/content/profile'
 import { openLab } from '@/projects/registry'
 import { GRAPHS, type NodeKind } from '@/twin/graphs'
 import { SKINS } from '@/twin/TwinScene'
@@ -21,6 +21,7 @@ import {
   useCopy,
   useGraphScroll,
   useSiteTwin,
+  useTelegram,
   useWide,
 } from '../shared'
 import './human.css'
@@ -38,7 +39,7 @@ const KINDS: [NodeKind, string][] = [
 ]
 
 /** The graph each section shows, in page order. */
-const ORDER = ['company', ...WORK.map((w) => w.graph), 'company', 'company', 'company'] as const
+const ORDER = ['company', ...WORK.map((w) => w.graph), 'company', 'company', 'company', 'company'] as const
 
 const METHOD = [
   { k: 'Diagnose', v: 'The X-Ray: where the money, the time or the trust is leaking, ranked by what it costs.' },
@@ -55,11 +56,12 @@ export default function HumanSite() {
   const at = useGraphScroll(root, twin)
   const { b, set, links } = useApply('the corporate site')
   const { copied, copy } = useCopy()
+  const tg = useTelegram()
   useCommission(contactRef)
 
   useEffect(() => {
     const T = twin.current
-    T.place(wide ? 0.21 : 0, wide ? 0.03 : -0.24, wide ? 1.08 : 1.08)
+    T.place(wide ? 0.21 : 0, wide ? 0.03 : 0.06, wide ? 1.08 : 0.8)
     T.setAmbient(0.9)
   }, [wide, twin])
 
@@ -258,14 +260,41 @@ export default function HumanSite() {
         </div>
       </section>
 
+      {/* Questions */}
+      <section className="hu-sec" id="questions" data-graph="company" aria-labelledby="hu-faq">
+        <div className="hu-col hu-card">
+          <p className="hu-kicker">
+            <span>08</span> Questions
+          </p>
+          <h2 id="hu-faq">Before you write.</h2>
+          <div className="hu-faq">
+            {faq.map((f) => (
+              <details key={f.q}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Contact */}
       <section className="hu-sec hu-contact" id="contact" ref={contactRef} data-graph="company" aria-labelledby="hu-contact">
         <div className="hu-col hu-col--wide hu-card">
           <p className="hu-kicker">
-            <span>08</span> Application
+            <span>09</span> Application
           </p>
           <h2 id="hu-contact">Tell me what is leaking.</h2>
           <p className="hu-claim">Four questions, thirty seconds. I read every one myself and answer the same day, with a first idea, not a sales sequence.</p>
+          <ol className="hu-next" aria-label="What happens after you send">
+            {afterSend.map((a, i) => (
+              <li key={a.k}>
+                <span>{String(i + 1).padStart(2, '0')}</span>
+                <b>{a.k}</b>
+                <p>{a.v}</p>
+              </li>
+            ))}
+          </ol>
           <form className="hu-form" onSubmit={(e) => e.preventDefault()}>
             <fieldset>
               <legend>I am interested in</legend>
@@ -330,7 +359,13 @@ export default function HumanSite() {
               <a className="hu-btn" href={links.mail}>
                 Send by email
               </a>
+              <a className="hu-btn" href={tg.href} target="_blank" rel="noreferrer" onClick={() => tg.send(links.text)}>
+                Send on Telegram
+              </a>
             </div>
+            <p className="hu-sent" role="status">
+              {tg.sent ? 'Your message is copied. Paste it in the Telegram chat that just opened.' : ''}
+            </p>
           </form>
           <ul className="hu-channels">
             {CHANNELS.map((c) => (

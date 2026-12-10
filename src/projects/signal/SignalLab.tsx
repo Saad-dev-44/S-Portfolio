@@ -58,6 +58,9 @@ const NODE: Record<(typeof CHANNELS)[number], string> = {
   display: 'display',
 }
 
+/** Below this share of real effect, a relative error means nothing. */
+const MIN_TRUTH = 0.03
+
 export default function SignalLab({ theme, onClose, onCommission }: LabProps) {
   const w = work('signal')
   const twin = useTwin('signal')
@@ -101,7 +104,7 @@ export default function SignalLab({ theme, onClose, onCommission }: LabProps) {
     const T = twin.current
     const s = res.shares[method]
     CHANNELS.forEach((c, i) => {
-      const err = s[i]! / Math.max(1e-6, res.truth[i]!) - 1
+      const err = res.truth[i]! < MIN_TRUTH ? 0 : s[i]! / res.truth[i]! - 1
       T.flow(NODE[c], c === 'email' ? 'cdp' : 'tag', 0.4 + res.reach[i]! * 9)
       T.setHeat(NODE[c], Math.min(1, s[i]! * 2.2))
       // once the truth is on screen, the liars glow red and the hidden winners green
@@ -187,7 +190,9 @@ export default function SignalLab({ theme, onClose, onCommission }: LabProps) {
     let k = 0
     let e = 0
     CHANNELS.forEach((_, i) => {
-      const x = s[i]! / Math.max(1e-6, res.truth[i]!) - 1
+      // a channel with almost no real effect has no meaningful relative error
+      if (res.truth[i]! < MIN_TRUTH) return
+      const x = s[i]! / res.truth[i]! - 1
       if (Math.abs(x) > Math.abs(e)) {
         e = x
         k = i
@@ -226,7 +231,7 @@ export default function SignalLab({ theme, onClose, onCommission }: LabProps) {
             {CHANNELS.map((c, i) => {
               const v = s?.[i] ?? 0
               const tr = res?.truth[i] ?? 0
-              const err = v / Math.max(1e-6, tr) - 1
+              const err = tr >= MIN_TRUTH ? v / tr - 1 : null
               return (
                 <div key={c} className="cx-bar">
                   <span>{LABEL[c]}</span>
@@ -234,8 +239,8 @@ export default function SignalLab({ theme, onClose, onCommission }: LabProps) {
                     <i style={{ ['--w' as string]: `${v * 100 * 2}%` }} />
                     {showTruth && <em style={{ ['--w' as string]: `${tr * 100 * 2}%` }} />}
                   </div>
-                  <b className={showTruth ? (Math.abs(err) > 0.3 ? 'is-bad' : 'is-good') : ''}>
-                    {Math.round(v * 100)}%{showTruth ? ` · ${pct(err)}` : ''}
+                  <b className={showTruth && err !== null ? (Math.abs(err) > 0.3 ? 'is-bad' : 'is-good') : ''}>
+                    {Math.round(v * 100)}%{showTruth ? ` · ${err === null ? 'no real effect' : pct(err)}` : ''}
                   </b>
                 </div>
               )
@@ -261,7 +266,12 @@ export default function SignalLab({ theme, onClose, onCommission }: LabProps) {
                 sub={`${LABEL[worst.c]}: ${Math.round((s?.[CHANNELS.indexOf(worst.c)] ?? 0) * 100)}% of credit, ${Math.round(res.truth[CHANNELS.indexOf(worst.c)]! * 100)}% of real effect`}
               />
             )}
-            <Stat k="Plan" v={plan === 'optimised' ? 'Optimised' : 'Yours'} tone={plan === 'optimised' ? 'accent' : undefined} sub="same total budget either way" />
+            <Stat
+              k="Budget split"
+              v={plan === 'optimised' ? 'Moved' : 'Yours'}
+              tone={plan === 'optimised' ? 'accent' : undefined}
+              sub={plan === 'optimised' ? 'by the optimiser, same total' : 'same total budget either way'}
+            />
           </>
         )
       }

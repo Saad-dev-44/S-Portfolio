@@ -5,7 +5,8 @@
  * (w) and morphs between four shapes, one per piece of work.
  */
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
+import { GLBoundary, hasWebGL } from '@/shell/GLGuard'
 import * as THREE from 'three'
 
 export const SHAPES = ['Tesseract', 'Duocylinder', 'Ditorus', 'Gyroid glome'] as const
@@ -182,7 +183,10 @@ class Hyper {
     const t = this.time
     const a = [t * 0.21 + S.mx * 0.7, t * 0.15 + S.my * 0.5, t * 0.09]
     S.angles = a
-    const R = rot4(0, 3, a[0]!).multiply(rot4(1, 3, a[1]!)).multiply(rot4(2, 3, a[2]!)).multiply(rot4(0, 2, t * 0.06))
+    const R = rot4(0, 3, a[0]!)
+      .multiply(rot4(1, 3, a[1]!))
+      .multiply(rot4(2, 3, a[2]!))
+      .multiply(rot4(0, 2, t * 0.06))
     const u = this.uniforms
     u.uR.value.copy(R)
     u.uRes.value.set(w, h)
@@ -231,16 +235,29 @@ function Field({ s, steps, maxDpr }: { s: RefObject<HyperState>; steps: number; 
   return null
 }
 
-export default function HyperScene({ s, low, active = true }: { s: RefObject<HyperState>; low: boolean; active?: boolean }) {
+export default function HyperScene({
+  s,
+  low,
+  active = true,
+}: {
+  s: RefObject<HyperState>
+  low: boolean
+  active?: boolean
+}) {
+  const [gl] = useState(hasWebGL)
+  // without WebGL the organism stays in its own dimension; the page still reads
+  if (!gl) return null
   return (
-    <Canvas
-      frameloop={active ? 'always' : 'never'}
-      dpr={low ? 0.8 : 0.85}
-      gl={{ antialias: false, powerPreference: 'high-performance' }}
-      camera={{ position: [0, 0, 1] }}
-      flat
-    >
-      <Field s={s} steps={low ? 60 : 88} maxDpr={low ? 1.1 : 1.25} />
-    </Canvas>
+    <GLBoundary fallback={null}>
+      <Canvas
+        frameloop={active ? 'always' : 'never'}
+        dpr={low ? 0.8 : 0.85}
+        gl={{ antialias: false, powerPreference: 'high-performance' }}
+        camera={{ position: [0, 0, 1] }}
+        flat
+      >
+        <Field s={s} steps={low ? 60 : 88} maxDpr={low ? 1.1 : 1.25} />
+      </Canvas>
+    </GLBoundary>
   )
 }

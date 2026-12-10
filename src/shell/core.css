@@ -37,12 +37,12 @@ body {
   transition: background-color 0.6s;
 }
 html[data-identity='human'] body {
-  background: #f4f1ea;
-  color: #14161b;
+  background: #eef0f3;
+  color: #0f1218;
 }
 html[data-identity='psycho'] body {
-  background: #f2f2f0;
-  color: #0b0b0c;
+  background: #030202;
+  color: #f3eded;
 }
 html[data-identity='alien'] body {
   background: #05060a;
@@ -205,7 +205,7 @@ html[data-identity='human'] .dock__thumb {
   background: #14161b;
 }
 html[data-identity='human'] .dock__b.is-on {
-  color: #f4f1ea;
+  color: #eef0f3;
 }
 html[data-identity='human'] .dock__b:not(.is-on) {
   color: #5a5e68;

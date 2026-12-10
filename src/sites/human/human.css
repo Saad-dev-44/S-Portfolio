@@ -681,8 +681,20 @@
     background: linear-gradient(180deg, transparent 70%, var(--bg));
   }
   .hu-now {
-    top: 70px;
-    right: 14px;
+    z-index: 0;
+    top: 66px;
+    right: auto;
+    left: 12px;
+    justify-items: start;
+    text-align: left;
+    padding: 6px 10px;
+  }
+  .hu-now b {
+    font-size: 12.5px;
+  }
+  .hu-top {
+    background: rgba(238, 240, 243, 0.94);
+    gap: 12px;
   }
   .hu-now small,
   .hu-legend,
@@ -726,4 +738,88 @@
   .hu-proof {
     grid-template-columns: 1fr;
   }
+}
+
+.hu-sent {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  font: 400 12px/1.4 var(--f-mono);
+  color: var(--accent);
+}
+
+/* questions */
+.hu-faq {
+  margin-top: 22px;
+  border-top: 1px solid var(--faint);
+}
+.hu-faq details {
+  border-bottom: 1px solid var(--faint);
+}
+.hu-faq summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  font-weight: 600;
+  font-size: 15.5px;
+}
+.hu-faq summary::-webkit-details-marker {
+  display: none;
+}
+.hu-faq summary::after {
+  content: '+';
+  font: 400 18px/1 var(--f-mono);
+  color: var(--accent);
+  transition: transform 0.2s;
+}
+.hu-faq details[open] summary::after {
+  transform: rotate(45deg);
+}
+.hu-faq p {
+  margin: -4px 0 16px;
+  color: var(--dim);
+  line-height: 1.6;
+}
+
+/* what happens after you send */
+.hu-next {
+  list-style: none;
+  margin: 20px 0 26px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.hu-next li {
+  padding: 14px 14px 16px;
+  border: 1px solid var(--faint);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.6);
+}
+.hu-next span {
+  font: 500 11px/1 var(--f-mono);
+  color: var(--accent);
+}
+.hu-next b {
+  display: block;
+  margin: 8px 0 4px;
+  font-size: 15px;
+}
+.hu-next p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+@media (max-width: 979px) {
+  .hu-next {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* wide cards sit over the model: keep the reading surface solid */
+.hu-col--wide.hu-card {
+  background: rgba(255, 255, 255, 0.93);
 }

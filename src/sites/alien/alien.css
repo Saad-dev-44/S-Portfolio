@@ -315,13 +315,20 @@
   .xa-stage::after {
     background: linear-gradient(180deg, transparent 30%, rgba(5, 6, 10, 0.75) 70%);
   }
+  /* on a phone the instruments keep only the clocks, on a dark plate */
   .xa-hud {
-    top: 14px;
-    right: 14px;
-    font-size: 10px;
+    top: 10px;
+    right: 10px;
+    font-size: 9.5px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(5, 6, 10, 0.8);
   }
-  .xa-hud div:nth-child(2) {
+  .xa-hud > div:not(.xa-hud__ship) {
     display: none;
+  }
+  .xa-proof dd {
+    font-size: 13.5px;
   }
   .xa-sec {
     min-height: auto;
@@ -544,9 +551,6 @@
   line-height: 1.55;
   color: rgba(235, 232, 244, 0.78);
 }
-.xa-proof dd {
-  white-space: normal;
-}
 .xa-tag {
   margin: 0 0 4px !important;
   font: 400 10.5px/1 var(--f-mono) !important;
@@ -626,4 +630,11 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.xa-sent {
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  font: 400 12px/1.4 var(--f-mono);
+  color: #7fe0f0;
 }

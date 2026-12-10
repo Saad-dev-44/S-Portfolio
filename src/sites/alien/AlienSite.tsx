@@ -21,6 +21,7 @@ import {
   useCopy,
   useGraphScroll,
   useSiteTwin,
+  useTelegram,
   useWide,
 } from '../shared'
 import { HyperState } from './HyperScene'
@@ -119,7 +120,7 @@ function Num({ v, unit }: { v: number; unit?: string }) {
 }
 
 const PROTOCOL = [
-  { k: 'We count in sixes.', v: 'Every number we show is base six. Point at it to see it in your base.' },
+  { k: 'We count in sixes.', v: 'Our readings are in base six. Your money we leave in tens, out of courtesy. Point at ours to translate.' },
   { k: 'Time is local.', v: 'Our clock runs slower when you rush. Scroll fast and watch the systems slow down with it.' },
   { k: 'We read machines, not faces.', v: 'Your device told us what you are. We wrote it down below.' },
   { k: 'Language arrives encrypted.', v: 'Our words decode only once you look at them.' },
@@ -196,6 +197,7 @@ export default function AlienSite() {
   const scan = useScan()
   const { b, set, links } = useApply('first contact')
   const { copied, copy } = useCopy()
+  const tg = useTelegram()
   const [low, setLow] = useState(false)
   const [near, setNear] = useState(false)
   useCommission(contactRef)
@@ -205,7 +207,7 @@ export default function AlienSite() {
 
   useEffect(() => {
     const T = twin.current
-    T.place(wide ? 0.2 : 0, wide ? 0 : -0.25, wide ? 1 : 1.1)
+    T.place(wide ? 0.2 : 0, wide ? 0 : 0.06, wide ? 1 : 0.8)
     T.setAmbient(1)
   }, [wide, twin])
 
@@ -275,7 +277,7 @@ export default function AlienSite() {
         setNear(still)
       }
       S.dist += ((still ? 4.1 : narrow() ? 9 : 5.6) - S.dist) * Math.min(1, dt * 0.8)
-      T.setZoom(T.zoom + ((still ? 0.78 : narrow() ? 1.1 : 1) - T.zoom) * Math.min(1, dt * 0.8))
+      T.setZoom(T.zoom + ((still ? (narrow() ? 0.62 : 0.78) : narrow() ? 0.8 : 1) - T.zoom) * Math.min(1, dt * 0.8))
       const h = hud.current
       if (h) {
         const put = (k: string, val: string) => {
@@ -560,7 +562,13 @@ export default function AlienSite() {
               <a className="xa-btn" href={links.mail}>
                 Transmit via email
               </a>
+              <a className="xa-btn" href={tg.href} target="_blank" rel="noreferrer" onClick={() => tg.send(links.text)}>
+                Transmit via Telegram
+              </a>
             </div>
+            <p className="xa-sent" role="status">
+              {tg.sent ? 'Transmission copied. Paste it into the Telegram channel that just opened.' : ''}
+            </p>
           </form>
           <ul className="xa-channels">
             {CHANNELS.map((c) => (

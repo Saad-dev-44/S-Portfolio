@@ -60,7 +60,7 @@ export const WORK: Work[] = [
     stack: ['Solidity', 'EVM / L2 rollups', 'TypeScript', 'Merkle proofs', 'Go', 'Postgres'],
     ships: [
       'Settlement architecture and threat model',
-      'Smart contracts, audited-ready',
+      'Smart contracts, audit-ready',
       'Sequencer, watcher and proof service',
       'Merchant SDK and reconciliation',
     ],

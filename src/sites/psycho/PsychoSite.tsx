@@ -22,6 +22,7 @@ import {
   useCopy,
   useGraphScroll,
   useSiteTwin,
+  useTelegram,
   useWide,
 } from '../shared'
 import { briefLinks } from '@/shell/brief'
@@ -283,6 +284,7 @@ export default function PsychoSite() {
   const roomStats = useStore(room, (s) => s)
   const { b, set, links } = useApply('the room')
   const { copied, copy } = useCopy()
+  const tg = useTelegram()
   const [sig, setSig] = useState('')
 
   const [snap, setSnap] = useState<Snap>({ id: '----', time: 0, speed: 0, pauses: 0, read: 0, verdict: 'Still reading you.', fine: true })
@@ -294,7 +296,7 @@ export default function PsychoSite() {
 
   useEffect(() => {
     const T = twin.current
-    T.place(wide ? 0.22 : 0, wide ? 0.02 : -0.26, wide ? 0.98 : 1.1)
+    T.place(wide ? 0.22 : 0, wide ? 0.02 : 0.05, wide ? 0.98 : 0.8)
     T.setAmbient(1.1)
   }, [wide, twin])
 
@@ -512,7 +514,7 @@ export default function PsychoSite() {
 
       <header className="ps-top">
         <span>
-          <b className="ps-rec">● REC</b> CAM 02 · The room
+          <b className="ps-rec">● REC</b> CAM 02<i className="ps-top__room"> · The room</i>
         </span>
         <span>
           Subject {snap.id} · {mmss(snap.time)}
@@ -806,13 +808,18 @@ export default function PsychoSite() {
               </div>
             </fieldset>
             <fieldset>
-              <legend>How long it has been bleeding</legend>
+              <legend>Where the body is</legend>
               <div className="ps-chips">
                 {contact.stages.map((n) => (
                   <button type="button" key={n} aria-pressed={b.stage === n} onClick={() => set({ stage: b.stage === n ? '' : n })}>
                     {n}
                   </button>
                 ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>How long you can let it bleed</legend>
+              <div className="ps-chips">
                 {contact.timelines.map((n) => (
                   <button type="button" key={n} aria-pressed={b.timeline === n} onClick={() => set({ timeline: b.timeline === n ? '' : n })}>
                     {n}
@@ -848,10 +855,23 @@ export default function PsychoSite() {
               <a className="ps-btn" data-cta href={links.mail}>
                 By email
               </a>
+              <a
+                className="ps-btn"
+                data-cta
+                href={tg.href}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => tg.send(sig ? signed.text : links.text)}
+              >
+                On Telegram
+              </a>
               <button type="button" className="ps-btn" onClick={download}>
                 Take your file (PNG)
               </button>
             </div>
+            <p className="ps-sent" role="status">
+              {tg.sent ? 'Your confession is copied. Paste it in the Telegram chat that just opened.' : ''}
+            </p>
           </form>
           <ul className="ps-channels">
             {CHANNELS.map((c) => (

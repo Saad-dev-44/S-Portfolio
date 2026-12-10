@@ -96,3 +96,33 @@
 .twin--holo .twin__tip em {
   color: #9ff5d8;
 }
+
+/* the flat fallback: the same architecture as a diagram */
+.twin--flat {
+  display: grid;
+  place-items: center;
+}
+.twin--flat svg {
+  width: min(92%, 640px);
+  max-height: 86%;
+  translate: var(--fx, 0) var(--fy, 0);
+}
+.twin-flat__flow {
+  stroke-dasharray: 4 6;
+  animation: twinFlow 1.6s linear infinite;
+}
+@keyframes twinFlow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+@media (min-width: 980px) {
+  .twin--flat svg {
+    width: min(52%, 640px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .twin-flat__flow {
+    animation: none;
+  }
+}

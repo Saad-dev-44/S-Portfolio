@@ -1,6 +1,6 @@
 /* ── THE LAB ─────────────────────────────────────────────────────────────
  * One frame, three hands. Every value below is a theme token, so the same
- * project reads as ink on paper, as a clinic, or as a signal from deep field.
+ * project reads as a corporate console, as a room lit in red, or as a signal from deep field.
  */
 .lab {
   --r: 14px;
@@ -568,6 +568,13 @@
 }
 
 @media (max-width: 860px) {
+  .lab__kicker {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: calc(100vw - 90px);
+  }
   .lab {
     --edge: 12px;
     --pad: 14px;

@@ -73,26 +73,22 @@ export default function MeterLab({ theme, onClose, onCommission }: LabProps) {
   const setStep = (i: number) => {
     setReady(false)
     setStepRaw(i)
-    if (i === 0) {
-      reset()
-      setSet({ idempotency: true, limiter: true, retry: 0.03, rogue: false })
-    }
-    if (i === 1) setSet({ idempotency: true, limiter: true, retry: 0.05, rogue: false })
-    if (i === 2) {
-      reset()
-      setSet({ idempotency: false, limiter: true, retry: 0.05, rogue: false })
-    }
-    if (i === 3) {
-      reset()
-      setSet({ idempotency: true, limiter: false, retry: 0.03, rogue: true })
-      setOpen(ROGUE)
-    }
-    if (i === 4) setSet({ idempotency: true, limiter: true, retry: 0.03, rogue: true })
-    if (i === 5) {
-      reset()
-      setSet({ idempotency: true, limiter: true, retry: 0.03, rogue: false })
-      setOpen(0)
-    }
+    // each chapter starts the month it needs: the overbilling chapter runs fast so
+    // overages appear, the limiter chapter starts clean so "nobody hurt" is visible
+    const chapter: [boolean, Settings, number][] = [
+      [true, { idempotency: true, limiter: true, retry: 0.03, rogue: false }, 12],
+      [false, { idempotency: true, limiter: true, retry: 0.05, rogue: false }, 12],
+      [true, { idempotency: false, limiter: true, retry: 0.05, rogue: false }, 48],
+      [true, { idempotency: true, limiter: false, retry: 0.03, rogue: true }, 12],
+      [true, { idempotency: true, limiter: true, retry: 0.03, rogue: true }, 12],
+      [true, { idempotency: true, limiter: true, retry: 0.03, rogue: false }, 30],
+    ]
+    const [fresh, next, h] = chapter[i] ?? chapter[0]!
+    if (fresh) reset()
+    setSet(next)
+    setSpeed(h)
+    if (i === 3 || i === 4) setOpen(ROGUE)
+    if (i === 5) setOpen(0)
   }
 
   // the clock: N simulated hours per second
@@ -102,16 +98,27 @@ export default function MeterLab({ theme, onClose, onCommission }: LabProps) {
     let last = performance.now()
     let raf = 0
     let lastUi = 0
+    let closed = 0
     const loop = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000)
       last = now
-      acc += dt * cfg.current.speed
       const m = M.current
       const s = cfg.current.set
+      // a finished month stays on screen for a few seconds before the next one opens
+      if (m.hour >= HOURS) {
+        if (!closed) closed = now
+        if (now - closed > 20000) {
+          closed = 0
+          M.current = new Meter(1 + Math.floor(Math.random() * 1e6))
+        }
+      } else {
+        closed = 0
+        acc += dt * cfg.current.speed
+      }
       while (acc >= 1) {
         acc -= 1
         if (!m.tick(s)) {
-          M.current = new Meter(1 + Math.floor(Math.random() * 1e6))
+          acc = 0
           break
         }
         // the twin follows the hour
@@ -191,7 +198,7 @@ export default function MeterLab({ theme, onClose, onCommission }: LabProps) {
       }, 100)
       return () => window.clearInterval(iv)
     }
-    const t = window.setTimeout(() => setReady(true), [3500, 3000, 5000, 4000, 3500][step] ?? 3000)
+    const t = window.setTimeout(() => setReady(true), [3500, 3000, 15500, 4000, 4500][step] ?? 3000)
     return () => window.clearTimeout(t)
   }, [step, twin])
 

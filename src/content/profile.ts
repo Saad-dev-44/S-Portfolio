@@ -21,8 +21,10 @@ export const profile = {
   email: 'saadbhl.n1@gmail.com',
   /** International format, digits only. */
   whatsapp: '212712355597',
-  /** EDIT ME — keep it true. Shown next to every call to action. */
-  availability: 'Two build slots open this quarter',
+  /** EDIT ME — keep it true. Shown next to every call to action. The month follows nextOpening(). */
+  get availability() {
+    return `Two build slots open · next start ${nextOpening()}`
+  },
 }
 
 /** Direct channels only. No social profiles anywhere on the site, by design. */
@@ -31,8 +33,8 @@ export const contactInfo = {
   phoneDisplay: '+212 712 355 597',
   phoneHref: 'tel:+212712355597',
   whatsappHref: `https://wa.me/${profile.whatsapp}`,
-  /** EDIT ME — your Telegram handle, without the @. */
-  telegram: 'your_handle',
+  /** Telegram handle, without the @. */
+  telegram: 'saadtheone',
   get telegramHref() {
     return `https://t.me/${contactInfo.telegram}`
   },
@@ -113,6 +115,7 @@ export const offersNote = {
   price:
     'There is no price list. Every engagement is priced against what the problem costs you, and it is always a fraction of that. You will have the number on the first call, before you commit to anything.',
   delay: 'Every week a leak stays open costs what it cost last week. The first call costs nothing.',
+  /** EDIT ME — a real money-back promise: keep it only if you will honour it. */
   guarantee: 'If the X-Ray does not find three fixes worth more than it costs, you do not pay for it.',
   levers: [
     { k: 'Loss aversion', v: 'You feel a leak more than a gain. So I talk about leaks.' },
@@ -127,3 +130,25 @@ export const contact = {
   stages: ['Idea', 'Building', 'Live', 'Scaling'],
   timelines: ['ASAP', 'This month', 'This quarter', 'Exploring'],
 }
+
+/** What happens after someone writes. EDIT ME — only promise what you will honour. */
+export const afterSend = [
+  { k: 'Same day', v: 'I read it myself and reply with a first idea and two or three questions.' },
+  { k: 'A 30-minute call', v: 'Your system, your numbers, the leak. If I am not the right person, I say so on the call.' },
+  { k: 'Within 48 hours', v: 'A written scope, a date and the number. Nothing is billed before you sign it.' },
+]
+
+/** The questions companies ask before they write. EDIT ME — every answer is a commitment. */
+export const faq = [
+  { q: 'Will you sign an NDA?', a: 'Yes, before the first call if you want one. Send yours, or ask for mine.' },
+  { q: 'Who owns what you build?', a: 'You do, from the first commit: your repositories, your cloud accounts, your keys.' },
+  {
+    q: 'Can you work with our team?',
+    a: 'Yes. I can own a system end to end, or build it alongside your engineers and hand it over with documentation and a walkthrough.',
+  },
+  {
+    q: 'Where are you, and when are you online?',
+    a: 'Casablanca, GMT+1. Full overlap with European hours, the Gulf’s afternoon and the US East Coast’s morning.',
+  },
+  { q: 'What if it is not a fit?', a: 'I tell you on the first call and, where I can, point you to who it fits.' },
+]

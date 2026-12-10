@@ -51,6 +51,17 @@ export function startApplication(p: Partial<Brief>, root: HTMLElement | null) {
     ?.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' })
 }
 
+/** Telegram cannot pre-fill a message to a person: copy the brief, then open the chat. */
+export function useTelegram() {
+  const [sent, setSent] = useState(false)
+  const send = (text: string) => {
+    void navigator.clipboard?.writeText(text).catch(() => {})
+    setSent(true)
+    window.setTimeout(() => setSent(false), 8000)
+  }
+  return { sent, send, href: contactInfo.telegramHref }
+}
+
 export function useCopy() {
   const [copied, setCopied] = useState('')
   const copy = async (v: string) => {

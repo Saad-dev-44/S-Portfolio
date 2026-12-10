@@ -4,7 +4,8 @@
  * votes, appends, acknowledgements, answers. A glass bubble is a network cut.
  * Behind the camera, a wall of a thousand universes lights up as they are tested.
  */
-import { useEffect, useMemo, useRef, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { GLBoundary, hasWebGL } from '@/shell/GLGuard'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { N } from './engine'
@@ -75,6 +76,8 @@ function Cluster({ s, pal }: { s: RefObject<SimState>; pal: Palette }) {
   const col = useMemo(
     () => ({
       ink: new THREE.Color(pal.ink),
+      // node bodies: porcelain on light themes, like the twin's modules; ink on dark ones
+      body: new THREE.Color(pal.dark ? pal.ink : '#fbfcfd'),
       dim: new THREE.Color(pal.dim),
       faint: new THREE.Color(pal.faint),
       accent: new THREE.Color(pal.accent),
@@ -132,7 +135,7 @@ function Cluster({ s, pal }: { s: RefObject<SimState>; pal: Palette }) {
       if (p) {
         p.position.y += (target + 0.6 - p.position.y) * Math.min(1, dt * 6)
         const m = p.material as THREE.MeshStandardMaterial
-        m.color.copy(down ? col.faint : col.ink)
+        m.color.copy(down ? col.faint : col.body)
       }
       if (cap) {
         cap.position.y = (p?.position.y ?? 0.6) + 0.66
@@ -153,7 +156,7 @@ function Cluster({ s, pal }: { s: RefObject<SimState>; pal: Palette }) {
         bubble.scale.setScalar(THREE.MathUtils.lerp(bubble.scale.x, on ? 1 : 0.001, Math.min(1, dt * 8)))
       }
       const np = nodePos(i)
-      v3.set(np[0], 2.25, np[2]).project(state.camera)
+      v3.set(np[0], 1.8, np[2]).project(state.camera)
       labels.current?.place(
         i,
         (v3.x * 0.5 + 0.5) * state.size.width,
@@ -233,7 +236,7 @@ function Cluster({ s, pal }: { s: RefObject<SimState>; pal: Palette }) {
           <group key={i} position={[p[0], 0, p[2]]}>
             <mesh ref={(m) => void (pillars.current[i] = m)} position-y={0.6} castShadow>
               <cylinderGeometry args={[0.5, 0.58, 1.2, 40]} />
-              <meshStandardMaterial color={pal.ink} roughness={0.55} metalness={0.1} />
+              <meshStandardMaterial color={pal.dark ? pal.ink : '#fbfcfd'} roughness={0.42} metalness={0.05} />
             </mesh>
             <mesh ref={(m) => void (caps.current[i] = m)} position-y={1.26}>
               <cylinderGeometry args={[0.5, 0.5, 0.12, 40]} />
@@ -361,30 +364,40 @@ function Rig({ s }: { s: RefObject<SimState> }) {
 }
 
 export default function SimulacraScene({ s, pal }: { s: RefObject<SimState>; pal: Palette }) {
+  const [gl] = useState(hasWebGL)
+  const flat = (
+    <div className="sim-flat" style={{ background: pal.bg, color: pal.dim }}>
+      This browser has no WebGL, so the cluster is not drawn. The simulation still runs: every number on the panels is
+      live.
+    </div>
+  )
+  if (!gl) return flat
   return (
-    <Canvas
-      dpr={[1, 1.75]}
-      camera={{ position: [0, 9, 15], fov: 40, near: 0.1, far: 200 }}
-      gl={{ antialias: true }}
-      shadows="percentage"
-    >
-      <color attach="background" args={[pal.bg]} />
-      <fog attach="fog" args={[pal.fog, 22, 60]} />
-      <ambientLight intensity={pal.dark ? 0.5 : 1.1 * pal.light} />
-      <directionalLight
-        position={[6, 12, 5]}
-        intensity={pal.dark ? 1.4 : 1.6}
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-      />
-      <directionalLight
-        position={[-8, 4, -6]}
-        intensity={pal.dark ? 0.8 : 0.35}
-        color={pal.dark ? pal.accent2 : '#ffffff'}
-      />
-      <Cluster s={s} pal={pal} />
-      <Wall s={s} pal={pal} />
-      <Rig s={s} />
-    </Canvas>
+    <GLBoundary fallback={flat}>
+      <Canvas
+        dpr={[1, 1.75]}
+        camera={{ position: [0, 9, 15], fov: 40, near: 0.1, far: 200 }}
+        gl={{ antialias: true }}
+        shadows="percentage"
+      >
+        <color attach="background" args={[pal.bg]} />
+        <fog attach="fog" args={[pal.fog, 22, 60]} />
+        <ambientLight intensity={pal.dark ? 0.5 : 1.1 * pal.light} />
+        <directionalLight
+          position={[6, 12, 5]}
+          intensity={pal.dark ? 1.4 : 1.6}
+          castShadow
+          shadow-mapSize={[1024, 1024]}
+        />
+        <directionalLight
+          position={[-8, 4, -6]}
+          intensity={pal.dark ? 0.8 : 0.35}
+          color={pal.dark ? pal.accent2 : '#ffffff'}
+        />
+        <Cluster s={s} pal={pal} />
+        <Wall s={s} pal={pal} />
+        <Rig s={s} />
+      </Canvas>
+    </GLBoundary>
   )
 }

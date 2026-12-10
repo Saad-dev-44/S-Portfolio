@@ -1,9 +1,9 @@
 /**
  * Three of me, three sites, one record:
  *
- *   human   a pop-up book on a desk: each spread raises a paper model of the work
- *   psycho  "The Subject": a white observation room that runs experiments on the visitor
- *   alien   four objects from the fourth dimension, sliced by scroll
+ *   human   the corporate site: a live model of each system beside the text
+ *   psycho  "The Room": a dark room with rules, enforced on the visitor
+ *   alien   first contact: a 4D organism, then the systems as holograms
  *
  * Each site is its own bundle. A switch loads the next one first, then plays a
  * View Transition with that identity's own choreography.
@@ -14,9 +14,9 @@ import { createStore } from './store'
 export type IdentityId = 'human' | 'psycho' | 'alien'
 
 export const IDENTITIES: { id: IdentityId; name: string; short: string; line: string; glyph: string }[] = [
-  { id: 'human', name: 'The Human', short: 'Human', line: 'Made by hand, page by page.', glyph: '◐' },
+  { id: 'human', name: 'The Human', short: 'Human', line: 'Every system, running live.', glyph: '◐' },
   { id: 'psycho', name: 'The Psychopath', short: 'Psycho', line: 'You are the subject.', glyph: '✶' },
-  { id: 'alien', name: 'The Alien', short: 'Alien', line: 'Four dimensions, one slice at a time.', glyph: '⟁' },
+  { id: 'alien', name: 'The Alien', short: 'Alien', line: 'First contact, on their terms.', glyph: '⟁' },
 ]
 
 const KEY = 'sb.identity'

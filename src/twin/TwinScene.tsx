@@ -7,13 +7,15 @@
  * psychopath), holo (the alien).
  */
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GRAPHS, edgeKey, type Graph, type GraphId, type NodeKind, type TNode } from './graphs'
 import type { PulseTone, TwinState } from './state'
+import { GLBoundary, hasWebGL } from '@/shell/GLGuard'
+import { TwinFlat } from './TwinFlat'
 import './twin.css'
 
 export type Skin = 'steel' | 'blood' | 'holo'
@@ -183,9 +185,7 @@ function drawLabel(cv: HTMLCanvasElement, sk: SkinDef, title: string, sub: strin
   }
   g.fillStyle = big ? sk.dim : sk.ink
   const upper = sk === SKINS.blood
-  g.font = big
-    ? `500 34px ${MONO}`
-    : `${sk === SKINS.blood ? 700 : 600} ${sk === SKINS.blood ? 40 : 48}px ${sk.font}`
+  g.font = big ? `500 34px ${MONO}` : `${sk === SKINS.blood ? 700 : 600} ${sk === SKINS.blood ? 40 : 48}px ${sk.font}`
   const t = big || upper ? title.toUpperCase() : title
   g.fillText(t, cx, big ? 90 : 70)
   if (sub) {
@@ -568,23 +568,27 @@ class World {
         o.glow += ((focus ? 1 : 0) - o.glow) * Math.min(1, dt * 6)
         const down = st === 'down' && b === this.active
         const jit = down ? (Math.random() - 0.5) * 0.03 : 0
-        o.group.position.set(
-          o.base.x + jit,
-          o.base.y + (1 - e) * -0.6 + o.glow * 0.08 + o.bump * 0.04,
-          o.base.z,
-        )
+        o.group.position.set(o.base.x + jit, o.base.y + (1 - e) * -0.6 + o.glow * 0.08 + o.bump * 0.04, o.base.z)
         o.group.scale.setScalar(Math.max(0.0001, e * (1 + o.bump * 0.06)))
         // colour: heat and state
         const c = this.colors
         const tint =
-          st === 'down' || st === 'bad' ? c.bad : st === 'hot' ? c.warn : st === 'guard' || st === 'good' ? c.good : c.accent
+          st === 'down' || st === 'bad'
+            ? c.bad
+            : st === 'hot'
+              ? c.warn
+              : st === 'guard' || st === 'good'
+                ? c.good
+                : c.accent
         if (o.mat instanceof THREE.MeshStandardMaterial) {
           o.mat.emissive.copy(tint)
           const flick = down ? (Math.sin(t * 40) > 0 ? 1 : 0.2) : 1
           const base = st === 'ok' ? heat * 0.55 : st === 'down' || st === 'bad' ? 0.9 : 0.6
           o.mat.emissiveIntensity = (base + o.glow * 0.25 + o.bump * 0.3) * flick * (this.sk === SKINS.steel ? 0.55 : 1)
         } else {
-          o.mat.color.set(this.sk.body).lerp(tint, Math.min(1, heat * 0.6 + o.glow * 0.4 + o.bump * 0.5 + (st !== 'ok' ? 0.6 : 0)))
+          o.mat.color
+            .set(this.sk.body)
+            .lerp(tint, Math.min(1, heat * 0.6 + o.glow * 0.4 + o.bump * 0.5 + (st !== 'ok' ? 0.6 : 0)))
           o.mat.opacity = 0.45 + o.glow * 0.3
         }
         if (o.line) {
@@ -602,13 +606,15 @@ class World {
       })
       for (const p of b.plates) {
         const m = (p as THREE.Mesh).material as THREE.Material & { opacity: number }
-        m.opacity = (p instanceof THREE.Sprite ? 0.9 : p instanceof THREE.LineSegments ? this.sk.plateLineOp : this.sk.plateOp) * ease(b.appear)
+        m.opacity =
+          (p instanceof THREE.Sprite ? 0.9 : p instanceof THREE.LineSegments ? this.sk.plateLineOp : this.sk.plateOp) *
+          ease(b.appear)
       }
       b.edges.forEach((ed) => {
         const r = S.rates[ed.key] ?? S.ambient
         const m = ed.mesh.material as THREE.MeshBasicMaterial
         const live = Math.min(1, r / 6)
-        m.opacity = (this.sk.edgeOp * (0.55 + live * 1.2)) * ease(b.appear * 1.4 - 0.3)
+        m.opacity = this.sk.edgeOp * (0.55 + live * 1.2) * ease(b.appear * 1.4 - 0.3)
       })
     }
 
@@ -807,7 +813,8 @@ class Driver {
 
     // the tooltip follows the module it describes
     const tp = this.tip.current
-    const show = this.hover ?? S.focus
+    // on a phone the story's focus is shown by the model itself: the card would cover it
+    const show = this.hover ?? (size.width >= 760 ? S.focus : null)
     if (tp) {
       const o = show && w.active ? w.active.nodes.get(show) : null
       if (o) {
@@ -845,7 +852,11 @@ class Driver {
         const R = 12.4 * S.zoom * (narrow ? 1.45 : 1)
         const pol = 1.02
         camera.position.lerp(
-          new THREE.Vector3(R * Math.sin(pol) * Math.sin(az), R * Math.cos(pol) - 0.2, R * Math.sin(pol) * Math.cos(az)),
+          new THREE.Vector3(
+            R * Math.sin(pol) * Math.sin(az),
+            R * Math.cos(pol) - 0.2,
+            R * Math.sin(pol) * Math.cos(az),
+          ),
           Math.min(1, dt * 2),
         )
       }
@@ -856,7 +867,11 @@ class Driver {
       const az = 0.42 + Math.sin(w.time * 0.07) * 0.22 + px * 0.28
       const pol = 1.0 - py * 0.1
       const R = 12.6 * S.zoom * (narrow ? 1.5 : 1)
-      const want = new THREE.Vector3(R * Math.sin(pol) * Math.sin(az), R * Math.cos(pol) - 0.2, R * Math.sin(pol) * Math.cos(az))
+      const want = new THREE.Vector3(
+        R * Math.sin(pol) * Math.sin(az),
+        R * Math.cos(pol) - 0.2,
+        R * Math.sin(pol) * Math.cos(az),
+      )
       camera.position.lerp(want, S.reduced ? 1 : Math.min(1, dt * 2.2 + 0.001))
       camera.lookAt(this.look)
     }
@@ -918,21 +933,39 @@ export default function TwinScene({
   const tip = useRef<HTMLDivElement>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const sk = SKINS[skin]
+  const [gl] = useState(hasWebGL)
+  const flat = (
+    <TwinFlat
+      s={s}
+      skin={{
+        bg: sk.bg,
+        body: skin === 'steel' ? '#ffffff' : '#0b0d16',
+        ink: sk.ink,
+        dim: sk.dim,
+        edge: sk.edge,
+        kinds: sk.kinds,
+        dark: skin !== 'steel',
+      }}
+    />
+  )
+  if (!gl) return flat
   return (
     <div className={`twin twin--${skin}`} ref={wrap}>
-      <Canvas
-        dpr={[1, 1.75]}
-        frameloop={active ? 'always' : 'never'}
-        camera={{ position: [5, 6, 10], fov: 34, near: 0.1, far: 120 }}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
-      >
-        <color attach="background" args={[sk.bg]} />
-        <fog attach="fog" args={[sk.bg, sk.fog[0], sk.fog[1]]} />
-        <ambientLight intensity={skin === 'steel' ? 0.7 : 0.25} />
-        <directionalLight position={[4, 9, 6]} intensity={skin === 'steel' ? 1.6 : 0.9} />
-        <directionalLight position={[-6, 3, -4]} intensity={skin === 'blood' ? 1.4 : 0.5} color={sk.accent} />
-        <Stage s={s} skin={skin} orbit={orbit} tip={tip} wrap={wrap} />
-      </Canvas>
+      <GLBoundary fallback={flat}>
+        <Canvas
+          dpr={[1, 1.75]}
+          frameloop={active ? 'always' : 'never'}
+          camera={{ position: [5, 6, 10], fov: 34, near: 0.1, far: 120 }}
+          gl={{ antialias: true, powerPreference: 'high-performance' }}
+        >
+          <color attach="background" args={[sk.bg]} />
+          <fog attach="fog" args={[sk.bg, sk.fog[0], sk.fog[1]]} />
+          <ambientLight intensity={skin === 'steel' ? 0.7 : 0.25} />
+          <directionalLight position={[4, 9, 6]} intensity={skin === 'steel' ? 1.6 : 0.9} />
+          <directionalLight position={[-6, 3, -4]} intensity={skin === 'blood' ? 1.4 : 0.5} color={sk.accent} />
+          <Stage s={s} skin={skin} orbit={orbit} tip={tip} wrap={wrap} />
+        </Canvas>
+      </GLBoundary>
       <div className="twin__tip" ref={tip} aria-hidden="true" />
     </div>
   )

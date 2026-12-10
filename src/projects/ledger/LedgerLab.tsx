@@ -101,6 +101,9 @@ export default function LedgerLab({ theme, onClose, onCommission }: LabProps) {
   const setStep = useCallback((i: number) => {
     setReady(false)
     setStepRaw(i)
+    // the proof card belongs to its own chapter; the last one shows a full-size batch
+    if (i !== 3) setProof(null)
+    if (i === 5) setBatch(64)
   }, [])
 
   // boot: keys, wiring to the twin

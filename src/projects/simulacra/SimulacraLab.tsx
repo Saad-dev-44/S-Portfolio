@@ -368,7 +368,7 @@ export default function SimulacraLab({ theme, onClose, onCommission }: LabProps)
         <Stat k="Universes tested" v={S0.shown.toLocaleString()} />
         <Stat k="Failures" v={S0.fails} tone={S0.fails ? 'bad' : 'good'} />
         <Stat k="Seed of #1" v={firstSeed.toLocaleString()} />
-        <Stat k="Checks per universe" v="every read" />
+        <Stat k="Reads checked" v="All" sub="every read, in every universe" />
       </>
     ) : (
       <>

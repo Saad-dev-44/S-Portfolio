@@ -75,7 +75,9 @@ export default function AlienSite() {
 
   useEffect(() => {
     const T = twin.current
-    T.place(wide ? -0.2 : 0, wide ? 0 : 0.1, wide ? 0.95 : 0.7)
+    // left of the specimen's panel, above the console
+    if (wide) T.place(-0.19, -0.035, 1, [0.54, 0.7])
+    else T.place(0, -0.32, 1, [0.92, 0.26])
     T.setAmbient(1)
     if (spec) T.setGraph(spec.graph)
   }, [wide, twin, spec])

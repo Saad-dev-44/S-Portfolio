@@ -6,7 +6,7 @@ One record, built three ways. The switch at the bottom of the screen ("Built by"
 
 ## The 3D is the work
 
-There is no decorative 3D. Every site is built around **the Twin** (`src/twin`): a live architecture model of a real system, layers stacked in depth, modules you can hover for their role, stack and live numbers, and packets that flow at the rate the system is actually running. On the human site the model becomes each project's architecture as you scroll past it; in the interrogation your answer puts it on the table; in the observatory you fly to it. In a lab, the project's engine drives it: a forged signature turns the gate red, a lying sequencer is caught by the watcher, a rogue tenant heats up the rate limiter, a launch-day crowd melts the database.
+There is no decorative 3D. Every site is built around **the Twin** (`src/twin`): a live architecture model of a real system, floors stacked in depth, and every module shaped like what it is (a database is a banded cylinder, a gateway a hexagon, a ledger a chain of blocks, money a stack of coins, an outside provider a globe, a service a rack unit, a client a device). Hover any module for its role, stack and live numbers. Flow lines carry dashes and packets at the rate the system is actually running, and each module's floor outline lights up in its state (hot, down, guarded). The camera fits the whole system into the space each page leaves it, so it is never cropped behind a panel. On the human site the model becomes each project's architecture as you scroll past it; in the interrogation your answer puts it on the table; in the observatory you fly to it. In a lab, the project's engine drives it: a forged signature turns the gate red, a lying sequencer is caught by the watcher, a rogue tenant heats up the rate limiter, a launch-day crowd melts the database.
 
 ## The five systems (the proof)
 
@@ -49,7 +49,7 @@ src/
   app/            Next.js App Router (static export)
   App.tsx         the shell: loads the current site, dock, lab host
   shell/          Dock (identity switch), LabHost (#lab-<id>), brief → email/WhatsApp/Telegram, GLGuard
-  twin/           TwinScene (R3F: modules, flows, skins steel/blood/holo), TwinFlat (no-WebGL diagram), graphs, state
+  twin/           TwinScene (R3F: module kit per kind, floors, flow shader, fitted camera, skins steel/blood/holo), TwinFlat (no-WebGL diagram), graphs, state
   projects/       ledger, meter, signal, boardroom, surge (engine + lab + your-numbers each), lab/ (shell, Yours, theme, twin stage)
   sites/
     human/        HumanSite

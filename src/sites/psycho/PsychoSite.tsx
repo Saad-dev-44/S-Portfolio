@@ -141,8 +141,11 @@ export default function PsychoSite() {
   // The table: where the twin sits, and how hard the company bleeds
   useEffect(() => {
     const T = twin.current
-    if (phase === 'door') T.place(wide ? 0.24 : 0, wide ? 0.03 : 0.08, wide ? 1 : 0.78)
-    else T.place(wide ? 0.27 : 0, wide ? 0.02 : 0.08, wide ? 0.94 : 0.74)
+    // the model takes the space the file on the right leaves it: all of it at the door,
+    // the column between the case and the file once the file has filled up
+    if (!wide) T.place(0, 0.08)
+    else if (phase === 'door' || phase === 'ask') T.place(0.22, -0.01, 1, [0.5, 0.84])
+    else T.place(0.14, 0, 1, [0.27, 0.84])
     T.setAmbient(1 + Object.keys(ans).length * 0.3)
   }, [wide, twin, phase, ans])
 

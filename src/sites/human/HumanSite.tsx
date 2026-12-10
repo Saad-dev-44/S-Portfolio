@@ -61,7 +61,9 @@ export default function HumanSite() {
 
   useEffect(() => {
     const T = twin.current
-    T.place(wide ? 0.21 : 0, wide ? 0.03 : 0.06, wide ? 1.08 : 0.8)
+    // on a phone the stage is the top of the screen: the model sits under the header and the live tag
+    if (wide) T.place(0.21, 0.03)
+    else T.place(0, 0.12, 1, [0.94, 0.68])
     T.setAmbient(0.9)
   }, [wide, twin])
 

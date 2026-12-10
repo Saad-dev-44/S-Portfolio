@@ -231,7 +231,7 @@ function Field({ s, steps, maxDpr }: { s: RefObject<HyperState>; steps: number; 
     if (now - P.at > 1.2) {
       P.at = now
       if (P.ema > 0.024 && dpr > 0.42) state.setDpr(Math.max(0.4, dpr - 0.12))
-      else if (P.ema < 0.0135 && dpr < maxDpr) state.setDpr(Math.min(maxDpr, dpr + 0.08))
+      else if (P.ema < 0.0135 && dpr < Math.min(maxDpr, devicePixelRatio)) state.setDpr(Math.min(maxDpr, devicePixelRatio, dpr + 0.08))
     }
   })
   return null
@@ -253,12 +253,13 @@ export default function HyperScene({
     <GLBoundary fallback={null}>
       <Canvas
         frameloop={active ? 'always' : 'never'}
-        dpr={low ? 0.8 : 0.85}
+        dpr={low ? 0.8 : 1}
         gl={{ antialias: false, powerPreference: 'high-performance' }}
         camera={{ position: [0, 0, 1] }}
         flat
       >
-        <Field s={s} steps={low ? 60 : 88} maxDpr={low ? 1.1 : 1.25} />
+        {/* starts sharp and climbs to the screen's own density while frames stay fast; drops if they do not */}
+        <Field s={s} steps={low ? 60 : 88} maxDpr={low ? 1.2 : 1.75} />
       </Canvas>
     </GLBoundary>
   )

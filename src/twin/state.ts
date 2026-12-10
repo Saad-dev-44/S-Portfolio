@@ -31,8 +31,10 @@ export class TwinState {
   /** Framing: fraction of the viewport to push the graph right (x) and down (y). */
   frameX = 0
   frameY = 0
-  /** Camera distance multiplier. */
+  /** Camera distance multiplier, on top of the distance that fits the model. */
   zoom = 1
+  /** The share of the viewport (width, height) the model must fit in; null = all of it around the frame. */
+  room: [number, number] | null = null
   /** Pointer in -1..1, fed by the host. */
   px = 0
   py = 0
@@ -41,10 +43,11 @@ export class TwinState {
   timeScale = 1
 
   /** Where the graph sits on screen and how close the camera is. */
-  place(frameX: number, frameY: number, zoom = 1) {
+  place(frameX: number, frameY: number, zoom = 1, room: [number, number] | null = null) {
     this.frameX = frameX
     this.frameY = frameY
     this.zoom = zoom
+    this.room = room
   }
   setAmbient(v: number) {
     this.ambient = v

@@ -1,9 +1,11 @@
-/** The labs are the same work in three hands: paper for the human, clinic for the psychopath, deep field for the alien. */
+/** The labs are the same work in three hands: steel for the human, blood for the psychopath, deep field for the alien. */
 import type { IdentityId } from '@/lib/identity'
+import type { Skin } from '@/twin/TwinScene'
 
-export type LabTheme = 'paper' | 'clinic' | 'xeno'
+export type LabTheme = 'steel' | 'blood' | 'xeno'
 
-export const themeFor = (id: IdentityId): LabTheme => (id === 'human' ? 'paper' : id === 'psycho' ? 'clinic' : 'xeno')
+export const themeFor = (id: IdentityId): LabTheme => (id === 'human' ? 'steel' : id === 'psycho' ? 'blood' : 'xeno')
+export const skinFor = (t: LabTheme): Skin => (t === 'steel' ? 'steel' : t === 'blood' ? 'blood' : 'holo')
 
 export interface Palette {
   bg: string
@@ -22,33 +24,33 @@ export interface Palette {
 }
 
 export const PALETTES: Record<LabTheme, Palette> = {
-  paper: {
-    bg: '#efe8da',
-    fog: '#efe8da',
-    ink: '#1f1b16',
-    dim: '#8c8273',
-    faint: '#d8cfbd',
-    accent: '#d0432a',
-    accent2: '#2f5d8a',
-    good: '#2e7d58',
-    bad: '#c9341d',
-    warn: '#c98a1d',
+  steel: {
+    bg: '#eef0f3',
+    fog: '#eef0f3',
+    ink: '#0f1218',
+    dim: '#7d8494',
+    faint: '#d7dbe3',
+    accent: '#2a55ff',
+    accent2: '#6b46ff',
+    good: '#10a36a',
+    bad: '#e5484d',
+    warn: '#e39a0b',
     light: 1,
     dark: false,
   },
-  clinic: {
-    bg: '#f2f2f0',
-    fog: '#f2f2f0',
-    ink: '#0b0b0c',
-    dim: '#8a8a8a',
-    faint: '#dcdcd8',
-    accent: '#e10600',
-    accent2: '#0b0b0c',
-    good: '#0b0b0c',
-    bad: '#e10600',
-    warn: '#e10600',
-    light: 1.05,
-    dark: false,
+  blood: {
+    bg: '#050303',
+    fog: '#050303',
+    ink: '#f3eded',
+    dim: '#7a6666',
+    faint: '#2a1414',
+    accent: '#ff1f1f',
+    accent2: '#ff7a1a',
+    good: '#f3eded',
+    bad: '#ff1f1f',
+    warn: '#ff7a1a',
+    light: 0.9,
+    dark: true,
   },
   xeno: {
     bg: '#05060d',

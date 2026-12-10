@@ -1,36 +1,163 @@
 /**
- * The work. Four systems, one per discipline, each running live on this site.
- * Every number here was measured on the engines in src/projects — re-run them
- * and you get the same numbers.
+ * The work. Five systems, one per field a company runs on: money that settles
+ * itself, a SaaS that bills itself, marketing that knows what works, a company
+ * that knows its runway, and a database that cannot lie. Each one runs live on
+ * this site, on the visitor's own machine. No client logos and no invented
+ * results: every number below is produced by the engines in src/projects.
  */
-export type ProjectId = 'simulacra' | 'genesis' | 'faultlines' | 'crowd'
-export type Discipline = 'Systems architecture' | 'Applied AI' | 'Markets & risk' | 'Pricing & sales'
+import type { GraphId } from '@/twin/graphs'
+
+export type ProjectId = 'ledger' | 'meter' | 'signal' | 'boardroom' | 'simulacra'
+export type Discipline = 'Blockchain' | 'SaaS' | 'Digital marketing' | 'Business systems' | 'Engineering'
 
 export interface Work {
   id: ProjectId
+  graph: GraphId
   n: string
   discipline: Discipline
   name: string
+  /** Who buys this. */
+  sector: string
+  /** The answer it maps to in the application form. */
+  need: string
   /** One sentence a buyer understands. */
   claim: string
+  /** The problem it ends, in the buyer's words. */
+  problem: string
   /** What you see when you open it. */
   see: string
-  /** The proof, in numbers measured on this page. */
+  /** The proof, in numbers produced by the engine on this page. */
   proof: { k: string; v: string }[]
   /** Why a business pays for this. */
   why: string
   /** Under the hood, for the engineers. */
   how: string
+  stack: string[]
+  /** What a client walks away with. */
+  ships: string[]
 }
 
 export const WORK: Work[] = [
   {
-    id: 'simulacra',
+    id: 'ledger',
+    need: 'Blockchain / payments',
+    graph: 'ledger',
     n: '01',
-    discipline: 'Systems architecture',
+    discipline: 'Blockchain',
+    name: 'Ledgerline',
+    sector: 'Fintechs · payment processors · exchanges · stablecoin issuers',
+    claim: 'Money that settles itself, and proves it.',
+    problem:
+      'Card rails take days and a percentage. Crypto rails are instant but nobody trusts the operator. Finance wants both: speed, and proof.',
+    see: 'Six merchant wallets with real keys made in your browser. Payments are signed, checked, batched into blocks and committed with Merkle roots. Forge one, replay one, make the sequencer lie: the system catches each, on screen.',
+    proof: [
+      { k: 'Keys and signatures, made in your browser', v: 'ECDSA P-256' },
+      { k: 'Proof that 1 payment in 64 was settled', v: '6 hashes' },
+      { k: 'Settlement cost per payment, 64 per block', v: '÷ 54' },
+    ],
+    why: 'Every payment business is a race between settlement cost and trust. A rollup-style rail settles thousands of payments for the price of one, and every user can verify their own.',
+    how: 'WebCrypto ECDSA P-256 signatures, nonce and balance gating, SHA-256 Merkle trees over payments and state, a watcher that re-executes every block and reverts any state it cannot reproduce, finality after a challenge window, and a gas model for batch economics.',
+    stack: ['Solidity', 'EVM / L2 rollups', 'TypeScript', 'Merkle proofs', 'Go', 'Postgres'],
+    ships: [
+      'Settlement architecture and threat model',
+      'Smart contracts, audited-ready',
+      'Sequencer, watcher and proof service',
+      'Merchant SDK and reconciliation',
+    ],
+  },
+  {
+    id: 'meter',
+    need: 'A SaaS platform',
+    graph: 'meter',
+    n: '02',
+    discipline: 'SaaS',
+    name: 'Meterline',
+    sector: 'B2B SaaS · API companies · AI products priced by usage',
+    claim: 'A SaaS that bills every unit once, and only once.',
+    problem:
+      'Usage pricing is where SaaS revenue leaks: retries billed twice, overages never billed, one big customer slowing everyone else down.',
+    see: 'A month of a multi-tenant platform in sixty seconds. Twelve companies on three plans send usage; the network retries; one tenant goes rogue. Switch the guards off and watch the invoices go wrong.',
+    proof: [
+      { k: 'Overbilled in one month without idempotency', v: '$3,278' },
+      { k: 'Customers hurt by one rogue tenant, no limits', v: '11 of 11' },
+      { k: 'With per-tenant limits', v: '0 of 11' },
+    ],
+    why: 'Billing errors are refunds, disputes and churn. Rate limits are the difference between one angry customer and all of them. Both are cheap to build right the first time.',
+    how: 'Tenants on tiered plans with included units and overage bands, Poisson usage with a daily curve, at-least-once delivery with configurable retries, an idempotency store keyed per event, token-bucket rate limiting per tenant, a shared queue whose latency follows load, and proration on upgrade.',
+    stack: ['Next.js', 'Node / Go', 'Postgres', 'Kafka', 'Stripe Billing', 'SSO / SCIM'],
+    ships: [
+      'Multi-tenant architecture, RBAC and SSO',
+      'Metering, rating and invoicing pipeline',
+      'Per-tenant limits and isolation',
+      'Revenue dashboards: MRR, NRR, cohorts',
+    ],
+  },
+  {
+    id: 'signal',
+    need: 'Growth & marketing',
+    graph: 'signal',
+    n: '03',
+    discipline: 'Digital marketing',
+    name: 'Signal',
+    sector: 'E-commerce · DTC brands · agencies · growth teams',
+    claim: 'Know which ads make money. Then move the budget there.',
+    problem:
+      'Every platform claims the sale. Last-click reports credit the channel that showed up at the end, so budget flows to whoever is best at taking credit.',
+    see: 'Forty thousand simulated customer journeys across five channels, with the true effect of each channel known. Compare what last-click says with what actually happened, then let the optimiser move the budget.',
+    proof: [
+      { k: 'Credit last click gives Search, vs its real effect', v: '+143%' },
+      { k: 'Holdout-test error on the same channel', v: '−4%' },
+      { k: 'Same budget, reallocated', v: '+29% sales' },
+    ],
+    why: 'Most marketing budgets are allocated by the attribution model with the biggest blind spot. Fixing the measurement is the cheapest growth a company will ever buy.',
+    how: 'A journey simulator with known causal effects, first, last, linear and Markov-chain removal-effect attribution computed from the paths, ground truth by counterfactual re-simulation, saturating response curves per channel and marginal-return budget allocation.',
+    stack: ['Server-side tagging', 'Conversions APIs', 'BigQuery', 'dbt', 'Python', 'Ads platform APIs'],
+    ships: [
+      'Tracking that survives ad blockers and iOS',
+      'Attribution you can defend to a CFO',
+      'Budget allocation, weekly, by marginal return',
+      'Landing pages and funnels that convert',
+    ],
+  },
+  {
+    id: 'boardroom',
+    need: 'Business systems',
+    graph: 'boardroom',
+    n: '04',
+    discipline: 'Business systems',
+    name: 'Boardroom',
+    sector: 'Founders · CFOs · investors · operating partners',
+    claim: 'See the month your company runs out of cash, before it does.',
+    problem:
+      'Spreadsheet plans have one future in them. Real companies have thousands, and the board needs to know how many of them end badly.',
+    see: 'A company as a machine: marketing, pipeline, reps who take months to ramp, churn, payroll and cash. Pull a lever and a thousand futures re-run: hire, raise prices, cut spend, fix churn. Read the odds.',
+    proof: [
+      { k: 'Futures that run out of cash, as the company is', v: '43%' },
+      { k: 'After halving marketing to “save cash”', v: '86%' },
+      { k: 'After the plan', v: '8%' },
+    ],
+    why: 'The expensive decisions — hiring, pricing, raising — are made on a single forecast that is always wrong. A distribution is honest, and it changes the decision.',
+    how: 'A monthly driver model (leads, qualification, ramped sales capacity, win rate with price elasticity, churn, expansion, gross margin, payroll), Monte Carlo over the uncertain drivers, P10/P50/P90 bands, probability of running out of cash, burn multiple and payback.',
+    stack: ['Driver-based modelling', 'Monte Carlo', 'TypeScript', 'Warehouse feeds', 'Board reporting'],
+    ships: [
+      'Operating model wired to live data',
+      'Hiring and pricing scenarios with odds',
+      'Board pack generated, not assembled',
+      'Sales process and pipeline design',
+    ],
+  },
+  {
+    id: 'simulacra',
+    need: 'Fix what we have',
+    graph: 'simulacra',
+    n: '05',
+    discipline: 'Engineering',
     name: 'Simulacra',
+    sector: 'Infrastructure teams · databases · anyone whose outage costs money',
     claim: 'I find the outage before your users do.',
-    see: 'A five-node database is tested in thousands of simulated universes until one of them breaks. The failure is shrunk to a few hundred events and replayed millisecond by millisecond, then fixed and re-proven.',
+    problem:
+      'Distributed systems fail in orders of events nobody thought to test. The bug shows up once a month in production and never on a laptop.',
+    see: 'A five-node replicated database is tested in thousands of simulated universes until one breaks. The failure is shrunk to a few hundred events, replayed millisecond by millisecond, then fixed and re-proven.',
     proof: [
       { k: 'Universes per second', v: '~2,500' },
       { k: 'Failure rate before the fix', v: '1 in 130' },
@@ -38,51 +165,13 @@ export const WORK: Work[] = [
     ],
     why: 'A stale read is a double-spend, a lost order, a ticket nobody can reproduce. Finding it on a laptop costs minutes; finding it in production costs customers.',
     how: 'Raft (elections, log replication, check-quorum) over a seeded network that delays, reorders, drops and partitions; a linearizability check on every read; delta-debugging to shrink; ReadIndex as the fix.',
-  },
-  {
-    id: 'genesis',
-    n: '02',
-    discipline: 'Applied AI',
-    name: 'Genesis',
-    claim: 'A language model, born in your browser.',
-    see: 'A transformer starts knowing nothing and learns to write in my voice in about a minute. You watch letters find their places in its memory, see where it looks, and then talk to it.',
-    proof: [
-      { k: 'Parameters, trained from zero', v: '60,799' },
-      { k: 'Libraries used', v: '0' },
-      { k: 'Gradient check', v: 'passes' },
+    stack: ['Deterministic simulation', 'Raft', 'Go / Rust', 'Property testing', 'Chaos engineering'],
+    ships: [
+      'Simulation test harness for your system',
+      'Failure reports with exact replays',
+      'Fixes, re-proven across thousands of runs',
+      'SLOs, on-call and incident playbooks',
     ],
-    why: 'Anyone can call an API. Knowing what happens inside the model is how you choose the right one, evaluate it honestly and stop paying for capacity you do not need.',
-    how: 'Token and position embeddings, two pre-norm transformer blocks with causal 4-head self-attention and GELU MLPs, cross-entropy, a hand-written backward pass checked numerically, Adam — in a Web Worker.',
-  },
-  {
-    id: 'faultlines',
-    n: '03',
-    discipline: 'Markets & risk',
-    name: 'Fault Lines',
-    claim: 'Watch a market break. Then watch my risk engine hold it.',
-    see: 'An order book traded by market makers, value buyers, momentum and a crowd of leveraged longs. One big seller sets off a liquidation cascade. Rewind: same market, same seller, same second — with the risk engine on.',
-    proof: [
-      { k: 'Median fall without the engine', v: '−22%' },
-      { k: 'Median fall with the engine', v: '−12%' },
-      { k: 'Forced liquidations avoided', v: '91%' },
-    ],
-    why: 'Exchanges, lenders and DeFi protocols lose their users in one bad hour. The rules that stop a cascade are cheap to write and priceless on the day.',
-    how: 'Aggregated limit order book with price-time matching; agents with inventory skew, liquidity withdrawal, capital limits and liquidation prices. Volatility-scaled margin, sliced liquidations, price bands and a circuit breaker.',
-  },
-  {
-    id: 'crowd',
-    n: '04',
-    discipline: 'Pricing & sales',
-    name: 'The Crowd',
-    claim: 'Two thousand buyers walk into your pricing page.',
-    see: 'Simulated buyers from three segments choose a plan or walk away, live. Add an anchor, add a decoy, then let the optimizer climb the revenue surface while the crowd re-sorts itself.',
-    proof: [
-      { k: 'Revenue per visitor, before', v: '$18.70' },
-      { k: 'After anchor, decoy, search', v: '$25.89' },
-      { k: 'Lift', v: '+38%' },
-    ],
-    why: 'Pricing is the fastest lever a company has and the one it tests least. This turns an argument in a meeting into a number before you change a single page.',
-    how: 'Segmented willingness-to-pay, multinomial-logit choice with an outside option, asymmetric-dominance and anchoring effects, coordinate search over a plan ladder, and a revenue surface.',
   },
 ]
 

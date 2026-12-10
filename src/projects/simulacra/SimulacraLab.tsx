@@ -510,7 +510,7 @@ export default function SimulacraLab({ theme, onClose, onCommission }: LabProps)
   return (
     <Lab
       theme={theme}
-      kicker={`${w.n} · ${w.discipline}`}
+      kicker={`${w.discipline} · ${w.sector}`}
       name={w.name}
       claim={w.claim}
       steps={STEPS}

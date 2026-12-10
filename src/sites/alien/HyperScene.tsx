@@ -25,6 +25,8 @@ export class HyperState {
   mx = 0
   my = 0
   reduced = false
+  /** Proper time runs slower when the visitor rushes: 1 / gamma. */
+  timeScale = 1
   /** Read by the HUD. */
   angles = [0, 0, 0]
 }
@@ -176,7 +178,7 @@ class Hyper {
     const k = Math.min(1, dt * 2.2)
     S.morph += (S.morphTarget - S.morph) * k
     S.w += (S.wTarget - S.w) * Math.min(1, dt * 3)
-    this.time += dt * (S.reduced ? 0.15 : 1)
+    this.time += dt * (S.reduced ? 0.15 : 1) * S.timeScale
     const t = this.time
     const a = [t * 0.21 + S.mx * 0.7, t * 0.15 + S.my * 0.5, t * 0.09]
     S.angles = a
@@ -229,9 +231,10 @@ function Field({ s, steps, maxDpr }: { s: RefObject<HyperState>; steps: number; 
   return null
 }
 
-export default function HyperScene({ s, low }: { s: RefObject<HyperState>; low: boolean }) {
+export default function HyperScene({ s, low, active = true }: { s: RefObject<HyperState>; low: boolean; active?: boolean }) {
   return (
     <Canvas
+      frameloop={active ? 'always' : 'never'}
       dpr={low ? 0.8 : 0.85}
       gl={{ antialias: false, powerPreference: 'high-performance' }}
       camera={{ position: [0, 0, 1] }}

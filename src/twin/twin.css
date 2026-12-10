@@ -1,0 +1,98 @@
+/* THE TWIN — the canvas fills its host; the tooltip is the only DOM it owns. */
+.twin {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.twin canvas {
+  display: block;
+}
+.twin__tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: max-content;
+  max-width: 260px;
+  margin: 0;
+  padding: 10px 12px 11px;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% calc(-100% - 6px);
+  transition: opacity 0.18s;
+  font-family: var(--f-sans);
+  font-size: 12px;
+  line-height: 1.35;
+  display: grid;
+  gap: 3px;
+}
+.twin__tip.is-on {
+  opacity: 1;
+}
+.twin__tip.is-below {
+  translate: -50% 64px;
+}
+.twin__tip b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.twin__tip small {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+}
+.twin__tip em {
+  font-style: normal;
+  font-family: var(--f-mono);
+  font-size: 11px;
+}
+.twin__tip em:empty {
+  display: none;
+}
+
+.twin--steel .twin__tip {
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f1218;
+  border: 1px solid rgba(15, 18, 24, 0.12);
+  border-radius: 10px;
+  box-shadow: 0 14px 40px -18px rgba(20, 30, 60, 0.45);
+}
+.twin--steel .twin__tip small {
+  color: #7d8494;
+}
+.twin--steel .twin__tip em {
+  color: #2a55ff;
+}
+
+.twin--blood .twin__tip {
+  background: #000;
+  color: #f3eded;
+  border: 1px solid #ff1f1f;
+  box-shadow: 0 0 0 1px rgba(255, 31, 31, 0.25), 0 0 40px -10px rgba(255, 31, 31, 0.6);
+}
+.twin--blood .twin__tip b {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-family: var(--f-wide);
+  font-size: 12px;
+}
+.twin--blood .twin__tip small,
+.twin--blood .twin__tip em {
+  color: #ff4a4a;
+}
+
+.twin--holo .twin__tip {
+  background: rgba(6, 10, 30, 0.82);
+  color: #e6ecff;
+  border: 1px solid rgba(127, 231, 255, 0.35);
+  border-radius: 2px 14px 2px 14px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 0 30px -8px rgba(127, 231, 255, 0.45);
+}
+.twin--holo .twin__tip small {
+  color: #7680b0;
+}
+.twin--holo .twin__tip em {
+  color: #9ff5d8;
+}

@@ -1,4 +1,4 @@
-/** Each lab is its own chunk, loaded the first time someone opens it. #lab-genesis is a shareable link. */
+/** Each lab is its own chunk, loaded the first time someone opens it. #lab-ledger is a shareable link. */
 import type { ComponentType } from 'react'
 import type { ProjectId } from '@/content/work'
 import type { LabTheme } from './lab/theme'
@@ -11,10 +11,11 @@ export interface LabProps {
 }
 
 export const LOADERS: Record<ProjectId, () => Promise<{ default: ComponentType<LabProps> }>> = {
+  ledger: () => import('./ledger/LedgerLab'),
+  meter: () => import('./meter/MeterLab'),
+  signal: () => import('./signal/SignalLab'),
+  boardroom: () => import('./boardroom/BoardroomLab'),
   simulacra: () => import('./simulacra/SimulacraLab'),
-  genesis: () => import('./genesis/GenesisLab'),
-  faultlines: () => import('./faultlines/FaultLinesLab'),
-  crowd: () => import('./crowd/CrowdLab'),
 }
 
 export const IDS = Object.keys(LOADERS) as ProjectId[]

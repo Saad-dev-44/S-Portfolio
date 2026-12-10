@@ -21,47 +21,47 @@
     transform: scale(1.015);
   }
 }
-.lab--paper {
-  --bg: #efe8da;
-  --ink: #1f1b16;
-  --dim: #6f6658;
-  --line: rgba(31, 27, 22, 0.16);
-  --card: rgba(250, 246, 238, 0.88);
-  --accent: #d0432a;
-  --good: #2e7d58;
-  --bad: #c9341d;
-  --warn: #b7791a;
-  --display: var(--f-serif);
-  --display-w: 400;
-  --display-ls: -0.01em;
-  --shadow: 0 18px 50px -24px rgba(60, 40, 20, 0.45);
-  --btn: #1f1b16;
-  --btn-fg: #f6f1e6;
-}
-.lab--clinic {
-  --r: 0px;
-  --bg: #f2f2f0;
-  --ink: #0b0b0c;
-  --dim: #6b6b6b;
-  --line: rgba(11, 11, 12, 0.9);
-  --card: rgba(255, 255, 255, 0.94);
-  --accent: #e10600;
-  --good: #0b0b0c;
-  --bad: #e10600;
-  --warn: #e10600;
+.lab--steel {
+  --bg: #eef0f3;
+  --ink: #0f1218;
+  --dim: #646b7a;
+  --line: rgba(15, 18, 24, 0.12);
+  --card: rgba(255, 255, 255, 0.86);
+  --accent: #2a55ff;
+  --good: #10a36a;
+  --bad: #e5484d;
+  --warn: #c98206;
   --display: var(--f-sans);
+  --display-w: 650;
+  --display-ls: -0.035em;
+  --shadow: 0 18px 50px -24px rgba(20, 30, 60, 0.35);
+  --btn: #0f1218;
+  --btn-fg: #ffffff;
+}
+.lab--blood {
+  --r: 0px;
+  --bg: #050303;
+  --ink: #f3eded;
+  --dim: #9a8585;
+  --line: rgba(255, 31, 31, 0.35);
+  --card: rgba(8, 4, 4, 0.86);
+  --accent: #ff1f1f;
+  --good: #f3eded;
+  --bad: #ff1f1f;
+  --warn: #ff7a1a;
+  --display: var(--f-wide);
   --display-w: 800;
-  --display-ls: -0.05em;
-  --shadow: none;
-  --btn: #0b0b0c;
-  --btn-fg: #fff;
+  --display-ls: -0.04em;
+  --shadow: 0 0 0 1px rgba(255, 31, 31, 0.12), 0 0 60px -20px rgba(255, 31, 31, 0.45);
+  --btn: #ff1f1f;
+  --btn-fg: #000;
 }
 .lab--xeno {
   --bg: #05060d;
   --ink: #e8ecff;
   --dim: #8890bd;
   --line: rgba(160, 180, 255, 0.2);
-  --card: rgba(12, 14, 32, 0.62);
+  --card: rgba(10, 12, 28, 0.88);
   --accent: #8fd8ff;
   --good: #9ff5d8;
   --bad: #ff6f91;
@@ -150,7 +150,7 @@
   -webkit-backdrop-filter: blur(14px);
   line-height: 1;
 }
-.lab--clinic .lab__close {
+.lab--blood .lab__close {
   border-radius: 0;
 }
 .lab__close span {
@@ -213,7 +213,7 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.lab--clinic .lab__play {
+.lab--blood .lab__play {
   border-radius: 0;
 }
 .lab__play.is-on {
@@ -239,7 +239,7 @@
   color: var(--dim);
   border-top: 1px solid var(--line);
 }
-.lab--clinic .lab__steps button {
+.lab--blood .lab__steps button {
   border-top-color: rgba(11, 11, 12, 0.14);
 }
 .lab__steps li:first-child button {
@@ -302,7 +302,7 @@
   padding: 8px 14px;
   font-size: 13px;
 }
-.lab--clinic .lab__nav button {
+.lab--blood .lab__nav button {
   border-radius: 0;
 }
 .lab__nav button:disabled {
@@ -405,7 +405,7 @@
   color: var(--bad);
   border-color: color-mix(in srgb, var(--bad) 50%, transparent);
 }
-.lab--clinic .lab-btn {
+.lab--blood .lab-btn {
   border-radius: 0;
 }
 .lab-row {
@@ -453,7 +453,7 @@
   background: var(--line);
   transition: background 0.25s;
 }
-.lab--clinic .lab-toggle i {
+.lab--blood .lab-toggle i {
   border-radius: 0;
 }
 .lab-toggle i::after {
@@ -518,7 +518,7 @@
   font-weight: 600;
   font-size: 14px;
 }
-.lab--clinic .lab__cta {
+.lab--blood .lab__cta {
   border-radius: 0;
 }
 .lab__tabs {
@@ -607,7 +607,7 @@
     font-size: 13px;
     font-weight: 600;
   }
-  .lab--clinic .lab__tabs button {
+  .lab--blood .lab__tabs button {
     border-radius: 0;
   }
   .lab__tabs button.is-on {

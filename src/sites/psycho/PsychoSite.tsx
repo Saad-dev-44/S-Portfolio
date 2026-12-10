@@ -1,22 +1,37 @@
 'use client'
 /**
- * THE PSYCHOLOGIST — "The Subject". A white observation room. The page studies
- * the visitor the way I study a market: by what they do, not what they say.
- * A sealed prediction they can verify, a pricing trick revealed on them, and
- * four case files that open the real work. Everything is computed locally.
+ * THE PSYCHOPATH — a room with rules. The page watches the visitor the way I
+ * watch a system: by what it does, not what it says. Eight rules, each enforced
+ * live and counted back to them. A prediction sealed with SHA-256 before they
+ * choose. Five case files, dissected in red on a live model of each system.
+ * Offers with their persuasion levers labelled while they pull. Contact is a
+ * confession, signed by hand. Nothing leaves the device.
  */
 import dynamic from 'next/dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { WORK } from '@/content/work'
-import { contactInfo, offers, offersNote, profile } from '@/content/profile'
+import { contact, contactInfo, nextOpening, offers, offersNote, profile } from '@/content/profile'
 import { openLab } from '@/projects/registry'
-import { CHANNELS, prefersReduced, useCommission } from '../shared'
+import { useStore } from '@/lib/store'
+import {
+  CHANNELS,
+  prefersReduced,
+  startApplication,
+  useApply,
+  useCommission,
+  useCopy,
+  useGraphScroll,
+  useSiteTwin,
+  useWide,
+} from '../shared'
+import { briefLinks } from '@/shell/brief'
 import { Traits } from './traits'
+import { markRule, room, RULES, useRoom } from './room'
 import './psycho.css'
 
-const SubjectScene = dynamic(() => import('./SubjectScene'), { ssr: false })
+const TwinScene = dynamic(() => import('@/twin/TwinScene'), { ssr: false })
 
-/* ── Test 01: Zener cards ─────────────────────────────────────────────────── */
+/* ── the sealed prediction ────────────────────────────────────────────────── */
 const CARDS = ['circle', 'cross', 'waves', 'square', 'star'] as const
 type Card = (typeof CARDS)[number]
 /** Where people tend to land in a row of five, as a small head start in ms. */
@@ -84,25 +99,170 @@ class Predictor {
   }
 }
 
-/* ── Test 02: the Economist subscription, as reported by Ariely (2008) ───── */
-const DECOY = [
-  { k: 'Web only', p: '$59', with: 16, without: 68 },
-  { k: 'Print only', p: '$125', with: 0, without: null },
-  { k: 'Print + Web', p: '$125', with: 84, without: 32 },
-]
-
 interface Snap {
   id: string
   time: number
   speed: number
-  straight: number
   pauses: number
   read: number
-  clicks: number
   verdict: string
   fine: boolean
 }
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+
+/** Typed, one letter at a time, like someone is writing it as you watch. */
+function Typed({ text }: { text: string }) {
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    if (prefersReduced()) {
+      const t = window.setTimeout(() => setN(text.length), 0)
+      return () => window.clearTimeout(t)
+    }
+    let i = 0
+    const iv = window.setInterval(() => {
+      i++
+      setN(i)
+      if (i >= text.length) window.clearInterval(iv)
+    }, 28)
+    return () => window.clearInterval(iv)
+  }, [text])
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">{text.slice(0, n)}</span>
+    </>
+  )
+}
+
+/** The heartbeat of the subject: rate rises with how fast they move. */
+function Pulse({ t }: { t: React.RefObject<Traits> }) {
+  const cv = useRef<HTMLCanvasElement>(null)
+  const bpm = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const c = cv.current
+    if (!c) return
+    const g = c.getContext('2d')!
+    const W = (c.width = 220)
+    const H = (c.height = 44)
+    const ys = new Array(W).fill(H / 2)
+    let phase = 0
+    let raf = 0
+    let last = performance.now()
+    let shown = 62
+    const beat = (p: number) => {
+      // a crude QRS complex
+      if (p < 0.04) return -p * 60
+      if (p < 0.07) return 18 - (p - 0.04) * 900
+      if (p < 0.1) return -9 + (p - 0.07) * 300
+      if (p > 0.3 && p < 0.42) return -Math.sin(((p - 0.3) / 0.12) * Math.PI) * 5
+      return 0
+    }
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      const T = t.current
+      const target = 62 + Math.min(90, (T?.speed ?? 0) / 40 + (T?.scrollSpeed ?? 0) / 120)
+      shown += (target - shown) * Math.min(1, dt * 1.5)
+      phase = (phase + dt * (shown / 60)) % 1
+      ys.shift()
+      ys.push(H / 2 - beat(phase))
+      g.clearRect(0, 0, W, H)
+      g.strokeStyle = '#ff1f1f'
+      g.lineWidth = 1.5
+      g.shadowColor = '#ff1f1f'
+      g.shadowBlur = 6
+      g.beginPath()
+      ys.forEach((y, x) => (x ? g.lineTo(x, y) : g.moveTo(x, y)))
+      g.stroke()
+      if (bpm.current) bpm.current.textContent = String(Math.round(shown))
+      raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [t])
+  return (
+    <div className="ps-pulse">
+      <canvas ref={cv} aria-hidden="true" />
+      <span>
+        <b ref={bpm}>62</b> bpm
+      </span>
+    </div>
+  )
+}
+
+/** Sign here. */
+function Signature({ onChange }: { onChange: (data: string) => void }) {
+  const cv = useRef<HTMLCanvasElement>(null)
+  const [signed, setSigned] = useState(false)
+  useEffect(() => {
+    const c = cv.current
+    if (!c) return
+    const r = c.getBoundingClientRect()
+    const d = Math.min(2, devicePixelRatio || 1)
+    c.width = r.width * d
+    c.height = r.height * d
+    const g = c.getContext('2d')!
+    g.scale(d, d)
+    g.strokeStyle = '#ff1f1f'
+    g.lineWidth = 2.2
+    g.lineCap = 'round'
+    g.lineJoin = 'round'
+    let down = false
+    const pos = (e: PointerEvent) => {
+      const b = c.getBoundingClientRect()
+      return [e.clientX - b.left, e.clientY - b.top] as const
+    }
+    const start = (e: PointerEvent) => {
+      down = true
+      c.setPointerCapture(e.pointerId)
+      const [x, y] = pos(e)
+      g.beginPath()
+      g.moveTo(x, y)
+    }
+    const move = (e: PointerEvent) => {
+      if (!down) return
+      const [x, y] = pos(e)
+      g.lineTo(x, y)
+      g.stroke()
+    }
+    const end = () => {
+      if (!down) return
+      down = false
+      setSigned(true)
+      onChange(c.toDataURL('image/png'))
+    }
+    c.addEventListener('pointerdown', start)
+    c.addEventListener('pointermove', move)
+    c.addEventListener('pointerup', end)
+    c.addEventListener('pointercancel', end)
+    return () => {
+      c.removeEventListener('pointerdown', start)
+      c.removeEventListener('pointermove', move)
+      c.removeEventListener('pointerup', end)
+      c.removeEventListener('pointercancel', end)
+    }
+  }, [onChange])
+  const clear = () => {
+    const c = cv.current
+    if (!c) return
+    c.getContext('2d')!.clearRect(0, 0, c.width, c.height)
+    setSigned(false)
+    onChange('')
+  }
+  return (
+    <div className={`ps-sign ${signed ? 'is-signed' : ''}`}>
+      <canvas ref={cv} aria-label="Signature pad: draw your signature" role="img" />
+      <span className="ps-sign__x" aria-hidden="true">
+        ✕ sign here
+      </span>
+      {signed && (
+        <button type="button" onClick={clear}>
+          Clear
+        </button>
+      )}
+    </div>
+  )
+}
 
 export default function PsychoSite() {
   const t = useRef<Traits>(null as unknown as Traits)
@@ -110,56 +270,57 @@ export default function PsychoSite() {
   const pr = useRef<Predictor>(null as unknown as Predictor)
   if (pr.current === null) pr.current = new Predictor()
   const root = useRef<HTMLElement>(null)
-  const contact = useRef<HTMLElement>(null)
+  const contactRef = useRef<HTMLElement>(null)
   const ghost = useRef<HTMLDivElement>(null)
-  useCommission(contact)
+  const reticle = useRef<HTMLDivElement>(null)
+  const twin = useSiteTwin()
+  const wide = useWide()
+  useGraphScroll(root, twin)
+  useCommission(contactRef)
+  const [reduced] = useState(prefersReduced)
+  const { whisper, exit, closeExit, flash } = useRoom(t, reduced)
+  const counts = useStore(room, (s) => s.counts)
+  const roomStats = useStore(room, (s) => s)
+  const { b, set, links } = useApply('the room')
+  const { copied, copy } = useCopy()
+  const [sig, setSig] = useState('')
 
-  const [snap, setSnap] = useState<Snap>({
-    id: '----',
-    time: 0,
-    speed: 0,
-    straight: 1,
-    pauses: 0,
-    read: 0,
-    clicks: 0,
-    verdict: 'Still reading you.',
-    fine: true,
-  })
-  const [wide, setWide] = useState(true)
+  const [snap, setSnap] = useState<Snap>({ id: '----', time: 0, speed: 0, pauses: 0, read: 0, verdict: 'Still reading you.', fine: true })
   const [order, setOrder] = useState<Card[]>([...CARDS])
   const [hash, setHash] = useState('')
   const [reseals, setReseals] = useState(0)
   const [result, setResult] = useState<null | { pick: Card; s: Seal; ago: number }>(null)
   const [tally, setTally] = useState({ hit: 0, n: 0 })
-  const [choice, setChoice] = useState<number | null>(null)
-  const [noDecoy, setNoDecoy] = useState(false)
-  const [copied, setCopied] = useState('')
 
-  // Measure: pointer, scroll, clicks. Ghost cursor runs ahead of the hand.
+  useEffect(() => {
+    const T = twin.current
+    T.place(wide ? 0.22 : 0, wide ? 0.02 : -0.26, wide ? 0.98 : 1.1)
+    T.setAmbient(1.1)
+  }, [wide, twin])
+
+  // Watch: pointer, scroll, clicks. The reticle sits on the hand; the ghost runs ahead of it.
   useEffect(() => {
     const T = t.current
     const id = String(1000 + Math.floor(Math.random() * 9000))
     const fine = matchMedia('(pointer: fine)').matches
-    const reduced = prefersReduced()
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === 'mouse' || e.pointerType === 'pen') T.move(e.clientX, e.clientY)
     }
     const onScroll = () => T.scroll(scrollY, document.documentElement.scrollHeight - innerHeight)
     const onClick = () => T.clicks++
-    const onResize = () => setWide(innerWidth > 900)
     addEventListener('pointermove', onMove, { passive: true })
     addEventListener('scroll', onScroll, { passive: true })
     addEventListener('click', onClick)
-    addEventListener('resize', onResize)
-    onResize()
     let raf = 0
     const loop = () => {
+      T.tick()
       const g = ghost.current
+      const r = reticle.current
+      if (r && T.moved && fine) r.style.transform = `translate3d(${T.x}px, ${T.y}px, 0)`
       if (g && T.moved && fine && !reduced) {
         const a = T.ahead(260)
-        const on = T.speed > 140
         g.style.transform = `translate3d(${a.x}px, ${a.y}px, 0)`
-        g.style.opacity = on ? '1' : '0'
+        g.style.opacity = T.speed > 160 ? '1' : '0'
       }
       raf = requestAnimationFrame(loop)
     }
@@ -169,26 +330,66 @@ export default function PsychoSite() {
         id,
         time: (performance.now() - T.started) / 1000,
         speed: T.speed,
-        straight: T.straight,
         pauses: T.pauses,
         read: T.maxScroll,
-        clicks: T.clicks,
         verdict: T.verdict(),
         fine,
       })
-    }, 250)
+    }, 300)
     return () => {
       removeEventListener('pointermove', onMove)
       removeEventListener('scroll', onScroll)
       removeEventListener('click', onClick)
-      removeEventListener('resize', onResize)
       cancelAnimationFrame(raf)
+      window.clearInterval(iv)
+    }
+  }, [reduced])
+
+  // Where they linger: the offers, and the case they stop on longest
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    const dwell = new Map<string, number>()
+    let on: string | null = null
+    let since = 0
+    const io = new IntersectionObserver(
+      (es) => {
+        for (const e of es) {
+          const k = (e.target as HTMLElement).dataset.dwell!
+          if (e.isIntersecting && e.intersectionRatio > 0.5) {
+            on = k
+            since = performance.now()
+          } else if (on === k) {
+            dwell.set(k, (dwell.get(k) ?? 0) + performance.now() - since)
+            on = null
+          }
+        }
+      },
+      { threshold: [0, 0.5] },
+    )
+    el.querySelectorAll('[data-dwell]').forEach((n) => io.observe(n))
+    const iv = window.setInterval(() => {
+      if (on) {
+        dwell.set(on, (dwell.get(on) ?? 0) + performance.now() - since)
+        since = performance.now()
+      }
+      let best = ''
+      let bestMs = 4000
+      dwell.forEach((ms, k) => {
+        if (k !== 'offers' && ms > bestMs) {
+          best = k
+          bestMs = ms
+        }
+      })
+      room.set({ offersMs: dwell.get('offers') ?? 0, caseStop: best })
+    }, 1000)
+    return () => {
+      io.disconnect()
       window.clearInterval(iv)
     }
   }, [])
 
-  // The sealed prediction: re-sealed whenever the guess changes, so the
-  // hash on screen is always one made before the click.
+  // The sealed prediction: re-sealed whenever the guess changes
   useEffect(() => {
     const P = pr.current
     if (!crypto?.subtle) return
@@ -213,10 +414,12 @@ export default function PsychoSite() {
     if (result) return
     const r = P.sealedNow()
     if (!r) return
-    const { s } = r
     const c = P.order[i]!
-    setResult({ pick: c, s, ago: r.ago })
-    setTally((x) => ({ hit: x.hit + (s.card === c ? 1 : 0), n: x.n + 1 }))
+    setResult({ pick: c, s: r.s, ago: r.ago })
+    setTally((x) => ({ hit: x.hit + (r.s.card === c ? 1 : 0), n: x.n + 1 }))
+    markRule('seal')
+    const T = twin.current
+    if (r.s.card === c) T.pulse('api', 'db', 'bad', 6)
   }
   const again = () => {
     pr.current.shuffle()
@@ -226,15 +429,8 @@ export default function PsychoSite() {
     setReseals(0)
   }
 
-  const copy = async (v: string) => {
-    try {
-      await navigator.clipboard.writeText(v)
-      setCopied(v)
-      window.setTimeout(() => setCopied(''), 1600)
-    } catch {
-      /* clipboard blocked */
-    }
-  }
+  const go = (sel: string) =>
+    root.current?.querySelector(sel)?.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' })
 
   const download = () => {
     const c = document.createElement('canvas')
@@ -242,132 +438,203 @@ export default function PsychoSite() {
     c.height = 1500
     const g = c.getContext('2d')
     if (!g) return
-    g.fillStyle = '#f2f2f0'
+    g.fillStyle = '#050303'
     g.fillRect(0, 0, 1200, 1500)
-    g.fillStyle = '#0b0b0c'
-    g.fillRect(0, 0, 1200, 170)
-    g.fillStyle = '#f2f2f0'
-    g.font = '600 30px "Geist Mono Variable", monospace'
-    g.fillText(`SUBJECT FILE ${snap.id}`, 80, 100)
-    g.fillStyle = '#e10600'
-    g.fillRect(1040, 70, 80, 40)
-    g.fillStyle = '#0b0b0c'
-    g.font = '600 76px "Geist Variable", sans-serif'
-    wrap(g, snap.verdict, 80, 310, 1040, 88)
+    g.fillStyle = '#ff1f1f'
+    g.fillRect(0, 0, 1200, 12)
+    g.font = '700 30px "Geist Mono Variable", monospace'
+    g.fillText(`SUBJECT FILE ${snap.id}`, 80, 110)
+    g.fillStyle = '#f3eded'
+    g.font = '800 70px "Unbounded Variable", sans-serif'
+    wrap(g, snap.verdict.toUpperCase(), 80, 260, 1040, 84)
     const rows: [string, string][] = [
       ['Time observed', mmss(snap.time)],
       ['Peak hand speed', `${Math.round(t.current.peak)} px/s`],
-      ['Path straightness', snap.straight.toFixed(2)],
       ['Hesitations', String(snap.pauses)],
-      ['Page read', `${Math.round(snap.read * 100)}%`],
-      ['Prediction test', tally.n ? `${tally.hit} of ${tally.n} called before you chose` : 'not taken'],
-      ['Subscription test', choice === null ? 'not taken' : `chose ${DECOY[choice]!.k}`],
+      ['Scrolled back up', String(roomStats.scrollBacks)],
+      ['Left the room', String(roomStats.away)],
+      ['Almost clicked', String(roomStats.almost)],
+      ['Predictions', tally.n ? `${tally.hit} of ${tally.n} called before you chose` : 'not taken'],
     ]
-    g.font = '400 30px "Geist Mono Variable", monospace'
+    g.font = '400 28px "Geist Mono Variable", monospace'
     rows.forEach(([k, v], i) => {
-      const y = 620 + i * 86
-      g.fillStyle = 'rgba(11,11,12,0.16)'
-      g.fillRect(80, y + 26, 1040, 2)
-      g.fillStyle = '#6b6b6b'
+      const y = 600 + i * 76
+      g.fillStyle = 'rgba(255,31,31,0.3)'
+      g.fillRect(80, y + 24, 1040, 2)
+      g.fillStyle = '#9a8585'
       g.fillText(k.toUpperCase(), 80, y)
-      g.fillStyle = '#0b0b0c'
+      g.fillStyle = '#f3eded'
       g.textAlign = 'right'
       g.fillText(v, 1120, y)
       g.textAlign = 'left'
     })
-    g.fillStyle = '#0b0b0c'
-    g.font = '400 26px "Geist Mono Variable", monospace'
-    g.fillText(`THE EXPERT · ${profile.name.toUpperCase()}`, 80, 1380)
-    g.fillStyle = '#6b6b6b'
-    g.fillText(contactInfo.email, 80, 1424)
-    c.toBlob((b) => {
-      if (!b) return
-      const a = document.createElement('a')
-      a.href = URL.createObjectURL(b)
-      a.download = `subject-${snap.id}.png`
-      a.click()
-      window.setTimeout(() => URL.revokeObjectURL(a.href), 2000)
-    })
+    const finish = () => {
+      g.fillStyle = '#f3eded'
+      g.font = '400 24px "Geist Mono Variable", monospace'
+      g.fillText(`${profile.name.toUpperCase()} · ${contactInfo.email}`, 80, 1440)
+      c.toBlob((bl) => {
+        if (!bl) return
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(bl)
+        a.download = `subject-${snap.id}.png`
+        a.click()
+        window.setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+      })
+    }
+    if (sig) {
+      const im = new Image()
+      im.onload = () => {
+        g.fillStyle = '#9a8585'
+        g.font = '400 22px "Geist Mono Variable", monospace'
+        g.fillText('SIGNED', 80, 1200)
+        g.drawImage(im, 80, 1210, 520, (520 * im.height) / im.width)
+        finish()
+      }
+      im.src = sig
+    } else finish()
   }
 
-  const go = (sel: string) =>
-    root.current?.querySelector(sel)?.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' })
-
-  const bars = noDecoy ? DECOY.filter((d) => d.without !== null) : DECOY
   const hit = result && result.s.card === result.pick
+  const signed = briefLinks({ ...b, note: `${b.note}${b.note ? '\n\n' : ''}Signed by hand in the room.` }, 'the room')
+  const lever = (k: string) => <span className="ps-lever">[ lever: {k} ]</span>
 
   return (
     <main id="main" className="ps" ref={root}>
       <div className="ps-stage" aria-hidden="true">
-        <SubjectScene t={t} wide={wide} />
+        <TwinScene s={twin} skin="blood" />
       </div>
+      <div className="ps-crt" aria-hidden="true" />
+      {flash > 0 && <div className="ps-flash" key={flash} aria-hidden="true" />}
+      <div className="ps-reticle" ref={reticle} aria-hidden="true" />
       <div className="ps-ghost" ref={ghost} aria-hidden="true">
         <span>you, in 0.26 s</span>
       </div>
 
       <header className="ps-top">
-        <span>The expert · Observation room</span>
         <span>
-          Subject {snap.id} · <b className="ps-rec">REC</b> {mmss(snap.time)}
+          <b className="ps-rec">● REC</b> CAM 02 · The room
+        </span>
+        <span>
+          Subject {snap.id} · {mmss(snap.time)}
         </span>
       </header>
 
+      <aside className="ps-file" aria-label="Your file, live">
+        <p className="ps-file__k">Subject {snap.id}</p>
+        <Pulse t={t} />
+        <dl>
+          <div>
+            <dt>Hand</dt>
+            <dd>{snap.fine ? `${Math.round(snap.speed)} px/s` : 'touch'}</dd>
+          </div>
+          <div>
+            <dt>Hesitations</dt>
+            <dd>{snap.pauses}</dd>
+          </div>
+          <div>
+            <dt>Scroll-backs</dt>
+            <dd>{roomStats.scrollBacks}</dd>
+          </div>
+          <div>
+            <dt>Left the room</dt>
+            <dd>{roomStats.away}</dd>
+          </div>
+          <div>
+            <dt>Almost clicked</dt>
+            <dd>{roomStats.almost}</dd>
+          </div>
+          <div>
+            <dt>Read</dt>
+            <dd>{Math.round(snap.read * 100)}%</dd>
+          </div>
+        </dl>
+        <p className="ps-file__v">{snap.verdict}</p>
+      </aside>
+
+      {whisper && (
+        <p className="ps-whisper" key={whisper.id} role="status">
+          {whisper.rule && <span>Rule {String(RULES.findIndex((r) => r.id === whisper.rule) + 1).padStart(2, '0')}</span>}
+          <Typed text={whisper.text} />
+        </p>
+      )}
+
+      {exit && (
+        <div className="ps-exit" role="alertdialog" aria-labelledby="ps-exit-h" onClick={closeExit}>
+          <div>
+            <p className="ps-k">Rule 01</p>
+            <h2 id="ps-exit-h" className="ps-glitch" data-text="NOT YET.">
+              NOT YET.
+            </h2>
+            <p>
+              You reached for the door. You leave when I am done with you. Your file so far: <b>{snap.verdict}</b>{' '}
+              {mmss(snap.time)} observed, {snap.pauses} hesitations.
+            </p>
+            <button className="ps-btn ps-btn--red" onClick={closeExit} autoFocus>
+              Fine. Show me the rest.
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Intake */}
-      <section className="ps-sec ps-intake" aria-labelledby="ps-title">
+      <section className="ps-sec ps-intake" data-graph="company" aria-labelledby="ps-title">
         <div className="ps-col">
-          <p className="ps-kicker">Intake · {profile.name}</p>
-          <h1 id="ps-title">
-            You are the <em>subject</em>.
+          <p className="ps-k">Intake · {profile.name}</p>
+          <h1 id="ps-title" className="ps-glitch" data-text="You are not reading this.">
+            You are not reading this.
           </h1>
+          <p className="ps-h1b">I am reading you.</p>
           <p className="ps-lede">
-            I study systems by what they do, not what they say: databases, markets, buyers. For the next few minutes I
-            will study you the same way. The black form is grown from your hand: speed sharpens it, hesitation makes it
-            restless. Nothing leaves your device.
-          </p>
-          <dl className="ps-read" aria-live="off">
-            <div>
-              <dt>Hand speed</dt>
-              <dd>{snap.fine ? `${Math.round(snap.speed)} px/s` : 'touch'}</dd>
-            </div>
-            <div>
-              <dt>Straightness</dt>
-              <dd>{snap.straight.toFixed(2)}</dd>
-            </div>
-            <div>
-              <dt>Hesitations</dt>
-              <dd>{snap.pauses}</dd>
-            </div>
-            <div>
-              <dt>Read so far</dt>
-              <dd>{Math.round(snap.read * 100)}%</dd>
-            </div>
-          </dl>
-          <p className="ps-verdict">
-            <span>First reading</span> {snap.verdict}
+            I take companies apart the way this room takes you apart: by what they do, not what they say. Every system has a
+            leak. I find it, I cut it out, and I build what replaces it. The red model behind this text is a whole company
+            on the table. Hover a part. Then read the rules.
           </p>
           <div className="ps-actions">
-            <button className="ps-btn ps-btn--ink" onClick={() => go('#ps-test1')}>
-              Begin the tests
+            <button className="ps-btn ps-btn--red" data-cta onClick={() => go('#ps-rules')}>
+              Read the rules
             </button>
-            <button className="ps-btn" onClick={() => go('#contact')}>
-              Book a session
+            <button className="ps-btn" data-cta onClick={() => startApplication({ offer: 'The X-Ray' }, root.current)}>
+              Skip to the confession
             </button>
           </div>
         </div>
       </section>
 
-      {/* Test 01 */}
-      <section className="ps-sec" id="ps-test1" aria-labelledby="ps-t1">
+      {/* Rules */}
+      <section className="ps-sec" id="ps-rules" data-graph="company" aria-labelledby="ps-rules-h">
         <div className="ps-col ps-col--wide">
-          <p className="ps-kicker">Test 01 · Prediction</p>
-          <h2 id="ps-t1">Pick a card. I have already written down which one.</h2>
-          <p>
-            My guess is sealed with SHA-256 before you click, and re-sealed every time I change my mind. When you choose,
-            I open the newest seal made at least 0.3 s earlier, so you can check I never peeked.
+          <p className="ps-k">House rules · enforced on you, live</p>
+          <h2 id="ps-rules-h">The rules of this room.</h2>
+          <ol className="ps-rules">
+            {RULES.map((r, i) => {
+              const n = counts[r.id] ?? 0
+              return (
+                <li key={r.id} className={n ? 'is-hit' : ''}>
+                  <span className="ps-rules__n">{String(i + 1).padStart(2, '0')}</span>
+                  <div>
+                    <b>{r.k}</b>
+                    <p>{r.v}</p>
+                  </div>
+                  <span className="ps-rules__c">{n ? `enforced ×${n}` : 'armed'}</span>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+      </section>
+
+      {/* Test */}
+      <section className="ps-sec" id="ps-test" data-graph="company" aria-labelledby="ps-t1">
+        <div className="ps-col ps-col--wide">
+          <p className="ps-k">Rule 07 · I decide before you do</p>
+          <h2 id="ps-t1">Pick a card. I already wrote down which one.</h2>
+          <p className="ps-body">
+            My guess is sealed with SHA-256 before you click, and re-sealed every time your hand changes my mind. When you
+            choose, I open the newest seal made at least 0.3 s earlier. You can verify I never peeked.
           </p>
           <div className="ps-seal" aria-live="polite">
             <span>Sealed note {reseals > 0 && <small>· re-sealed {reseals}×</small>}</span>
-            <code>{hash ? `${hash.slice(0, 32)}…` : 'sealing…'}</code>
+            <code>{hash ? `${hash.slice(0, 40)}…` : 'sealing…'}</code>
           </div>
           <div className="ps-cards" role="group" aria-label="Five cards">
             {order.map((c, i) => (
@@ -388,7 +655,7 @@ export default function PsychoSite() {
           {result ? (
             <div className={`ps-result ${hit ? 'is-hit' : 'is-miss'}`}>
               <p className="ps-big">
-                {hit ? 'Called it.' : 'Missed.'}{' '}
+                {hit ? 'Called it.' : 'You got away. This time.'}{' '}
                 <span>
                   I sealed <b>{result.s.card}</b> {result.ago.toFixed(1)} s before you chose <b>{result.pick}</b>.
                 </span>
@@ -397,144 +664,195 @@ export default function PsychoSite() {
                 sha256(&quot;{result.s.card}:{result.s.salt}&quot;) = <code>{result.s.hash}</code>
               </p>
               <p className="ps-small">
-                Paste the quoted text into any SHA-256 tool to check it. {snap.fine ? '' : 'On a phone I cannot see your hand, so I guessed from where people usually tap. '}
-                Score so far: {tally.hit} of {tally.n}.
+                Paste the quoted text into any SHA-256 tool. {snap.fine ? '' : 'On a phone I cannot see your hand, so I guessed from where people usually tap. '}
+                Score: {tally.hit} of {tally.n}.
               </p>
               <button className="ps-btn" onClick={again}>
-                Again, new order
+                Again. New order.
               </button>
             </div>
           ) : (
-            <p className="ps-small">Your hand gives you away. Hover before you choose, as you normally would.</p>
-          )}
-        </div>
-      </section>
-
-      {/* Test 02 */}
-      <section className="ps-sec" aria-labelledby="ps-t2">
-        <div className="ps-col ps-col--wide">
-          <p className="ps-kicker">Test 02 · Preference</p>
-          <h2 id="ps-t2">Which subscription would you buy?</h2>
-          <div className="ps-offers3" role="group" aria-label="Subscriptions">
-            {DECOY.map((d, i) => (
-              <button
-                key={d.k}
-                className={`ps-sub ${choice === i ? 'is-on' : ''}`}
-                onClick={() => setChoice(i)}
-                aria-pressed={choice === i}
-              >
-                <span>{d.k}</span>
-                <b>{d.p}</b>
-                <small>per year</small>
-              </button>
-            ))}
-          </div>
-          {choice !== null && (
-            <div className="ps-reveal">
-              <p className="ps-big">
-                {choice === 2 ? 'Most people choose that one.' : 'You resisted it. Most people do not.'}{' '}
-                <span>
-                  Nobody wants “Print only”. It is there to make “Print + Web” look free. Take it away and the favourite
-                  loses half its buyers.
-                </span>
-              </p>
-              <div className="ps-bars">
-                {bars.map((d) => {
-                  const v = (noDecoy ? d.without : d.with) ?? 0
-                  return (
-                    <div key={d.k} className="ps-bar">
-                      <span>{d.k}</span>
-                      <i style={{ ['--w' as string]: `${v}%` }} className={d.k === 'Print + Web' ? 'is-red' : ''} />
-                      <b>{v}%</b>
-                    </div>
-                  )
-                })}
-              </div>
-              <div className="ps-actions">
-                <button className="ps-btn" onClick={() => setNoDecoy((x) => !x)} aria-pressed={noDecoy}>
-                  {noDecoy ? 'Put the decoy back' : 'Remove the decoy'}
-                </button>
-                <button className="ps-btn ps-btn--ink" onClick={() => openLab('crowd')}>
-                  Run it on 260 buyers →
-                </button>
-              </div>
-              <p className="ps-small">
-                100 MIT students, The Economist’s real offer, as reported by Dan Ariely in Predictably Irrational (2008).
-                The Crowd lab reproduces the effect on a simulated crowd and searches for better prices.
-              </p>
-            </div>
+            <p className="ps-small">Hover before you choose, the way you normally would. Your hand gives you away.</p>
           )}
         </div>
       </section>
 
       {/* Case files */}
-      <section className="ps-sec ps-cases" aria-labelledby="ps-cases">
+      <section className="ps-sec ps-cases-h" data-graph="company" aria-labelledby="ps-cases">
         <div className="ps-col ps-col--wide">
-          <p className="ps-kicker">Case files · Four systems, observed live</p>
-          <h2 id="ps-cases">The same method, pointed at harder subjects.</h2>
-          <div className="ps-files">
-            {WORK.map((w) => (
-              <article key={w.id} className="ps-file">
-                <header>
-                  <span>Case {w.n}</span>
-                  <span>{w.discipline}</span>
-                </header>
-                <h3>{w.name}</h3>
-                <p className="ps-claim">{w.claim}</p>
-                <p className="ps-why">{w.why}</p>
-                <dl>
-                  {w.proof.map((p) => (
-                    <div key={p.k}>
-                      <dt>{p.k}</dt>
-                      <dd>{p.v}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <button className="ps-btn ps-btn--ink" onClick={() => openLab(w.id)}>
-                  Open the case →
-                </button>
-              </article>
-            ))}
-          </div>
+          <p className="ps-k">Case files · five systems, opened up</p>
+          <h2 id="ps-cases">The same method, pointed at things that cost money.</h2>
+          <p className="ps-body">Each file below is a working system. The red model behind it is its anatomy: hover a part to see what it does. Open the case and it runs.</p>
         </div>
       </section>
+      {WORK.map((w) => (
+        <section key={w.id} className="ps-sec ps-case" data-graph={w.graph} data-dwell={w.name} aria-labelledby={`ps-${w.id}`}>
+          <article className="ps-col ps-dossier">
+            <header>
+              <span>Case {w.n}</span>
+              <span>{w.discipline}</span>
+            </header>
+            <h2 id={`ps-${w.id}`} className="ps-glitch" data-text={w.name}>
+              {w.name}
+            </h2>
+            <p className="ps-claim">{w.claim}</p>
+            <div className="ps-ev">
+              <b>The victims</b>
+              <p>{w.sector}</p>
+            </div>
+            <div className="ps-ev">
+              <b>Cause of death</b>
+              <p>{w.problem}</p>
+            </div>
+            <div className="ps-ev">
+              <b>What I did to it</b>
+              <p>{w.see}</p>
+            </div>
+            <dl className="ps-evidence">
+              {w.proof.map((p) => (
+                <div key={p.k}>
+                  <dd>{p.v}</dd>
+                  <dt>{p.k}</dt>
+                </div>
+              ))}
+            </dl>
+            <div className="ps-actions">
+              <button className="ps-btn ps-btn--red" data-cta onClick={() => openLab(w.id)}>
+                Open the case
+              </button>
+              <button className="ps-btn" data-cta onClick={() => startApplication({ offer: 'The Build', need: w.need }, root.current)}>
+                This is my problem
+              </button>
+            </div>
+          </article>
+        </section>
+      ))}
 
-      {/* Terms */}
-      <section className="ps-sec" aria-labelledby="ps-terms">
+      {/* Levers */}
+      <section className="ps-sec ps-levers" data-graph="company" data-dwell="offers" aria-labelledby="ps-terms">
         <div className="ps-col ps-col--wide">
-          <p className="ps-kicker">Treatment plans</p>
-          <h2 id="ps-terms">Work with me</h2>
+          <p className="ps-k">Rule 08 · every lever labelled while it pulls</p>
+          <h2 id="ps-terms" className="ps-glitch" data-text="I am about to manipulate you.">
+            I am about to manipulate you.
+          </h2>
+          <p className="ps-body">
+            Below are three ways to work with me. Each one is built to make you reach out, and I have labelled exactly how.
+            Read the labels. It will still work. It works on me too.
+          </p>
           <div className="ps-plans">
             {offers.map((o) => (
               <div key={o.id} className={`ps-plan ${o.featured ? 'is-featured' : ''}`}>
+                {lever(o.lever.k)}
                 <h3>{o.name}</h3>
-                <p className="ps-price">
-                  {o.price} <small>{o.cadence}</small>
-                </p>
-                <p>{o.pitch}</p>
+                <p className="ps-promise">{o.promise}</p>
+                <p className="ps-who">{o.who}</p>
                 <ul>
                   {o.items.map((it) => (
                     <li key={it}>{it}</li>
                   ))}
                 </ul>
-                <button className={`ps-btn ${o.featured ? 'ps-btn--ink' : ''}`} onClick={() => go('#contact')}>
+                <p className="ps-why">{o.lever.v}</p>
+                <button className={`ps-btn ${o.featured ? 'ps-btn--red' : ''}`} data-cta onClick={() => startApplication({ offer: o.name }, root.current)}>
                   {o.cta}
                 </button>
+                <small>
+                  {o.note}
+                  {o.id === 'build' ? ` Next start: ${nextOpening()}.` : ''}
+                </small>
               </div>
             ))}
           </div>
-          <p className="ps-small">
-            {offersNote.guarantee} {offersNote.fine}
-          </p>
+          <div className="ps-other">
+            <p className="ps-k">Other levers on this page</p>
+            <ul>
+              {offersNote.levers.map((l) => (
+                <li key={l.k}>
+                  {lever(l.k)} {l.v}
+                </li>
+              ))}
+            </ul>
+            <p className="ps-small">
+              {offersNote.price} {offersNote.guarantee}
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* Contact */}
-      <section className="ps-sec ps-contact" id="contact" ref={contact} aria-labelledby="ps-contact">
-        <div className="ps-col">
-          <p className="ps-kicker">Book a session</p>
-          <h2 id="ps-contact">Tell me what your system does, not what it says.</h2>
-          <p>I answer every message myself, usually the same day. {profile.availability}.</p>
+      {/* Confession */}
+      <section className="ps-sec ps-contact" id="contact" ref={contactRef} data-graph="company" aria-labelledby="ps-contact">
+        <div className="ps-col ps-col--wide">
+          <p className="ps-k">The confession</p>
+          <h2 id="ps-contact">Tell me what is leaking. Then sign it.</h2>
+          <p className="ps-body">I read every confession myself and answer the same day. {profile.availability}.</p>
+          <form className="ps-form" onSubmit={(e) => e.preventDefault()}>
+            <fieldset>
+              <legend>I want</legend>
+              <div className="ps-chips">
+                {offers.map((o) => (
+                  <button type="button" key={o.id} aria-pressed={b.offer === o.name} onClick={() => set({ offer: b.offer === o.name ? '' : o.name })}>
+                    {o.name}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>The problem</legend>
+              <div className="ps-chips">
+                {contact.needs.map((n) => (
+                  <button type="button" key={n} aria-pressed={b.need === n} onClick={() => set({ need: b.need === n ? '' : n })}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>How long it has been bleeding</legend>
+              <div className="ps-chips">
+                {contact.stages.map((n) => (
+                  <button type="button" key={n} aria-pressed={b.stage === n} onClick={() => set({ stage: b.stage === n ? '' : n })}>
+                    {n}
+                  </button>
+                ))}
+                {contact.timelines.map((n) => (
+                  <button type="button" key={n} aria-pressed={b.timeline === n} onClick={() => set({ timeline: b.timeline === n ? '' : n })}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <div className="ps-two">
+              <label>
+                <span>Name</span>
+                <input value={b.name} onChange={(e) => set({ name: e.target.value })} autoComplete="name" />
+              </label>
+              <label>
+                <span>Company</span>
+                <input value={b.company} onChange={(e) => set({ company: e.target.value })} autoComplete="organization" />
+              </label>
+            </div>
+            <label>
+              <span>The confession (optional)</span>
+              <textarea rows={3} value={b.note} onChange={(e) => set({ note: e.target.value })} />
+            </label>
+            <Signature onChange={setSig} />
+            <div className="ps-actions">
+              <a
+                className="ps-btn ps-btn--red"
+                data-cta
+                href={sig ? signed.whatsapp : links.whatsapp}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {sig ? 'Confess on WhatsApp' : 'Confess unsigned (WhatsApp)'}
+              </a>
+              <a className="ps-btn" data-cta href={links.mail}>
+                By email
+              </a>
+              <button type="button" className="ps-btn" onClick={download}>
+                Take your file (PNG)
+              </button>
+            </div>
+          </form>
           <ul className="ps-channels">
             {CHANNELS.map((c) => (
               <li key={c.id}>
@@ -548,20 +866,11 @@ export default function PsychoSite() {
               </li>
             ))}
           </ul>
-          <div className="ps-file-out">
-            <p>
-              <span>Your file</span> {snap.verdict} {mmss(snap.time)} observed, {snap.pauses} hesitations
-              {tally.n ? `, ${tally.hit} of ${tally.n} called` : ''}.
-            </p>
-            <button className="ps-btn" onClick={download}>
-              Take your file (PNG)
-            </button>
-          </div>
         </div>
       </section>
 
       <footer className="ps-foot">
-        © {new Date().getFullYear()} {profile.name} · {profile.location} · Nothing on this page was sent anywhere.
+        © {new Date().getFullYear()} {profile.name} · {profile.location} · Everything I learned about you stayed on your device. I did not.
       </footer>
     </main>
   )

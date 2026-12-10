@@ -10,10 +10,10 @@ export const profile = {
   name: 'Saad Bhalil',
   first: 'Saad',
   initials: 'S.B.',
-  role: 'Full-Stack Systems Architect · AI & Web3 Strategist · Growth Operator',
-  roleShort: 'Systems Architect × Growth Operator',
+  role: 'Systems Architect · Blockchain, SaaS & Growth Engineering',
+  roleShort: 'Systems Architect',
   summary:
-    'I engineer high-craft software systems, stress-test frontier AI, navigate high-conviction crypto markets, and build the commercial pipelines that turn technical leverage into revenue.',
+    'I design, build and grow the systems companies run on: settlement rails on-chain, multi-tenant SaaS platforms, growth engines that know what works, and operating models that see the cliff before the company reaches it.',
   location: 'Casablanca, Morocco',
   locationCode: 'MA',
   coordinates: '33.5731° N · 7.5898° W',
@@ -21,8 +21,8 @@ export const profile = {
   email: 'saadbhl.n1@gmail.com',
   /** International format, digits only. */
   whatsapp: '212712355597',
-  /** EDIT ME — keep it true. */
-  availability: 'Taking 2 new builds for Q1',
+  /** EDIT ME — keep it true. Shown next to every call to action. */
+  availability: 'Two build slots open this quarter',
 }
 
 /** Direct channels only. No social profiles anywhere on the site, by design. */
@@ -39,77 +39,91 @@ export const contactInfo = {
 }
 
 /**
- * Three interfaces, one record. Each identity rewrites the first screen —
- * never the facts underneath it.
+ * EDIT ME — when the next build can start. By default: the first day of next
+ * month. Replace with a fixed month if your calendar says otherwise.
  */
+export function nextOpening(now = new Date()) {
+  const d = new Date(now.getFullYear(), now.getMonth() + 1, 1)
+  return d.toLocaleString('en-US', { month: 'long' })
+}
+
 /**
- * The page re-composes itself for whoever is reading. Same proof — ordered by
- * what this reader values. `**bold**` is supported in `sub`.
+ * The offers. No prices on the page, on purpose: every engagement is priced
+ * against what the problem costs the client, and that number only exists after
+ * a conversation. Each offer exists to start that conversation.
+ *
+ * `lever` names the persuasion principle each offer leans on. The Psychopath
+ * shows them to the visitor while they work; the other two keep them quiet.
  */
-/** Certificate of mastery — every line points at proof that runs on this page. */
-/** EDIT ME — your real offers and prices. These are sensible starting points. */
 export const offers = [
   {
-    id: 'teardown',
-    name: 'Revenue Teardown',
-    price: '$490',
-    cadence: 'one-time',
-    pitch: 'Find the leaks before you spend another dirham on ads.',
+    id: 'xray',
+    name: 'The X-Ray',
+    tag: 'Start here',
+    promise: 'In 72 hours I find what is costing you the most: in your product, your stack or your funnel.',
+    who: 'For companies that feel something is leaking and cannot yet point at it.',
     items: [
-      'Full funnel + tech stack audit',
-      'Recorded walkthrough + written report',
-      'Top 10 fixes ranked by revenue impact',
-      'Delivered in 5 business days',
+      'A recorded walkthrough of your system, screen by screen',
+      'The three fixes worth the most, ranked in money',
+      'A written plan your team can run without me',
     ],
-    cta: 'Start with a teardown',
+    cta: 'Request an X-Ray',
+    note: 'Four a month, reviewed in the order they arrive.',
+    lever: { k: 'Foot in the door', v: 'A small, safe yes first. Every large project I have started began with one.' },
     featured: false,
   },
   {
     id: 'build',
-    name: 'Build & Launch',
-    price: '$3,900',
-    cadence: 'from / project',
-    pitch: 'The product or funnel, architected, engineered and launched to sell.',
+    name: 'The Build',
+    tag: 'Most chosen',
+    promise: 'One owner from blank page to production: a settlement rail, a SaaS platform or a growth engine.',
+    who: 'For founders and teams who need it built right the first time, and on a date.',
     items: [
-      'Architecture blueprint + decision records',
-      'Production build — web app, funnel or platform',
-      'Conversion copy, tracking & analytics',
-      'Launch support + 30 days of iteration',
+      'Architecture and threat model before the first line of code',
+      'Production build with tests, monitoring and documentation',
+      'Launch, then thirty days of iteration on real numbers',
+      'Fixed scope and fixed date, in writing',
     ],
-    cta: 'Scope my build',
+    cta: 'Book a scoping call',
+    note: 'Two builds a quarter.',
+    lever: { k: 'Scarcity', v: 'Two a quarter is true. It also makes you want one of them.' },
     featured: true,
   },
   {
-    id: 'fractional',
-    name: 'Fractional Architect',
-    price: '$4,800',
-    cadence: 'per month',
-    pitch: 'A systems + growth partner embedded in your team.',
+    id: 'partner',
+    name: 'The Partner',
+    tag: 'By invitation',
+    promise: 'A technical co-pilot and a growth lead in one seat, embedded in your company.',
+    who: 'Offered after an X-Ray or a Build, where I already know I can move the numbers.',
     items: [
-      'Architecture ownership & code reviews',
+      'Architecture ownership and code reviews',
       'Growth experiments every sprint',
-      'Weekly numbers review with you',
-      'Priority access — same-day replies',
+      'A weekly numbers review with the founders',
+      'Same-day answers',
     ],
-    cta: 'Talk retainers',
+    cta: 'Ask to be considered',
+    note: 'Invitation only.',
+    lever: { k: 'Exclusivity', v: 'What you have to qualify for feels worth more. You already know that, and it still works.' },
     featured: false,
   },
 ]
 
-/** EDIT ME — risk reversal shown under the offers. Only promise what you'll honour. */
+/** Under the offers. Only promise what you will honour. */
 export const offersNote = {
-  guarantee:
-    'Not sure yet? Start with the Teardown. If it doesn’t surface at least 3 fixable revenue leaks, you don’t pay.',
-  fine: 'Prices in USD. MAD pricing for Moroccan businesses on request.',
+  price:
+    'There is no price list. Every engagement is priced against what the problem costs you, and it is always a fraction of that. You will have the number on the first call, before you commit to anything.',
+  delay: 'Every week a leak stays open costs what it cost last week. The first call costs nothing.',
+  guarantee: 'If the X-Ray does not find three fixes worth more than it costs, you do not pay for it.',
+  levers: [
+    { k: 'Loss aversion', v: 'You feel a leak more than a gain. So I talk about leaks.' },
+    { k: 'Price as a mystery', v: 'No number means no reason to say no yet. The call is where the number lives.' },
+    { k: 'Risk reversal', v: 'The guarantee removes the last excuse to wait.' },
+  ],
 }
 
+/** The short application every site collects in its own way. Qualifying questions, never a budget. */
 export const contact = {
-  needs: ['A new product', 'A funnel / landing page', 'Fix my architecture', 'A growth system', 'Not sure yet'],
-  budgets: ['< $1k', '$1k – $5k', '$5k – $15k', '$15k+'],
-  timelines: ['ASAP', 'This month', 'This quarter', 'Just exploring'],
+  needs: ['Blockchain / payments', 'A SaaS platform', 'Growth & marketing', 'Business systems', 'Fix what we have', 'Not sure yet'],
+  stages: ['Idea', 'Building', 'Live', 'Scaling'],
+  timelines: ['ASAP', 'This month', 'This quarter', 'Exploring'],
 }
-
-/**
- * The range: what one person owns end to end. Business and sales sit on the
- * same footing as architecture and code — that is the whole point.
- */

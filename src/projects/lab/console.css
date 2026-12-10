@@ -1,0 +1,404 @@
+/* ── CONSOLES ──────────────────────────────────────────────────────────────
+ * The strip under the twin in the business labs: blocks, proofs, invoices,
+ * attribution bars, cash fans. Theme tokens come from lab.css.
+ */
+.cx-strip {
+  max-height: 34vh;
+  overflow: auto;
+}
+.lab-strip.cx-strip {
+  width: min(680px, calc(100vw - 740px));
+}
+.cx-dim {
+  color: var(--dim);
+  font-family: var(--f-mono);
+  font-size: 12px;
+}
+.cx-x {
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  line-height: 1;
+}
+
+/* ledger */
+.cx-chain {
+  display: flex;
+  gap: 8px;
+  overflow: hidden;
+}
+.cx-block {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 1px;
+  min-width: 82px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--r) * 0.6);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  animation: cxIn 0.5s var(--ease-out) both;
+}
+.cx-block b {
+  font-size: 13px;
+}
+.cx-block span {
+  color: var(--dim);
+}
+.cx-block code {
+  color: var(--accent);
+}
+.cx-block.is-final {
+  border-color: var(--good);
+}
+.cx-block.is-final b::after {
+  content: ' ✓';
+  color: var(--good);
+}
+.cx-block.is-reverted {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+}
+.cx-block.is-reverted code,
+.cx-block.is-reverted b {
+  color: var(--bad);
+  text-decoration: line-through;
+}
+@keyframes cxIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+.cx-proof header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.cx-proof header b {
+  font-size: 13px;
+}
+.cx-proof header span {
+  color: var(--dim);
+  font-family: var(--f-mono);
+  font-size: 11px;
+}
+.cx-proof ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+}
+.cx-proof li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--line);
+  animation: cxIn 0.4s var(--ease-out) both;
+}
+.cx-proof li:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.cx-proof li:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.cx-proof li:nth-child(4) {
+  animation-delay: 0.24s;
+}
+.cx-proof li:nth-child(5) {
+  animation-delay: 0.32s;
+}
+.cx-proof li:nth-child(n + 6) {
+  animation-delay: 0.4s;
+}
+.cx-proof li span {
+  color: var(--dim);
+}
+.cx-proof li.is-good span,
+.cx-proof li.is-good code {
+  color: var(--good);
+  font-weight: 600;
+}
+.cx-proof li.is-bad span,
+.cx-proof li.is-bad code {
+  color: var(--bad);
+  font-weight: 600;
+}
+.cx-log {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 4px;
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--dim);
+}
+.cx-log .is-bad {
+  color: var(--bad);
+}
+.cx-log .is-good {
+  color: var(--good);
+}
+
+/* meter */
+.cx-month {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  color: var(--dim);
+}
+.cx-month b {
+  color: var(--ink);
+}
+.cx-month i {
+  flex: 1;
+  height: 3px;
+  background: var(--line);
+  position: relative;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.cx-month i::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--p);
+  background: var(--accent);
+}
+.cx-tenants {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin: 8px 0;
+}
+.cx-tenants button {
+  display: grid;
+  text-align: left;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--r) * 0.5);
+  background: transparent;
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.25;
+}
+.cx-tenants button span {
+  font-family: var(--f-mono);
+  color: var(--dim);
+  font-size: 10.5px;
+}
+.cx-tenants button.is-on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.cx-tenants button.is-bad {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.cx-invoice header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.cx-invoice header span {
+  color: var(--dim);
+  font-family: var(--f-mono);
+  font-size: 11px;
+}
+.cx-invoice ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+}
+.cx-invoice li {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.cx-invoice li.is-total {
+  border: 0;
+  font-weight: 700;
+}
+
+/* signal */
+.cx-methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+.cx-methods button {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.lab--blood .cx-methods button {
+  border-radius: 0;
+}
+.cx-methods button.is-on {
+  background: var(--btn);
+  color: var(--btn-fg);
+  border-color: transparent;
+}
+.cx-check {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: var(--dim);
+}
+.cx-bars {
+  display: grid;
+  gap: 5px;
+}
+.cx-bar {
+  display: grid;
+  grid-template-columns: 104px 1fr 96px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.cx-bar > div {
+  position: relative;
+  height: 14px;
+}
+.cx-bar i,
+.cx-bar em {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: min(100%, var(--w));
+  transition: width 0.6s var(--ease-out);
+}
+.cx-bar i {
+  background: var(--accent);
+  opacity: 0.85;
+  border-radius: 2px;
+}
+.cx-bar em {
+  border: 1.5px dashed var(--ink);
+  border-radius: 2px;
+  opacity: 0.75;
+}
+.cx-bar b {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-align: right;
+}
+.cx-bar b.is-bad {
+  color: var(--bad);
+}
+.cx-bar b.is-good {
+  color: var(--good);
+}
+
+/* boardroom */
+.cx-fanhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.cx-fanhead span {
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  color: var(--dim);
+}
+.cx-key {
+  display: inline-block;
+  width: 12px;
+  height: 6px;
+  vertical-align: middle;
+}
+.cx-key--band {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.cx-key--mid {
+  height: 2px;
+  background: var(--accent);
+}
+.cx-key--base {
+  height: 0;
+  border-top: 1.5px dashed var(--dim);
+}
+.cx-fan {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.cx-fan__band {
+  fill: color-mix(in srgb, var(--accent) 20%, transparent);
+  transition: d 0.5s var(--ease-out);
+}
+.cx-fan__mid {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  transition: d 0.5s var(--ease-out);
+}
+.cx-fan__base {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.cx-fan__zero {
+  stroke: var(--bad);
+  stroke-width: 1;
+}
+.cx-fan text {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  fill: var(--dim);
+}
+.cx-fan .cx-fan__zl {
+  fill: var(--bad);
+}
+
+@media (max-width: 1080px) {
+  .lab-strip.cx-strip {
+    width: calc(100vw - 2 * var(--edge));
+  }
+}
+@media (max-width: 860px) {
+  .cx-strip {
+    max-height: 22vh;
+    font-size: 11px;
+  }
+  .cx-tenants {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .cx-bar {
+    grid-template-columns: 78px 1fr 78px;
+  }
+}
